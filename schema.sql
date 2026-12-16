@@ -1,0 +1,16 @@
+CREATE TABLE IF NOT EXISTS titles (id TEXT PRIMARY KEY, source TEXT NOT NULL, source_id TEXT NOT NULL, title TEXT NOT NULL, title_native TEXT, synopsis TEXT, format TEXT NOT NULL CHECK(format IN ('ANIME','MANGA','MANHWA','MANHUA','NOVEL')), status TEXT, season TEXT, season_year INTEGER, episodes INTEGER, chapters INTEGER, score REAL, popularity INTEGER, cover_url TEXT, banner_url TEXT, official_url TEXT, updated_source_at TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP, updated_at TEXT DEFAULT CURRENT_TIMESTAMP, UNIQUE(source,source_id));
+CREATE TABLE IF NOT EXISTS genres (id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT NOT NULL UNIQUE);
+CREATE TABLE IF NOT EXISTS title_genres (title_id TEXT NOT NULL REFERENCES titles(id) ON DELETE CASCADE,genre_id INTEGER NOT NULL REFERENCES genres(id) ON DELETE CASCADE,PRIMARY KEY(title_id,genre_id));
+CREATE TABLE IF NOT EXISTS profiles (user_id TEXT PRIMARY KEY,username TEXT UNIQUE,display_name TEXT,avatar_url TEXT,bio TEXT,created_at TEXT DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE IF NOT EXISTS reviews (id TEXT PRIMARY KEY,title_id TEXT NOT NULL REFERENCES titles(id) ON DELETE CASCADE,user_id TEXT NOT NULL,rating REAL NOT NULL CHECK(rating BETWEEN 0 AND 10),body TEXT,spoiler INTEGER DEFAULT 0,status TEXT DEFAULT 'published',created_at TEXT DEFAULT CURRENT_TIMESTAMP,updated_at TEXT DEFAULT CURRENT_TIMESTAMP,UNIQUE(title_id,user_id));
+CREATE TABLE IF NOT EXISTS comments (id TEXT PRIMARY KEY,title_id TEXT NOT NULL REFERENCES titles(id) ON DELETE CASCADE,user_id TEXT NOT NULL,parent_id TEXT REFERENCES comments(id) ON DELETE CASCADE,body TEXT NOT NULL,spoiler INTEGER DEFAULT 0,status TEXT DEFAULT 'published',created_at TEXT DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE IF NOT EXISTS collections (id TEXT PRIMARY KEY,user_id TEXT NOT NULL,name TEXT NOT NULL,visibility TEXT DEFAULT 'private',created_at TEXT DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE IF NOT EXISTS collection_items (collection_id TEXT NOT NULL REFERENCES collections(id) ON DELETE CASCADE,title_id TEXT NOT NULL REFERENCES titles(id) ON DELETE CASCADE,position INTEGER DEFAULT 0,PRIMARY KEY(collection_id,title_id));
+CREATE TABLE IF NOT EXISTS user_progress (user_id TEXT NOT NULL,title_id TEXT NOT NULL REFERENCES titles(id) ON DELETE CASCADE,progress INTEGER DEFAULT 0,state TEXT DEFAULT 'watching',updated_at TEXT DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(user_id,title_id));
+CREATE TABLE IF NOT EXISTS reports (id TEXT PRIMARY KEY,reporter_id TEXT NOT NULL,target_type TEXT NOT NULL,target_id TEXT NOT NULL,reason TEXT NOT NULL,status TEXT DEFAULT 'open',created_at TEXT DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE IF NOT EXISTS sync_runs (id INTEGER PRIMARY KEY AUTOINCREMENT,source TEXT NOT NULL,status TEXT NOT NULL,items_seen INTEGER DEFAULT 0,items_changed INTEGER DEFAULT 0,error TEXT,started_at TEXT DEFAULT CURRENT_TIMESTAMP,finished_at TEXT);
+CREATE INDEX IF NOT EXISTS idx_titles_format_popularity ON titles(format,popularity DESC);
+CREATE INDEX IF NOT EXISTS idx_titles_year ON titles(season_year DESC);
+CREATE INDEX IF NOT EXISTS idx_reviews_title ON reviews(title_id,created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_comments_title ON comments(title_id,created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_progress_user ON user_progress(user_id,updated_at DESC);
