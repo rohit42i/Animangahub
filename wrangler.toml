@@ -1,0 +1,14 @@
+name = "animangahub"
+main = "src/index.js"
+compatibility_date = "2026-12-16"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "animangahub-db"
+database_id = "dee72c03-a5c1-4cfa-860e-ab06d93b0642"
+
+[triggers]
+crons = ["0 */6 * * *"]
+
+[observability]
+enabled = true
