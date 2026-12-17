@@ -1,5 +1,5 @@
--- Animangahub baseline schema snapshot generated from applied Supabase foundation.
--- Rebuilds schema, RLS, policies, functions, indexes, grants and safe seed rows.
+-- Animangahub baseline schema snapshot generated after security hardening.
+-- Rebuilds all catalogue tables, RLS, policies, functions, indexes, minimal grants and safe seeds.
 create schema if not exists private; create schema if not exists extensions; create extension if not exists pg_trgm with schema extensions; create extension if not exists unaccent with schema extensions; grant usage on schema private to anon, authenticated; grant usage on schema extensions to anon, authenticated;
 
 create table if not exists public.profiles (user_id uuid not null, email text, display_name text, avatar_url text, role text default 'viewer'::text not null, created_at timestamp with time zone default now() not null, updated_at timestamp with time zone default now() not null);
@@ -292,25 +292,25 @@ alter table public.shop_clicks add constraint shop_clicks_link_id_fkey FOREIGN K
 
 alter table public.site_settings add constraint site_settings_pkey PRIMARY KEY (key);
 
-CREATE INDEX IF NOT EXISTS works_search_document_idx ON public.works USING gin (search_document);
+CREATE INDEX works_search_document_idx ON public.works USING gin (search_document);
 
-CREATE INDEX IF NOT EXISTS works_title_trgm_idx ON public.works USING gin (canonical_title gin_trgm_ops);
+CREATE INDEX works_title_trgm_idx ON public.works USING gin (canonical_title gin_trgm_ops);
 
-CREATE INDEX IF NOT EXISTS works_public_browse_idx ON public.works USING btree (work_type, publication_state, is_adult, publication_year DESC);
+CREATE INDEX works_public_browse_idx ON public.works USING btree (work_type, publication_state, is_adult, publication_year DESC);
 
-CREATE INDEX IF NOT EXISTS alt_titles_trgm_idx ON public.alt_titles USING gin (title gin_trgm_ops);
+CREATE INDEX alt_titles_trgm_idx ON public.alt_titles USING gin (title gin_trgm_ops);
 
-CREATE INDEX IF NOT EXISTS external_ids_lookup_idx ON public.external_ids USING btree (source_key, external_id);
+CREATE INDEX external_ids_lookup_idx ON public.external_ids USING btree (source_key, external_id);
 
-CREATE INDEX IF NOT EXISTS availability_lookup_idx ON public.availability USING btree (work_id, country_code, verified, last_checked_at DESC);
+CREATE INDEX availability_lookup_idx ON public.availability USING btree (work_id, country_code, verified, last_checked_at DESC);
 
-CREATE INDEX IF NOT EXISTS review_queue_pending_idx ON public.review_queue USING btree (status, created_at);
+CREATE INDEX review_queue_pending_idx ON public.review_queue USING btree (status, created_at);
 
-CREATE INDEX IF NOT EXISTS sync_jobs_status_idx ON public.sync_jobs USING btree (status, created_at DESC);
+CREATE INDEX sync_jobs_status_idx ON public.sync_jobs USING btree (status, created_at DESC);
 
-CREATE INDEX IF NOT EXISTS shop_products_public_idx ON public.shop_products USING btree (status, category_id);
+CREATE INDEX shop_products_public_idx ON public.shop_products USING btree (status, category_id);
 
-CREATE INDEX IF NOT EXISTS shop_clicks_rounded_idx ON public.shop_clicks USING btree (rounded_hour);
+CREATE INDEX shop_clicks_rounded_idx ON public.shop_clicks USING btree (rounded_hour);
 
 CREATE OR REPLACE FUNCTION public.rls_auto_enable()
  RETURNS event_trigger
@@ -687,49 +687,49 @@ grant DELETE, INSERT, SELECT, UPDATE on table public.affiliate_programs to authe
 
 grant DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE on table public.affiliate_programs to service_role;
 
-grant DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE on table public.alt_titles to anon;
+grant SELECT on table public.alt_titles to anon;
 
-grant DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE on table public.alt_titles to authenticated;
+grant DELETE, INSERT, SELECT, UPDATE on table public.alt_titles to authenticated;
 
 grant DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE on table public.alt_titles to service_role;
 
-grant DELETE, INSERT, SELECT, UPDATE on table public.audit_log to authenticated;
+grant INSERT, SELECT on table public.audit_log to authenticated;
 
 grant DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE on table public.audit_log to service_role;
 
-grant DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE on table public.availability to anon;
+grant SELECT on table public.availability to anon;
 
-grant DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE on table public.availability to authenticated;
+grant DELETE, INSERT, SELECT, UPDATE on table public.availability to authenticated;
 
 grant DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE on table public.availability to service_role;
 
-grant DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE on table public.chapters to anon;
+grant SELECT on table public.chapters to anon;
 
-grant DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE on table public.chapters to authenticated;
+grant DELETE, INSERT, SELECT, UPDATE on table public.chapters to authenticated;
 
 grant DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE on table public.chapters to service_role;
 
-grant DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE on table public.characters to anon;
+grant SELECT on table public.characters to anon;
 
-grant DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE on table public.characters to authenticated;
+grant DELETE, INSERT, SELECT, UPDATE on table public.characters to authenticated;
 
 grant DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE on table public.characters to service_role;
 
-grant DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE on table public.editions to anon;
+grant SELECT on table public.editions to anon;
 
-grant DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE on table public.editions to authenticated;
+grant DELETE, INSERT, SELECT, UPDATE on table public.editions to authenticated;
 
 grant DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE on table public.editions to service_role;
 
-grant DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE on table public.episodes to anon;
+grant SELECT on table public.episodes to anon;
 
-grant DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE on table public.episodes to authenticated;
+grant DELETE, INSERT, SELECT, UPDATE on table public.episodes to authenticated;
 
 grant DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE on table public.episodes to service_role;
 
-grant DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE on table public.external_ids to anon;
+grant SELECT on table public.external_ids to anon;
 
-grant DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE on table public.external_ids to authenticated;
+grant DELETE, INSERT, SELECT, UPDATE on table public.external_ids to authenticated;
 
 grant DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE on table public.external_ids to service_role;
 
@@ -737,9 +737,9 @@ grant DELETE, INSERT, SELECT, UPDATE on table public.field_provenance to authent
 
 grant DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE on table public.field_provenance to service_role;
 
-grant DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE on table public.genres to anon;
+grant SELECT on table public.genres to anon;
 
-grant DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE on table public.genres to authenticated;
+grant DELETE, INSERT, SELECT, UPDATE on table public.genres to authenticated;
 
 grant DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE on table public.genres to service_role;
 
@@ -747,21 +747,19 @@ grant DELETE, INSERT, SELECT, UPDATE on table public.image_takedowns to authenti
 
 grant DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE on table public.image_takedowns to service_role;
 
-grant DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE on table public.images to anon;
+grant SELECT on table public.images to anon;
 
-grant DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE on table public.images to authenticated;
+grant DELETE, INSERT, SELECT, UPDATE on table public.images to authenticated;
 
 grant DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE on table public.images to service_role;
 
-grant DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE on table public.people to anon;
+grant SELECT on table public.people to anon;
 
-grant DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE on table public.people to authenticated;
+grant DELETE, INSERT, SELECT, UPDATE on table public.people to authenticated;
 
 grant DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE on table public.people to service_role;
 
-grant DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE on table public.profiles to anon;
-
-grant DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE on table public.profiles to authenticated;
+grant SELECT on table public.profiles to authenticated;
 
 grant DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE on table public.profiles to service_role;
 
@@ -769,9 +767,9 @@ grant DELETE, INSERT, SELECT, UPDATE on table public.review_queue to authenticat
 
 grant DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE on table public.review_queue to service_role;
 
-grant DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE on table public.shop_categories to anon;
+grant SELECT on table public.shop_categories to anon;
 
-grant DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE on table public.shop_categories to authenticated;
+grant DELETE, INSERT, SELECT, UPDATE on table public.shop_categories to authenticated;
 
 grant DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE on table public.shop_categories to service_role;
 
@@ -779,21 +777,21 @@ grant DELETE, INSERT, SELECT, UPDATE on table public.shop_clicks to authenticate
 
 grant DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE on table public.shop_clicks to service_role;
 
-grant DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE on table public.shop_product_links to anon;
+grant SELECT on table public.shop_product_links to anon;
 
-grant DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE on table public.shop_product_links to authenticated;
+grant DELETE, INSERT, SELECT, UPDATE on table public.shop_product_links to authenticated;
 
 grant DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE on table public.shop_product_links to service_role;
 
-grant DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE on table public.shop_products to anon;
+grant SELECT on table public.shop_products to anon;
 
-grant DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE on table public.shop_products to authenticated;
+grant DELETE, INSERT, SELECT, UPDATE on table public.shop_products to authenticated;
 
 grant DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE on table public.shop_products to service_role;
 
-grant DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE on table public.site_settings to anon;
+grant SELECT on table public.site_settings to anon;
 
-grant DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE on table public.site_settings to authenticated;
+grant DELETE, INSERT, SELECT, UPDATE on table public.site_settings to authenticated;
 
 grant DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE on table public.site_settings to service_role;
 
@@ -805,9 +803,9 @@ grant DELETE, INSERT, SELECT, UPDATE on table public.source_snapshots to authent
 
 grant DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE on table public.source_snapshots to service_role;
 
-grant DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE on table public.studios_publishers to anon;
+grant SELECT on table public.studios_publishers to anon;
 
-grant DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE on table public.studios_publishers to authenticated;
+grant DELETE, INSERT, SELECT, UPDATE on table public.studios_publishers to authenticated;
 
 grant DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE on table public.studios_publishers to service_role;
 
@@ -819,9 +817,9 @@ grant DELETE, INSERT, SELECT, UPDATE on table public.sync_jobs to authenticated;
 
 grant DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE on table public.sync_jobs to service_role;
 
-grant DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE on table public.tags to anon;
+grant SELECT on table public.tags to anon;
 
-grant DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE on table public.tags to authenticated;
+grant DELETE, INSERT, SELECT, UPDATE on table public.tags to authenticated;
 
 grant DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE on table public.tags to service_role;
 
@@ -829,259 +827,625 @@ grant DELETE, INSERT, SELECT, UPDATE on table public.takedown_requests to authen
 
 grant DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE on table public.takedown_requests to service_role;
 
-grant DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE on table public.trailers to anon;
+grant SELECT on table public.trailers to anon;
 
-grant DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE on table public.trailers to authenticated;
+grant DELETE, INSERT, SELECT, UPDATE on table public.trailers to authenticated;
 
 grant DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE on table public.trailers to service_role;
 
-grant DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE on table public.volumes to anon;
+grant SELECT on table public.volumes to anon;
 
-grant DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE on table public.volumes to authenticated;
+grant DELETE, INSERT, SELECT, UPDATE on table public.volumes to authenticated;
 
 grant DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE on table public.volumes to service_role;
 
-grant DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE on table public.work_characters to anon;
+grant SELECT on table public.work_characters to anon;
 
-grant DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE on table public.work_characters to authenticated;
+grant DELETE, INSERT, SELECT, UPDATE on table public.work_characters to authenticated;
 
 grant DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE on table public.work_characters to service_role;
 
-grant DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE on table public.work_genres to anon;
+grant SELECT on table public.work_genres to anon;
 
-grant DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE on table public.work_genres to authenticated;
+grant DELETE, INSERT, SELECT, UPDATE on table public.work_genres to authenticated;
 
 grant DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE on table public.work_genres to service_role;
 
-grant DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE on table public.work_people to anon;
+grant SELECT on table public.work_people to anon;
 
-grant DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE on table public.work_people to authenticated;
+grant DELETE, INSERT, SELECT, UPDATE on table public.work_people to authenticated;
 
 grant DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE on table public.work_people to service_role;
 
-grant DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE on table public.work_relations to anon;
+grant SELECT on table public.work_relations to anon;
 
-grant DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE on table public.work_relations to authenticated;
+grant DELETE, INSERT, SELECT, UPDATE on table public.work_relations to authenticated;
 
 grant DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE on table public.work_relations to service_role;
 
-grant DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE on table public.work_studios_publishers to anon;
+grant SELECT on table public.work_studios_publishers to anon;
 
-grant DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE on table public.work_studios_publishers to authenticated;
+grant DELETE, INSERT, SELECT, UPDATE on table public.work_studios_publishers to authenticated;
 
 grant DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE on table public.work_studios_publishers to service_role;
 
-grant DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE on table public.work_tags to anon;
+grant SELECT on table public.work_tags to anon;
 
-grant DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE on table public.work_tags to authenticated;
+grant DELETE, INSERT, SELECT, UPDATE on table public.work_tags to authenticated;
 
 grant DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE on table public.work_tags to service_role;
 
-grant DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE on table public.works to anon;
+grant SELECT on table public.works to anon;
 
-grant DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE on table public.works to authenticated;
+grant DELETE, INSERT, SELECT, UPDATE on table public.works to authenticated;
 
 grant DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE on table public.works to service_role;
 
-grant INSERT (approval_reference), INSERT (created_at), INSERT (disclosure_text), INSERT (id), INSERT (name), INSERT (retailer_domain), INSERT (status), INSERT (tag_value_secret_ref), INSERT (terms_reviewed_at), INSERT (terms_url), INSERT (updated_at), SELECT (approval_reference), SELECT (created_at), SELECT (disclosure_text), SELECT (id), SELECT (name), SELECT (retailer_domain), SELECT (status), SELECT (tag_value_secret_ref), SELECT (terms_reviewed_at), SELECT (terms_url), SELECT (updated_at), UPDATE (approval_reference), UPDATE (created_at), UPDATE (disclosure_text), UPDATE (id), UPDATE (name), UPDATE (retailer_domain), UPDATE (status), UPDATE (tag_value_secret_ref), UPDATE (terms_reviewed_at), UPDATE (terms_url), UPDATE (updated_at) on table public.affiliate_programs to authenticated;
+grant INSERT (approval_reference, created_at, disclosure_text, id, name, retailer_domain, status, tag_value_secret_ref, terms_reviewed_at, terms_url, updated_at) on table public.affiliate_programs to authenticated;
 
-grant INSERT (approval_reference), INSERT (created_at), INSERT (disclosure_text), INSERT (id), INSERT (name), INSERT (retailer_domain), INSERT (status), INSERT (tag_value_secret_ref), INSERT (terms_reviewed_at), INSERT (terms_url), INSERT (updated_at), REFERENCES (approval_reference), REFERENCES (created_at), REFERENCES (disclosure_text), REFERENCES (id), REFERENCES (name), REFERENCES (retailer_domain), REFERENCES (status), REFERENCES (tag_value_secret_ref), REFERENCES (terms_reviewed_at), REFERENCES (terms_url), REFERENCES (updated_at), SELECT (approval_reference), SELECT (created_at), SELECT (disclosure_text), SELECT (id), SELECT (name), SELECT (retailer_domain), SELECT (status), SELECT (tag_value_secret_ref), SELECT (terms_reviewed_at), SELECT (terms_url), SELECT (updated_at), UPDATE (approval_reference), UPDATE (created_at), UPDATE (disclosure_text), UPDATE (id), UPDATE (name), UPDATE (retailer_domain), UPDATE (status), UPDATE (tag_value_secret_ref), UPDATE (terms_reviewed_at), UPDATE (terms_url), UPDATE (updated_at) on table public.affiliate_programs to service_role;
+grant SELECT (approval_reference, created_at, disclosure_text, id, name, retailer_domain, status, tag_value_secret_ref, terms_reviewed_at, terms_url, updated_at) on table public.affiliate_programs to authenticated;
 
-grant INSERT (created_at), INSERT (id), INSERT (language), INSERT (source_key), INSERT (title), INSERT (title_type), INSERT (work_id), REFERENCES (created_at), REFERENCES (id), REFERENCES (language), REFERENCES (source_key), REFERENCES (title), REFERENCES (title_type), REFERENCES (work_id), SELECT (created_at), SELECT (id), SELECT (language), SELECT (source_key), SELECT (title), SELECT (title_type), SELECT (work_id), UPDATE (created_at), UPDATE (id), UPDATE (language), UPDATE (source_key), UPDATE (title), UPDATE (title_type), UPDATE (work_id) on table public.alt_titles to anon;
+grant UPDATE (approval_reference, created_at, disclosure_text, id, name, retailer_domain, status, tag_value_secret_ref, terms_reviewed_at, terms_url, updated_at) on table public.affiliate_programs to authenticated;
 
-grant INSERT (created_at), INSERT (id), INSERT (language), INSERT (source_key), INSERT (title), INSERT (title_type), INSERT (work_id), REFERENCES (created_at), REFERENCES (id), REFERENCES (language), REFERENCES (source_key), REFERENCES (title), REFERENCES (title_type), REFERENCES (work_id), SELECT (created_at), SELECT (id), SELECT (language), SELECT (source_key), SELECT (title), SELECT (title_type), SELECT (work_id), UPDATE (created_at), UPDATE (id), UPDATE (language), UPDATE (source_key), UPDATE (title), UPDATE (title_type), UPDATE (work_id) on table public.alt_titles to authenticated;
+grant INSERT (approval_reference, created_at, disclosure_text, id, name, retailer_domain, status, tag_value_secret_ref, terms_reviewed_at, terms_url, updated_at) on table public.affiliate_programs to service_role;
 
-grant INSERT (created_at), INSERT (id), INSERT (language), INSERT (source_key), INSERT (title), INSERT (title_type), INSERT (work_id), REFERENCES (created_at), REFERENCES (id), REFERENCES (language), REFERENCES (source_key), REFERENCES (title), REFERENCES (title_type), REFERENCES (work_id), SELECT (created_at), SELECT (id), SELECT (language), SELECT (source_key), SELECT (title), SELECT (title_type), SELECT (work_id), UPDATE (created_at), UPDATE (id), UPDATE (language), UPDATE (source_key), UPDATE (title), UPDATE (title_type), UPDATE (work_id) on table public.alt_titles to service_role;
+grant REFERENCES (approval_reference, created_at, disclosure_text, id, name, retailer_domain, status, tag_value_secret_ref, terms_reviewed_at, terms_url, updated_at) on table public.affiliate_programs to service_role;
 
-grant INSERT (action), INSERT (actor_email), INSERT (actor_id), INSERT (after_data), INSERT (before_data), INSERT (created_at), INSERT (entity_id), INSERT (entity_type), INSERT (id), SELECT (action), SELECT (actor_email), SELECT (actor_id), SELECT (after_data), SELECT (before_data), SELECT (created_at), SELECT (entity_id), SELECT (entity_type), SELECT (id), UPDATE (action), UPDATE (actor_email), UPDATE (actor_id), UPDATE (after_data), UPDATE (before_data), UPDATE (created_at), UPDATE (entity_id), UPDATE (entity_type), UPDATE (id) on table public.audit_log to authenticated;
+grant SELECT (approval_reference, created_at, disclosure_text, id, name, retailer_domain, status, tag_value_secret_ref, terms_reviewed_at, terms_url, updated_at) on table public.affiliate_programs to service_role;
 
-grant INSERT (action), INSERT (actor_email), INSERT (actor_id), INSERT (after_data), INSERT (before_data), INSERT (created_at), INSERT (entity_id), INSERT (entity_type), INSERT (id), REFERENCES (action), REFERENCES (actor_email), REFERENCES (actor_id), REFERENCES (after_data), REFERENCES (before_data), REFERENCES (created_at), REFERENCES (entity_id), REFERENCES (entity_type), REFERENCES (id), SELECT (action), SELECT (actor_email), SELECT (actor_id), SELECT (after_data), SELECT (before_data), SELECT (created_at), SELECT (entity_id), SELECT (entity_type), SELECT (id), UPDATE (action), UPDATE (actor_email), UPDATE (actor_id), UPDATE (after_data), UPDATE (before_data), UPDATE (created_at), UPDATE (entity_id), UPDATE (entity_type), UPDATE (id) on table public.audit_log to service_role;
+grant UPDATE (approval_reference, created_at, disclosure_text, id, name, retailer_domain, status, tag_value_secret_ref, terms_reviewed_at, terms_url, updated_at) on table public.affiliate_programs to service_role;
 
-grant INSERT (availability_type), INSERT (country_code), INSERT (created_at), INSERT (destination_url), INSERT (id), INSERT (last_checked_at), INSERT (provider_domain), INSERT (provider_name), INSERT (source_key), INSERT (verified), INSERT (verified_at), INSERT (work_id), REFERENCES (availability_type), REFERENCES (country_code), REFERENCES (created_at), REFERENCES (destination_url), REFERENCES (id), REFERENCES (last_checked_at), REFERENCES (provider_domain), REFERENCES (provider_name), REFERENCES (source_key), REFERENCES (verified), REFERENCES (verified_at), REFERENCES (work_id), SELECT (availability_type), SELECT (country_code), SELECT (created_at), SELECT (destination_url), SELECT (id), SELECT (last_checked_at), SELECT (provider_domain), SELECT (provider_name), SELECT (source_key), SELECT (verified), SELECT (verified_at), SELECT (work_id), UPDATE (availability_type), UPDATE (country_code), UPDATE (created_at), UPDATE (destination_url), UPDATE (id), UPDATE (last_checked_at), UPDATE (provider_domain), UPDATE (provider_name), UPDATE (source_key), UPDATE (verified), UPDATE (verified_at), UPDATE (work_id) on table public.availability to anon;
+grant SELECT (created_at, id, language, source_key, title, title_type, work_id) on table public.alt_titles to anon;
 
-grant INSERT (availability_type), INSERT (country_code), INSERT (created_at), INSERT (destination_url), INSERT (id), INSERT (last_checked_at), INSERT (provider_domain), INSERT (provider_name), INSERT (source_key), INSERT (verified), INSERT (verified_at), INSERT (work_id), REFERENCES (availability_type), REFERENCES (country_code), REFERENCES (created_at), REFERENCES (destination_url), REFERENCES (id), REFERENCES (last_checked_at), REFERENCES (provider_domain), REFERENCES (provider_name), REFERENCES (source_key), REFERENCES (verified), REFERENCES (verified_at), REFERENCES (work_id), SELECT (availability_type), SELECT (country_code), SELECT (created_at), SELECT (destination_url), SELECT (id), SELECT (last_checked_at), SELECT (provider_domain), SELECT (provider_name), SELECT (source_key), SELECT (verified), SELECT (verified_at), SELECT (work_id), UPDATE (availability_type), UPDATE (country_code), UPDATE (created_at), UPDATE (destination_url), UPDATE (id), UPDATE (last_checked_at), UPDATE (provider_domain), UPDATE (provider_name), UPDATE (source_key), UPDATE (verified), UPDATE (verified_at), UPDATE (work_id) on table public.availability to authenticated;
+grant INSERT (created_at, id, language, source_key, title, title_type, work_id) on table public.alt_titles to authenticated;
 
-grant INSERT (availability_type), INSERT (country_code), INSERT (created_at), INSERT (destination_url), INSERT (id), INSERT (last_checked_at), INSERT (provider_domain), INSERT (provider_name), INSERT (source_key), INSERT (verified), INSERT (verified_at), INSERT (work_id), REFERENCES (availability_type), REFERENCES (country_code), REFERENCES (created_at), REFERENCES (destination_url), REFERENCES (id), REFERENCES (last_checked_at), REFERENCES (provider_domain), REFERENCES (provider_name), REFERENCES (source_key), REFERENCES (verified), REFERENCES (verified_at), REFERENCES (work_id), SELECT (availability_type), SELECT (country_code), SELECT (created_at), SELECT (destination_url), SELECT (id), SELECT (last_checked_at), SELECT (provider_domain), SELECT (provider_name), SELECT (source_key), SELECT (verified), SELECT (verified_at), SELECT (work_id), UPDATE (availability_type), UPDATE (country_code), UPDATE (created_at), UPDATE (destination_url), UPDATE (id), UPDATE (last_checked_at), UPDATE (provider_domain), UPDATE (provider_name), UPDATE (source_key), UPDATE (verified), UPDATE (verified_at), UPDATE (work_id) on table public.availability to service_role;
+grant SELECT (created_at, id, language, source_key, title, title_type, work_id) on table public.alt_titles to authenticated;
 
-grant INSERT (chapter_number), INSERT (created_at), INSERT (edition_id), INSERT (id), INSERT (official_url), INSERT (release_date), INSERT (title), INSERT (volume_number), INSERT (work_id), REFERENCES (chapter_number), REFERENCES (created_at), REFERENCES (edition_id), REFERENCES (id), REFERENCES (official_url), REFERENCES (release_date), REFERENCES (title), REFERENCES (volume_number), REFERENCES (work_id), SELECT (chapter_number), SELECT (created_at), SELECT (edition_id), SELECT (id), SELECT (official_url), SELECT (release_date), SELECT (title), SELECT (volume_number), SELECT (work_id), UPDATE (chapter_number), UPDATE (created_at), UPDATE (edition_id), UPDATE (id), UPDATE (official_url), UPDATE (release_date), UPDATE (title), UPDATE (volume_number), UPDATE (work_id) on table public.chapters to anon;
+grant UPDATE (created_at, id, language, source_key, title, title_type, work_id) on table public.alt_titles to authenticated;
 
-grant INSERT (chapter_number), INSERT (created_at), INSERT (edition_id), INSERT (id), INSERT (official_url), INSERT (release_date), INSERT (title), INSERT (volume_number), INSERT (work_id), REFERENCES (chapter_number), REFERENCES (created_at), REFERENCES (edition_id), REFERENCES (id), REFERENCES (official_url), REFERENCES (release_date), REFERENCES (title), REFERENCES (volume_number), REFERENCES (work_id), SELECT (chapter_number), SELECT (created_at), SELECT (edition_id), SELECT (id), SELECT (official_url), SELECT (release_date), SELECT (title), SELECT (volume_number), SELECT (work_id), UPDATE (chapter_number), UPDATE (created_at), UPDATE (edition_id), UPDATE (id), UPDATE (official_url), UPDATE (release_date), UPDATE (title), UPDATE (volume_number), UPDATE (work_id) on table public.chapters to authenticated;
+grant INSERT (created_at, id, language, source_key, title, title_type, work_id) on table public.alt_titles to service_role;
 
-grant INSERT (chapter_number), INSERT (created_at), INSERT (edition_id), INSERT (id), INSERT (official_url), INSERT (release_date), INSERT (title), INSERT (volume_number), INSERT (work_id), REFERENCES (chapter_number), REFERENCES (created_at), REFERENCES (edition_id), REFERENCES (id), REFERENCES (official_url), REFERENCES (release_date), REFERENCES (title), REFERENCES (volume_number), REFERENCES (work_id), SELECT (chapter_number), SELECT (created_at), SELECT (edition_id), SELECT (id), SELECT (official_url), SELECT (release_date), SELECT (title), SELECT (volume_number), SELECT (work_id), UPDATE (chapter_number), UPDATE (created_at), UPDATE (edition_id), UPDATE (id), UPDATE (official_url), UPDATE (release_date), UPDATE (title), UPDATE (volume_number), UPDATE (work_id) on table public.chapters to service_role;
+grant REFERENCES (created_at, id, language, source_key, title, title_type, work_id) on table public.alt_titles to service_role;
 
-grant INSERT (created_at), INSERT (description), INSERT (id), INSERT (image_id), INSERT (name), INSERT (native_name), INSERT (slug), REFERENCES (created_at), REFERENCES (description), REFERENCES (id), REFERENCES (image_id), REFERENCES (name), REFERENCES (native_name), REFERENCES (slug), SELECT (created_at), SELECT (description), SELECT (id), SELECT (image_id), SELECT (name), SELECT (native_name), SELECT (slug), UPDATE (created_at), UPDATE (description), UPDATE (id), UPDATE (image_id), UPDATE (name), UPDATE (native_name), UPDATE (slug) on table public.characters to anon;
+grant SELECT (created_at, id, language, source_key, title, title_type, work_id) on table public.alt_titles to service_role;
 
-grant INSERT (created_at), INSERT (description), INSERT (id), INSERT (image_id), INSERT (name), INSERT (native_name), INSERT (slug), REFERENCES (created_at), REFERENCES (description), REFERENCES (id), REFERENCES (image_id), REFERENCES (name), REFERENCES (native_name), REFERENCES (slug), SELECT (created_at), SELECT (description), SELECT (id), SELECT (image_id), SELECT (name), SELECT (native_name), SELECT (slug), UPDATE (created_at), UPDATE (description), UPDATE (id), UPDATE (image_id), UPDATE (name), UPDATE (native_name), UPDATE (slug) on table public.characters to authenticated;
+grant UPDATE (created_at, id, language, source_key, title, title_type, work_id) on table public.alt_titles to service_role;
 
-grant INSERT (created_at), INSERT (description), INSERT (id), INSERT (image_id), INSERT (name), INSERT (native_name), INSERT (slug), REFERENCES (created_at), REFERENCES (description), REFERENCES (id), REFERENCES (image_id), REFERENCES (name), REFERENCES (native_name), REFERENCES (slug), SELECT (created_at), SELECT (description), SELECT (id), SELECT (image_id), SELECT (name), SELECT (native_name), SELECT (slug), UPDATE (created_at), UPDATE (description), UPDATE (id), UPDATE (image_id), UPDATE (name), UPDATE (native_name), UPDATE (slug) on table public.characters to service_role;
+grant INSERT (action, actor_email, actor_id, after_data, before_data, created_at, entity_id, entity_type, id) on table public.audit_log to authenticated;
 
-grant INSERT (created_at), INSERT (edition_number), INSERT (edition_title), INSERT (edition_type), INSERT (id), INSERT (isbn10), INSERT (isbn13), INSERT (language), INSERT (metadata), INSERT (publication_date), INSERT (publisher_id), INSERT (updated_at), INSERT (work_id), REFERENCES (created_at), REFERENCES (edition_number), REFERENCES (edition_title), REFERENCES (edition_type), REFERENCES (id), REFERENCES (isbn10), REFERENCES (isbn13), REFERENCES (language), REFERENCES (metadata), REFERENCES (publication_date), REFERENCES (publisher_id), REFERENCES (updated_at), REFERENCES (work_id), SELECT (created_at), SELECT (edition_number), SELECT (edition_title), SELECT (edition_type), SELECT (id), SELECT (isbn10), SELECT (isbn13), SELECT (language), SELECT (metadata), SELECT (publication_date), SELECT (publisher_id), SELECT (updated_at), SELECT (work_id), UPDATE (created_at), UPDATE (edition_number), UPDATE (edition_title), UPDATE (edition_type), UPDATE (id), UPDATE (isbn10), UPDATE (isbn13), UPDATE (language), UPDATE (metadata), UPDATE (publication_date), UPDATE (publisher_id), UPDATE (updated_at), UPDATE (work_id) on table public.editions to anon;
+grant SELECT (action, actor_email, actor_id, after_data, before_data, created_at, entity_id, entity_type, id) on table public.audit_log to authenticated;
 
-grant INSERT (created_at), INSERT (edition_number), INSERT (edition_title), INSERT (edition_type), INSERT (id), INSERT (isbn10), INSERT (isbn13), INSERT (language), INSERT (metadata), INSERT (publication_date), INSERT (publisher_id), INSERT (updated_at), INSERT (work_id), REFERENCES (created_at), REFERENCES (edition_number), REFERENCES (edition_title), REFERENCES (edition_type), REFERENCES (id), REFERENCES (isbn10), REFERENCES (isbn13), REFERENCES (language), REFERENCES (metadata), REFERENCES (publication_date), REFERENCES (publisher_id), REFERENCES (updated_at), REFERENCES (work_id), SELECT (created_at), SELECT (edition_number), SELECT (edition_title), SELECT (edition_type), SELECT (id), SELECT (isbn10), SELECT (isbn13), SELECT (language), SELECT (metadata), SELECT (publication_date), SELECT (publisher_id), SELECT (updated_at), SELECT (work_id), UPDATE (created_at), UPDATE (edition_number), UPDATE (edition_title), UPDATE (edition_type), UPDATE (id), UPDATE (isbn10), UPDATE (isbn13), UPDATE (language), UPDATE (metadata), UPDATE (publication_date), UPDATE (publisher_id), UPDATE (updated_at), UPDATE (work_id) on table public.editions to authenticated;
+grant INSERT (action, actor_email, actor_id, after_data, before_data, created_at, entity_id, entity_type, id) on table public.audit_log to service_role;
 
-grant INSERT (created_at), INSERT (edition_number), INSERT (edition_title), INSERT (edition_type), INSERT (id), INSERT (isbn10), INSERT (isbn13), INSERT (language), INSERT (metadata), INSERT (publication_date), INSERT (publisher_id), INSERT (updated_at), INSERT (work_id), REFERENCES (created_at), REFERENCES (edition_number), REFERENCES (edition_title), REFERENCES (edition_type), REFERENCES (id), REFERENCES (isbn10), REFERENCES (isbn13), REFERENCES (language), REFERENCES (metadata), REFERENCES (publication_date), REFERENCES (publisher_id), REFERENCES (updated_at), REFERENCES (work_id), SELECT (created_at), SELECT (edition_number), SELECT (edition_title), SELECT (edition_type), SELECT (id), SELECT (isbn10), SELECT (isbn13), SELECT (language), SELECT (metadata), SELECT (publication_date), SELECT (publisher_id), SELECT (updated_at), SELECT (work_id), UPDATE (created_at), UPDATE (edition_number), UPDATE (edition_title), UPDATE (edition_type), UPDATE (id), UPDATE (isbn10), UPDATE (isbn13), UPDATE (language), UPDATE (metadata), UPDATE (publication_date), UPDATE (publisher_id), UPDATE (updated_at), UPDATE (work_id) on table public.editions to service_role;
+grant REFERENCES (action, actor_email, actor_id, after_data, before_data, created_at, entity_id, entity_type, id) on table public.audit_log to service_role;
 
-grant INSERT (air_date), INSERT (created_at), INSERT (episode_number), INSERT (id), INSERT (official_url), INSERT (runtime_minutes), INSERT (title), INSERT (work_id), REFERENCES (air_date), REFERENCES (created_at), REFERENCES (episode_number), REFERENCES (id), REFERENCES (official_url), REFERENCES (runtime_minutes), REFERENCES (title), REFERENCES (work_id), SELECT (air_date), SELECT (created_at), SELECT (episode_number), SELECT (id), SELECT (official_url), SELECT (runtime_minutes), SELECT (title), SELECT (work_id), UPDATE (air_date), UPDATE (created_at), UPDATE (episode_number), UPDATE (id), UPDATE (official_url), UPDATE (runtime_minutes), UPDATE (title), UPDATE (work_id) on table public.episodes to anon;
+grant SELECT (action, actor_email, actor_id, after_data, before_data, created_at, entity_id, entity_type, id) on table public.audit_log to service_role;
 
-grant INSERT (air_date), INSERT (created_at), INSERT (episode_number), INSERT (id), INSERT (official_url), INSERT (runtime_minutes), INSERT (title), INSERT (work_id), REFERENCES (air_date), REFERENCES (created_at), REFERENCES (episode_number), REFERENCES (id), REFERENCES (official_url), REFERENCES (runtime_minutes), REFERENCES (title), REFERENCES (work_id), SELECT (air_date), SELECT (created_at), SELECT (episode_number), SELECT (id), SELECT (official_url), SELECT (runtime_minutes), SELECT (title), SELECT (work_id), UPDATE (air_date), UPDATE (created_at), UPDATE (episode_number), UPDATE (id), UPDATE (official_url), UPDATE (runtime_minutes), UPDATE (title), UPDATE (work_id) on table public.episodes to authenticated;
+grant UPDATE (action, actor_email, actor_id, after_data, before_data, created_at, entity_id, entity_type, id) on table public.audit_log to service_role;
 
-grant INSERT (air_date), INSERT (created_at), INSERT (episode_number), INSERT (id), INSERT (official_url), INSERT (runtime_minutes), INSERT (title), INSERT (work_id), REFERENCES (air_date), REFERENCES (created_at), REFERENCES (episode_number), REFERENCES (id), REFERENCES (official_url), REFERENCES (runtime_minutes), REFERENCES (title), REFERENCES (work_id), SELECT (air_date), SELECT (created_at), SELECT (episode_number), SELECT (id), SELECT (official_url), SELECT (runtime_minutes), SELECT (title), SELECT (work_id), UPDATE (air_date), UPDATE (created_at), UPDATE (episode_number), UPDATE (id), UPDATE (official_url), UPDATE (runtime_minutes), UPDATE (title), UPDATE (work_id) on table public.episodes to service_role;
+grant SELECT (availability_type, country_code, created_at, destination_url, id, last_checked_at, provider_domain, provider_name, source_key, verified, verified_at, work_id) on table public.availability to anon;
 
-grant INSERT (created_at), INSERT (external_id), INSERT (external_url), INSERT (id), INSERT (source_key), INSERT (work_id), REFERENCES (created_at), REFERENCES (external_id), REFERENCES (external_url), REFERENCES (id), REFERENCES (source_key), REFERENCES (work_id), SELECT (created_at), SELECT (external_id), SELECT (external_url), SELECT (id), SELECT (source_key), SELECT (work_id), UPDATE (created_at), UPDATE (external_id), UPDATE (external_url), UPDATE (id), UPDATE (source_key), UPDATE (work_id) on table public.external_ids to anon;
+grant INSERT (availability_type, country_code, created_at, destination_url, id, last_checked_at, provider_domain, provider_name, source_key, verified, verified_at, work_id) on table public.availability to authenticated;
 
-grant INSERT (created_at), INSERT (external_id), INSERT (external_url), INSERT (id), INSERT (source_key), INSERT (work_id), REFERENCES (created_at), REFERENCES (external_id), REFERENCES (external_url), REFERENCES (id), REFERENCES (source_key), REFERENCES (work_id), SELECT (created_at), SELECT (external_id), SELECT (external_url), SELECT (id), SELECT (source_key), SELECT (work_id), UPDATE (created_at), UPDATE (external_id), UPDATE (external_url), UPDATE (id), UPDATE (source_key), UPDATE (work_id) on table public.external_ids to authenticated;
+grant SELECT (availability_type, country_code, created_at, destination_url, id, last_checked_at, provider_domain, provider_name, source_key, verified, verified_at, work_id) on table public.availability to authenticated;
 
-grant INSERT (created_at), INSERT (external_id), INSERT (external_url), INSERT (id), INSERT (source_key), INSERT (work_id), REFERENCES (created_at), REFERENCES (external_id), REFERENCES (external_url), REFERENCES (id), REFERENCES (source_key), REFERENCES (work_id), SELECT (created_at), SELECT (external_id), SELECT (external_url), SELECT (id), SELECT (source_key), SELECT (work_id), UPDATE (created_at), UPDATE (external_id), UPDATE (external_url), UPDATE (id), UPDATE (source_key), UPDATE (work_id) on table public.external_ids to service_role;
+grant UPDATE (availability_type, country_code, created_at, destination_url, id, last_checked_at, provider_domain, provider_name, source_key, verified, verified_at, work_id) on table public.availability to authenticated;
 
-grant INSERT (confidence), INSERT (created_at), INSERT (field_name), INSERT (id), INSERT (reviewed_at), INSERT (reviewed_by), INSERT (source_key), INSERT (source_record_id), INSERT (work_id), SELECT (confidence), SELECT (created_at), SELECT (field_name), SELECT (id), SELECT (reviewed_at), SELECT (reviewed_by), SELECT (source_key), SELECT (source_record_id), SELECT (work_id), UPDATE (confidence), UPDATE (created_at), UPDATE (field_name), UPDATE (id), UPDATE (reviewed_at), UPDATE (reviewed_by), UPDATE (source_key), UPDATE (source_record_id), UPDATE (work_id) on table public.field_provenance to authenticated;
+grant INSERT (availability_type, country_code, created_at, destination_url, id, last_checked_at, provider_domain, provider_name, source_key, verified, verified_at, work_id) on table public.availability to service_role;
 
-grant INSERT (confidence), INSERT (created_at), INSERT (field_name), INSERT (id), INSERT (reviewed_at), INSERT (reviewed_by), INSERT (source_key), INSERT (source_record_id), INSERT (work_id), REFERENCES (confidence), REFERENCES (created_at), REFERENCES (field_name), REFERENCES (id), REFERENCES (reviewed_at), REFERENCES (reviewed_by), REFERENCES (source_key), REFERENCES (source_record_id), REFERENCES (work_id), SELECT (confidence), SELECT (created_at), SELECT (field_name), SELECT (id), SELECT (reviewed_at), SELECT (reviewed_by), SELECT (source_key), SELECT (source_record_id), SELECT (work_id), UPDATE (confidence), UPDATE (created_at), UPDATE (field_name), UPDATE (id), UPDATE (reviewed_at), UPDATE (reviewed_by), UPDATE (source_key), UPDATE (source_record_id), UPDATE (work_id) on table public.field_provenance to service_role;
+grant REFERENCES (availability_type, country_code, created_at, destination_url, id, last_checked_at, provider_domain, provider_name, source_key, verified, verified_at, work_id) on table public.availability to service_role;
 
-grant INSERT (id), INSERT (name), INSERT (slug), REFERENCES (id), REFERENCES (name), REFERENCES (slug), SELECT (id), SELECT (name), SELECT (slug), UPDATE (id), UPDATE (name), UPDATE (slug) on table public.genres to anon;
+grant SELECT (availability_type, country_code, created_at, destination_url, id, last_checked_at, provider_domain, provider_name, source_key, verified, verified_at, work_id) on table public.availability to service_role;
 
-grant INSERT (id), INSERT (name), INSERT (slug), REFERENCES (id), REFERENCES (name), REFERENCES (slug), SELECT (id), SELECT (name), SELECT (slug), UPDATE (id), UPDATE (name), UPDATE (slug) on table public.genres to authenticated;
+grant UPDATE (availability_type, country_code, created_at, destination_url, id, last_checked_at, provider_domain, provider_name, source_key, verified, verified_at, work_id) on table public.availability to service_role;
 
-grant INSERT (id), INSERT (name), INSERT (slug), REFERENCES (id), REFERENCES (name), REFERENCES (slug), SELECT (id), SELECT (name), SELECT (slug), UPDATE (id), UPDATE (name), UPDATE (slug) on table public.genres to service_role;
+grant SELECT (chapter_number, created_at, edition_id, id, official_url, release_date, title, volume_number, work_id) on table public.chapters to anon;
 
-grant INSERT (created_at), INSERT (id), INSERT (image_id), INSERT (reason), INSERT (requested_by), INSERT (resolved_at), INSERT (status), SELECT (created_at), SELECT (id), SELECT (image_id), SELECT (reason), SELECT (requested_by), SELECT (resolved_at), SELECT (status), UPDATE (created_at), UPDATE (id), UPDATE (image_id), UPDATE (reason), UPDATE (requested_by), UPDATE (resolved_at), UPDATE (status) on table public.image_takedowns to authenticated;
+grant INSERT (chapter_number, created_at, edition_id, id, official_url, release_date, title, volume_number, work_id) on table public.chapters to authenticated;
 
-grant INSERT (created_at), INSERT (id), INSERT (image_id), INSERT (reason), INSERT (requested_by), INSERT (resolved_at), INSERT (status), REFERENCES (created_at), REFERENCES (id), REFERENCES (image_id), REFERENCES (reason), REFERENCES (requested_by), REFERENCES (resolved_at), REFERENCES (status), SELECT (created_at), SELECT (id), SELECT (image_id), SELECT (reason), SELECT (requested_by), SELECT (resolved_at), SELECT (status), UPDATE (created_at), UPDATE (id), UPDATE (image_id), UPDATE (reason), UPDATE (requested_by), UPDATE (resolved_at), UPDATE (status) on table public.image_takedowns to service_role;
+grant SELECT (chapter_number, created_at, edition_id, id, official_url, release_date, title, volume_number, work_id) on table public.chapters to authenticated;
 
-grant INSERT (attribution), INSERT (character_id), INSERT (created_at), INSERT (height), INSERT (id), INSERT (is_primary), INSERT (license_name), INSERT (license_url), INSERT (mime_type), INSERT (permission_reference), INSERT (permission_status), INSERT (person_id), INSERT (source_key), INSERT (source_url), INSERT (storage_path), INSERT (width), INSERT (work_id), REFERENCES (attribution), REFERENCES (character_id), REFERENCES (created_at), REFERENCES (height), REFERENCES (id), REFERENCES (is_primary), REFERENCES (license_name), REFERENCES (license_url), REFERENCES (mime_type), REFERENCES (permission_reference), REFERENCES (permission_status), REFERENCES (person_id), REFERENCES (source_key), REFERENCES (source_url), REFERENCES (storage_path), REFERENCES (width), REFERENCES (work_id), SELECT (attribution), SELECT (character_id), SELECT (created_at), SELECT (height), SELECT (id), SELECT (is_primary), SELECT (license_name), SELECT (license_url), SELECT (mime_type), SELECT (permission_reference), SELECT (permission_status), SELECT (person_id), SELECT (source_key), SELECT (source_url), SELECT (storage_path), SELECT (width), SELECT (work_id), UPDATE (attribution), UPDATE (character_id), UPDATE (created_at), UPDATE (height), UPDATE (id), UPDATE (is_primary), UPDATE (license_name), UPDATE (license_url), UPDATE (mime_type), UPDATE (permission_reference), UPDATE (permission_status), UPDATE (person_id), UPDATE (source_key), UPDATE (source_url), UPDATE (storage_path), UPDATE (width), UPDATE (work_id) on table public.images to anon;
+grant UPDATE (chapter_number, created_at, edition_id, id, official_url, release_date, title, volume_number, work_id) on table public.chapters to authenticated;
 
-grant INSERT (attribution), INSERT (character_id), INSERT (created_at), INSERT (height), INSERT (id), INSERT (is_primary), INSERT (license_name), INSERT (license_url), INSERT (mime_type), INSERT (permission_reference), INSERT (permission_status), INSERT (person_id), INSERT (source_key), INSERT (source_url), INSERT (storage_path), INSERT (width), INSERT (work_id), REFERENCES (attribution), REFERENCES (character_id), REFERENCES (created_at), REFERENCES (height), REFERENCES (id), REFERENCES (is_primary), REFERENCES (license_name), REFERENCES (license_url), REFERENCES (mime_type), REFERENCES (permission_reference), REFERENCES (permission_status), REFERENCES (person_id), REFERENCES (source_key), REFERENCES (source_url), REFERENCES (storage_path), REFERENCES (width), REFERENCES (work_id), SELECT (attribution), SELECT (character_id), SELECT (created_at), SELECT (height), SELECT (id), SELECT (is_primary), SELECT (license_name), SELECT (license_url), SELECT (mime_type), SELECT (permission_reference), SELECT (permission_status), SELECT (person_id), SELECT (source_key), SELECT (source_url), SELECT (storage_path), SELECT (width), SELECT (work_id), UPDATE (attribution), UPDATE (character_id), UPDATE (created_at), UPDATE (height), UPDATE (id), UPDATE (is_primary), UPDATE (license_name), UPDATE (license_url), UPDATE (mime_type), UPDATE (permission_reference), UPDATE (permission_status), UPDATE (person_id), UPDATE (source_key), UPDATE (source_url), UPDATE (storage_path), UPDATE (width), UPDATE (work_id) on table public.images to authenticated;
+grant INSERT (chapter_number, created_at, edition_id, id, official_url, release_date, title, volume_number, work_id) on table public.chapters to service_role;
 
-grant INSERT (attribution), INSERT (character_id), INSERT (created_at), INSERT (height), INSERT (id), INSERT (is_primary), INSERT (license_name), INSERT (license_url), INSERT (mime_type), INSERT (permission_reference), INSERT (permission_status), INSERT (person_id), INSERT (source_key), INSERT (source_url), INSERT (storage_path), INSERT (width), INSERT (work_id), REFERENCES (attribution), REFERENCES (character_id), REFERENCES (created_at), REFERENCES (height), REFERENCES (id), REFERENCES (is_primary), REFERENCES (license_name), REFERENCES (license_url), REFERENCES (mime_type), REFERENCES (permission_reference), REFERENCES (permission_status), REFERENCES (person_id), REFERENCES (source_key), REFERENCES (source_url), REFERENCES (storage_path), REFERENCES (width), REFERENCES (work_id), SELECT (attribution), SELECT (character_id), SELECT (created_at), SELECT (height), SELECT (id), SELECT (is_primary), SELECT (license_name), SELECT (license_url), SELECT (mime_type), SELECT (permission_reference), SELECT (permission_status), SELECT (person_id), SELECT (source_key), SELECT (source_url), SELECT (storage_path), SELECT (width), SELECT (work_id), UPDATE (attribution), UPDATE (character_id), UPDATE (created_at), UPDATE (height), UPDATE (id), UPDATE (is_primary), UPDATE (license_name), UPDATE (license_url), UPDATE (mime_type), UPDATE (permission_reference), UPDATE (permission_status), UPDATE (person_id), UPDATE (source_key), UPDATE (source_url), UPDATE (storage_path), UPDATE (width), UPDATE (work_id) on table public.images to service_role;
+grant REFERENCES (chapter_number, created_at, edition_id, id, official_url, release_date, title, volume_number, work_id) on table public.chapters to service_role;
 
-grant INSERT (biography), INSERT (created_at), INSERT (id), INSERT (image_id), INSERT (name), INSERT (native_name), INSERT (slug), INSERT (updated_at), REFERENCES (biography), REFERENCES (created_at), REFERENCES (id), REFERENCES (image_id), REFERENCES (name), REFERENCES (native_name), REFERENCES (slug), REFERENCES (updated_at), SELECT (biography), SELECT (created_at), SELECT (id), SELECT (image_id), SELECT (name), SELECT (native_name), SELECT (slug), SELECT (updated_at), UPDATE (biography), UPDATE (created_at), UPDATE (id), UPDATE (image_id), UPDATE (name), UPDATE (native_name), UPDATE (slug), UPDATE (updated_at) on table public.people to anon;
+grant SELECT (chapter_number, created_at, edition_id, id, official_url, release_date, title, volume_number, work_id) on table public.chapters to service_role;
 
-grant INSERT (biography), INSERT (created_at), INSERT (id), INSERT (image_id), INSERT (name), INSERT (native_name), INSERT (slug), INSERT (updated_at), REFERENCES (biography), REFERENCES (created_at), REFERENCES (id), REFERENCES (image_id), REFERENCES (name), REFERENCES (native_name), REFERENCES (slug), REFERENCES (updated_at), SELECT (biography), SELECT (created_at), SELECT (id), SELECT (image_id), SELECT (name), SELECT (native_name), SELECT (slug), SELECT (updated_at), UPDATE (biography), UPDATE (created_at), UPDATE (id), UPDATE (image_id), UPDATE (name), UPDATE (native_name), UPDATE (slug), UPDATE (updated_at) on table public.people to authenticated;
+grant UPDATE (chapter_number, created_at, edition_id, id, official_url, release_date, title, volume_number, work_id) on table public.chapters to service_role;
 
-grant INSERT (biography), INSERT (created_at), INSERT (id), INSERT (image_id), INSERT (name), INSERT (native_name), INSERT (slug), INSERT (updated_at), REFERENCES (biography), REFERENCES (created_at), REFERENCES (id), REFERENCES (image_id), REFERENCES (name), REFERENCES (native_name), REFERENCES (slug), REFERENCES (updated_at), SELECT (biography), SELECT (created_at), SELECT (id), SELECT (image_id), SELECT (name), SELECT (native_name), SELECT (slug), SELECT (updated_at), UPDATE (biography), UPDATE (created_at), UPDATE (id), UPDATE (image_id), UPDATE (name), UPDATE (native_name), UPDATE (slug), UPDATE (updated_at) on table public.people to service_role;
+grant SELECT (created_at, description, id, image_id, name, native_name, slug) on table public.characters to anon;
 
-grant INSERT (avatar_url), INSERT (created_at), INSERT (display_name), INSERT (email), INSERT (role), INSERT (updated_at), INSERT (user_id), REFERENCES (avatar_url), REFERENCES (created_at), REFERENCES (display_name), REFERENCES (email), REFERENCES (role), REFERENCES (updated_at), REFERENCES (user_id), SELECT (avatar_url), SELECT (created_at), SELECT (display_name), SELECT (email), SELECT (role), SELECT (updated_at), SELECT (user_id), UPDATE (avatar_url), UPDATE (created_at), UPDATE (display_name), UPDATE (email), UPDATE (role), UPDATE (updated_at), UPDATE (user_id) on table public.profiles to anon;
+grant INSERT (created_at, description, id, image_id, name, native_name, slug) on table public.characters to authenticated;
 
-grant INSERT (avatar_url), INSERT (created_at), INSERT (display_name), INSERT (email), INSERT (role), INSERT (updated_at), INSERT (user_id), REFERENCES (avatar_url), REFERENCES (created_at), REFERENCES (display_name), REFERENCES (email), REFERENCES (role), REFERENCES (updated_at), REFERENCES (user_id), SELECT (avatar_url), SELECT (created_at), SELECT (display_name), SELECT (email), SELECT (role), SELECT (updated_at), SELECT (user_id), UPDATE (avatar_url), UPDATE (display_name) on table public.profiles to authenticated;
+grant SELECT (created_at, description, id, image_id, name, native_name, slug) on table public.characters to authenticated;
 
-grant INSERT (avatar_url), INSERT (created_at), INSERT (display_name), INSERT (email), INSERT (role), INSERT (updated_at), INSERT (user_id), REFERENCES (avatar_url), REFERENCES (created_at), REFERENCES (display_name), REFERENCES (email), REFERENCES (role), REFERENCES (updated_at), REFERENCES (user_id), SELECT (avatar_url), SELECT (created_at), SELECT (display_name), SELECT (email), SELECT (role), SELECT (updated_at), SELECT (user_id), UPDATE (avatar_url), UPDATE (created_at), UPDATE (display_name), UPDATE (email), UPDATE (role), UPDATE (updated_at), UPDATE (user_id) on table public.profiles to service_role;
+grant UPDATE (created_at, description, id, image_id, name, native_name, slug) on table public.characters to authenticated;
 
-grant INSERT (candidate_payload), INSERT (confidence), INSERT (created_at), INSERT (id), INSERT (item_type), INSERT (matched_work_id), INSERT (reason), INSERT (reviewed_at), INSERT (reviewed_by), INSERT (status), SELECT (candidate_payload), SELECT (confidence), SELECT (created_at), SELECT (id), SELECT (item_type), SELECT (matched_work_id), SELECT (reason), SELECT (reviewed_at), SELECT (reviewed_by), SELECT (status), UPDATE (candidate_payload), UPDATE (confidence), UPDATE (created_at), UPDATE (id), UPDATE (item_type), UPDATE (matched_work_id), UPDATE (reason), UPDATE (reviewed_at), UPDATE (reviewed_by), UPDATE (status) on table public.review_queue to authenticated;
+grant INSERT (created_at, description, id, image_id, name, native_name, slug) on table public.characters to service_role;
 
-grant INSERT (candidate_payload), INSERT (confidence), INSERT (created_at), INSERT (id), INSERT (item_type), INSERT (matched_work_id), INSERT (reason), INSERT (reviewed_at), INSERT (reviewed_by), INSERT (status), REFERENCES (candidate_payload), REFERENCES (confidence), REFERENCES (created_at), REFERENCES (id), REFERENCES (item_type), REFERENCES (matched_work_id), REFERENCES (reason), REFERENCES (reviewed_at), REFERENCES (reviewed_by), REFERENCES (status), SELECT (candidate_payload), SELECT (confidence), SELECT (created_at), SELECT (id), SELECT (item_type), SELECT (matched_work_id), SELECT (reason), SELECT (reviewed_at), SELECT (reviewed_by), SELECT (status), UPDATE (candidate_payload), UPDATE (confidence), UPDATE (created_at), UPDATE (id), UPDATE (item_type), UPDATE (matched_work_id), UPDATE (reason), UPDATE (reviewed_at), UPDATE (reviewed_by), UPDATE (status) on table public.review_queue to service_role;
+grant REFERENCES (created_at, description, id, image_id, name, native_name, slug) on table public.characters to service_role;
 
-grant INSERT (active), INSERT (id), INSERT (name), INSERT (slug), INSERT (sort_order), REFERENCES (active), REFERENCES (id), REFERENCES (name), REFERENCES (slug), REFERENCES (sort_order), SELECT (active), SELECT (id), SELECT (name), SELECT (slug), SELECT (sort_order), UPDATE (active), UPDATE (id), UPDATE (name), UPDATE (slug), UPDATE (sort_order) on table public.shop_categories to anon;
+grant SELECT (created_at, description, id, image_id, name, native_name, slug) on table public.characters to service_role;
 
-grant INSERT (active), INSERT (id), INSERT (name), INSERT (slug), INSERT (sort_order), REFERENCES (active), REFERENCES (id), REFERENCES (name), REFERENCES (slug), REFERENCES (sort_order), SELECT (active), SELECT (id), SELECT (name), SELECT (slug), SELECT (sort_order), UPDATE (active), UPDATE (id), UPDATE (name), UPDATE (slug), UPDATE (sort_order) on table public.shop_categories to authenticated;
+grant UPDATE (created_at, description, id, image_id, name, native_name, slug) on table public.characters to service_role;
 
-grant INSERT (active), INSERT (id), INSERT (name), INSERT (slug), INSERT (sort_order), REFERENCES (active), REFERENCES (id), REFERENCES (name), REFERENCES (slug), REFERENCES (sort_order), SELECT (active), SELECT (id), SELECT (name), SELECT (slug), SELECT (sort_order), UPDATE (active), UPDATE (id), UPDATE (name), UPDATE (slug), UPDATE (sort_order) on table public.shop_categories to service_role;
+grant SELECT (created_at, edition_number, edition_title, edition_type, id, isbn10, isbn13, language, metadata, publication_date, publisher_id, updated_at, work_id) on table public.editions to anon;
 
-grant INSERT (clicked_at), INSERT (coarse_country), INSERT (id), INSERT (link_id), INSERT (referrer_path), INSERT (rounded_hour), SELECT (clicked_at), SELECT (coarse_country), SELECT (id), SELECT (link_id), SELECT (referrer_path), SELECT (rounded_hour), UPDATE (clicked_at), UPDATE (coarse_country), UPDATE (id), UPDATE (link_id), UPDATE (referrer_path), UPDATE (rounded_hour) on table public.shop_clicks to authenticated;
+grant INSERT (created_at, edition_number, edition_title, edition_type, id, isbn10, isbn13, language, metadata, publication_date, publisher_id, updated_at, work_id) on table public.editions to authenticated;
 
-grant INSERT (clicked_at), INSERT (coarse_country), INSERT (id), INSERT (link_id), INSERT (referrer_path), INSERT (rounded_hour), REFERENCES (clicked_at), REFERENCES (coarse_country), REFERENCES (id), REFERENCES (link_id), REFERENCES (referrer_path), REFERENCES (rounded_hour), SELECT (clicked_at), SELECT (coarse_country), SELECT (id), SELECT (link_id), SELECT (referrer_path), SELECT (rounded_hour), UPDATE (clicked_at), UPDATE (coarse_country), UPDATE (id), UPDATE (link_id), UPDATE (referrer_path), UPDATE (rounded_hour) on table public.shop_clicks to service_role;
+grant SELECT (created_at, edition_number, edition_title, edition_type, id, isbn10, isbn13, language, metadata, publication_date, publisher_id, updated_at, work_id) on table public.editions to authenticated;
 
-grant INSERT (created_at), INSERT (destination_url), INSERT (id), INSERT (last_checked_at), INSERT (product_id), INSERT (program_id), INSERT (retailer_domain), INSERT (status), REFERENCES (created_at), REFERENCES (destination_url), REFERENCES (id), REFERENCES (last_checked_at), REFERENCES (product_id), REFERENCES (program_id), REFERENCES (retailer_domain), REFERENCES (status), SELECT (created_at), SELECT (destination_url), SELECT (id), SELECT (last_checked_at), SELECT (product_id), SELECT (program_id), SELECT (retailer_domain), SELECT (status), UPDATE (created_at), UPDATE (destination_url), UPDATE (id), UPDATE (last_checked_at), UPDATE (product_id), UPDATE (program_id), UPDATE (retailer_domain), UPDATE (status) on table public.shop_product_links to anon;
+grant UPDATE (created_at, edition_number, edition_title, edition_type, id, isbn10, isbn13, language, metadata, publication_date, publisher_id, updated_at, work_id) on table public.editions to authenticated;
 
-grant INSERT (created_at), INSERT (destination_url), INSERT (id), INSERT (last_checked_at), INSERT (product_id), INSERT (program_id), INSERT (retailer_domain), INSERT (status), REFERENCES (created_at), REFERENCES (destination_url), REFERENCES (id), REFERENCES (last_checked_at), REFERENCES (product_id), REFERENCES (program_id), REFERENCES (retailer_domain), REFERENCES (status), SELECT (created_at), SELECT (destination_url), SELECT (id), SELECT (last_checked_at), SELECT (product_id), SELECT (program_id), SELECT (retailer_domain), SELECT (status), UPDATE (created_at), UPDATE (destination_url), UPDATE (id), UPDATE (last_checked_at), UPDATE (product_id), UPDATE (program_id), UPDATE (retailer_domain), UPDATE (status) on table public.shop_product_links to authenticated;
+grant INSERT (created_at, edition_number, edition_title, edition_type, id, isbn10, isbn13, language, metadata, publication_date, publisher_id, updated_at, work_id) on table public.editions to service_role;
 
-grant INSERT (created_at), INSERT (destination_url), INSERT (id), INSERT (last_checked_at), INSERT (product_id), INSERT (program_id), INSERT (retailer_domain), INSERT (status), REFERENCES (created_at), REFERENCES (destination_url), REFERENCES (id), REFERENCES (last_checked_at), REFERENCES (product_id), REFERENCES (program_id), REFERENCES (retailer_domain), REFERENCES (status), SELECT (created_at), SELECT (destination_url), SELECT (id), SELECT (last_checked_at), SELECT (product_id), SELECT (program_id), SELECT (retailer_domain), SELECT (status), UPDATE (created_at), UPDATE (destination_url), UPDATE (id), UPDATE (last_checked_at), UPDATE (product_id), UPDATE (program_id), UPDATE (retailer_domain), UPDATE (status) on table public.shop_product_links to service_role;
+grant REFERENCES (created_at, edition_number, edition_title, edition_type, id, isbn10, isbn13, language, metadata, publication_date, publisher_id, updated_at, work_id) on table public.editions to service_role;
 
-grant INSERT (age_suitability), INSERT (category_id), INSERT (created_at), INSERT (currency), INSERT (description), INSERT (id), INSERT (image_id), INSERT (manual_price), INSERT (price_checked_at), INSERT (slug), INSERT (status), INSERT (title), INSERT (updated_at), REFERENCES (age_suitability), REFERENCES (category_id), REFERENCES (created_at), REFERENCES (currency), REFERENCES (description), REFERENCES (id), REFERENCES (image_id), REFERENCES (manual_price), REFERENCES (price_checked_at), REFERENCES (slug), REFERENCES (status), REFERENCES (title), REFERENCES (updated_at), SELECT (age_suitability), SELECT (category_id), SELECT (created_at), SELECT (currency), SELECT (description), SELECT (id), SELECT (image_id), SELECT (manual_price), SELECT (price_checked_at), SELECT (slug), SELECT (status), SELECT (title), SELECT (updated_at), UPDATE (age_suitability), UPDATE (category_id), UPDATE (created_at), UPDATE (currency), UPDATE (description), UPDATE (id), UPDATE (image_id), UPDATE (manual_price), UPDATE (price_checked_at), UPDATE (slug), UPDATE (status), UPDATE (title), UPDATE (updated_at) on table public.shop_products to anon;
+grant SELECT (created_at, edition_number, edition_title, edition_type, id, isbn10, isbn13, language, metadata, publication_date, publisher_id, updated_at, work_id) on table public.editions to service_role;
 
-grant INSERT (age_suitability), INSERT (category_id), INSERT (created_at), INSERT (currency), INSERT (description), INSERT (id), INSERT (image_id), INSERT (manual_price), INSERT (price_checked_at), INSERT (slug), INSERT (status), INSERT (title), INSERT (updated_at), REFERENCES (age_suitability), REFERENCES (category_id), REFERENCES (created_at), REFERENCES (currency), REFERENCES (description), REFERENCES (id), REFERENCES (image_id), REFERENCES (manual_price), REFERENCES (price_checked_at), REFERENCES (slug), REFERENCES (status), REFERENCES (title), REFERENCES (updated_at), SELECT (age_suitability), SELECT (category_id), SELECT (created_at), SELECT (currency), SELECT (description), SELECT (id), SELECT (image_id), SELECT (manual_price), SELECT (price_checked_at), SELECT (slug), SELECT (status), SELECT (title), SELECT (updated_at), UPDATE (age_suitability), UPDATE (category_id), UPDATE (created_at), UPDATE (currency), UPDATE (description), UPDATE (id), UPDATE (image_id), UPDATE (manual_price), UPDATE (price_checked_at), UPDATE (slug), UPDATE (status), UPDATE (title), UPDATE (updated_at) on table public.shop_products to authenticated;
+grant UPDATE (created_at, edition_number, edition_title, edition_type, id, isbn10, isbn13, language, metadata, publication_date, publisher_id, updated_at, work_id) on table public.editions to service_role;
 
-grant INSERT (age_suitability), INSERT (category_id), INSERT (created_at), INSERT (currency), INSERT (description), INSERT (id), INSERT (image_id), INSERT (manual_price), INSERT (price_checked_at), INSERT (slug), INSERT (status), INSERT (title), INSERT (updated_at), REFERENCES (age_suitability), REFERENCES (category_id), REFERENCES (created_at), REFERENCES (currency), REFERENCES (description), REFERENCES (id), REFERENCES (image_id), REFERENCES (manual_price), REFERENCES (price_checked_at), REFERENCES (slug), REFERENCES (status), REFERENCES (title), REFERENCES (updated_at), SELECT (age_suitability), SELECT (category_id), SELECT (created_at), SELECT (currency), SELECT (description), SELECT (id), SELECT (image_id), SELECT (manual_price), SELECT (price_checked_at), SELECT (slug), SELECT (status), SELECT (title), SELECT (updated_at), UPDATE (age_suitability), UPDATE (category_id), UPDATE (created_at), UPDATE (currency), UPDATE (description), UPDATE (id), UPDATE (image_id), UPDATE (manual_price), UPDATE (price_checked_at), UPDATE (slug), UPDATE (status), UPDATE (title), UPDATE (updated_at) on table public.shop_products to service_role;
+grant SELECT (air_date, created_at, episode_number, id, official_url, runtime_minutes, title, work_id) on table public.episodes to anon;
 
-grant INSERT (is_public), INSERT (key), INSERT (updated_at), INSERT (value), REFERENCES (is_public), REFERENCES (key), REFERENCES (updated_at), REFERENCES (value), SELECT (is_public), SELECT (key), SELECT (updated_at), SELECT (value), UPDATE (is_public), UPDATE (key), UPDATE (updated_at), UPDATE (value) on table public.site_settings to anon;
+grant INSERT (air_date, created_at, episode_number, id, official_url, runtime_minutes, title, work_id) on table public.episodes to authenticated;
 
-grant INSERT (is_public), INSERT (key), INSERT (updated_at), INSERT (value), REFERENCES (is_public), REFERENCES (key), REFERENCES (updated_at), REFERENCES (value), SELECT (is_public), SELECT (key), SELECT (updated_at), SELECT (value), UPDATE (is_public), UPDATE (key), UPDATE (updated_at), UPDATE (value) on table public.site_settings to authenticated;
+grant SELECT (air_date, created_at, episode_number, id, official_url, runtime_minutes, title, work_id) on table public.episodes to authenticated;
 
-grant INSERT (is_public), INSERT (key), INSERT (updated_at), INSERT (value), REFERENCES (is_public), REFERENCES (key), REFERENCES (updated_at), REFERENCES (value), SELECT (is_public), SELECT (key), SELECT (updated_at), SELECT (value), UPDATE (is_public), UPDATE (key), UPDATE (updated_at), UPDATE (value) on table public.site_settings to service_role;
+grant UPDATE (air_date, created_at, episode_number, id, official_url, runtime_minutes, title, work_id) on table public.episodes to authenticated;
 
-grant INSERT (attribution_text), INSERT (commercial_allowed), INSERT (created_at), INSERT (display_name), INSERT (enabled), INSERT (feature_flags), INSERT (license_evidence_ref), INSERT (license_url), INSERT (license_verified_at), INSERT (max_daily_requests), INSERT (owner_notes), INSERT (requests_per_second), INSERT (source_key), INSERT (status), INSERT (updated_at), SELECT (attribution_text), SELECT (commercial_allowed), SELECT (created_at), SELECT (display_name), SELECT (enabled), SELECT (feature_flags), SELECT (license_evidence_ref), SELECT (license_url), SELECT (license_verified_at), SELECT (max_daily_requests), SELECT (owner_notes), SELECT (requests_per_second), SELECT (source_key), SELECT (status), SELECT (updated_at), UPDATE (attribution_text), UPDATE (commercial_allowed), UPDATE (created_at), UPDATE (display_name), UPDATE (enabled), UPDATE (feature_flags), UPDATE (license_evidence_ref), UPDATE (license_url), UPDATE (license_verified_at), UPDATE (max_daily_requests), UPDATE (owner_notes), UPDATE (requests_per_second), UPDATE (source_key), UPDATE (status), UPDATE (updated_at) on table public.source_configs to authenticated;
+grant INSERT (air_date, created_at, episode_number, id, official_url, runtime_minutes, title, work_id) on table public.episodes to service_role;
 
-grant INSERT (attribution_text), INSERT (commercial_allowed), INSERT (created_at), INSERT (display_name), INSERT (enabled), INSERT (feature_flags), INSERT (license_evidence_ref), INSERT (license_url), INSERT (license_verified_at), INSERT (max_daily_requests), INSERT (owner_notes), INSERT (requests_per_second), INSERT (source_key), INSERT (status), INSERT (updated_at), REFERENCES (attribution_text), REFERENCES (commercial_allowed), REFERENCES (created_at), REFERENCES (display_name), REFERENCES (enabled), REFERENCES (feature_flags), REFERENCES (license_evidence_ref), REFERENCES (license_url), REFERENCES (license_verified_at), REFERENCES (max_daily_requests), REFERENCES (owner_notes), REFERENCES (requests_per_second), REFERENCES (source_key), REFERENCES (status), REFERENCES (updated_at), SELECT (attribution_text), SELECT (commercial_allowed), SELECT (created_at), SELECT (display_name), SELECT (enabled), SELECT (feature_flags), SELECT (license_evidence_ref), SELECT (license_url), SELECT (license_verified_at), SELECT (max_daily_requests), SELECT (owner_notes), SELECT (requests_per_second), SELECT (source_key), SELECT (status), SELECT (updated_at), UPDATE (attribution_text), UPDATE (commercial_allowed), UPDATE (created_at), UPDATE (display_name), UPDATE (enabled), UPDATE (feature_flags), UPDATE (license_evidence_ref), UPDATE (license_url), UPDATE (license_verified_at), UPDATE (max_daily_requests), UPDATE (owner_notes), UPDATE (requests_per_second), UPDATE (source_key), UPDATE (status), UPDATE (updated_at) on table public.source_configs to service_role;
+grant REFERENCES (air_date, created_at, episode_number, id, official_url, runtime_minutes, title, work_id) on table public.episodes to service_role;
 
-grant INSERT (content_hash), INSERT (expires_at), INSERT (external_id), INSERT (fetched_at), INSERT (id), INSERT (payload), INSERT (source_key), SELECT (content_hash), SELECT (expires_at), SELECT (external_id), SELECT (fetched_at), SELECT (id), SELECT (payload), SELECT (source_key), UPDATE (content_hash), UPDATE (expires_at), UPDATE (external_id), UPDATE (fetched_at), UPDATE (id), UPDATE (payload), UPDATE (source_key) on table public.source_snapshots to authenticated;
+grant SELECT (air_date, created_at, episode_number, id, official_url, runtime_minutes, title, work_id) on table public.episodes to service_role;
 
-grant INSERT (content_hash), INSERT (expires_at), INSERT (external_id), INSERT (fetched_at), INSERT (id), INSERT (payload), INSERT (source_key), REFERENCES (content_hash), REFERENCES (expires_at), REFERENCES (external_id), REFERENCES (fetched_at), REFERENCES (id), REFERENCES (payload), REFERENCES (source_key), SELECT (content_hash), SELECT (expires_at), SELECT (external_id), SELECT (fetched_at), SELECT (id), SELECT (payload), SELECT (source_key), UPDATE (content_hash), UPDATE (expires_at), UPDATE (external_id), UPDATE (fetched_at), UPDATE (id), UPDATE (payload), UPDATE (source_key) on table public.source_snapshots to service_role;
+grant UPDATE (air_date, created_at, episode_number, id, official_url, runtime_minutes, title, work_id) on table public.episodes to service_role;
 
-grant INSERT (country), INSERT (created_at), INSERT (entity_type), INSERT (id), INSERT (name), INSERT (slug), INSERT (website_url), REFERENCES (country), REFERENCES (created_at), REFERENCES (entity_type), REFERENCES (id), REFERENCES (name), REFERENCES (slug), REFERENCES (website_url), SELECT (country), SELECT (created_at), SELECT (entity_type), SELECT (id), SELECT (name), SELECT (slug), SELECT (website_url), UPDATE (country), UPDATE (created_at), UPDATE (entity_type), UPDATE (id), UPDATE (name), UPDATE (slug), UPDATE (website_url) on table public.studios_publishers to anon;
+grant SELECT (created_at, external_id, external_url, id, source_key, work_id) on table public.external_ids to anon;
 
-grant INSERT (country), INSERT (created_at), INSERT (entity_type), INSERT (id), INSERT (name), INSERT (slug), INSERT (website_url), REFERENCES (country), REFERENCES (created_at), REFERENCES (entity_type), REFERENCES (id), REFERENCES (name), REFERENCES (slug), REFERENCES (website_url), SELECT (country), SELECT (created_at), SELECT (entity_type), SELECT (id), SELECT (name), SELECT (slug), SELECT (website_url), UPDATE (country), UPDATE (created_at), UPDATE (entity_type), UPDATE (id), UPDATE (name), UPDATE (slug), UPDATE (website_url) on table public.studios_publishers to authenticated;
+grant INSERT (created_at, external_id, external_url, id, source_key, work_id) on table public.external_ids to authenticated;
 
-grant INSERT (country), INSERT (created_at), INSERT (entity_type), INSERT (id), INSERT (name), INSERT (slug), INSERT (website_url), REFERENCES (country), REFERENCES (created_at), REFERENCES (entity_type), REFERENCES (id), REFERENCES (name), REFERENCES (slug), REFERENCES (website_url), SELECT (country), SELECT (created_at), SELECT (entity_type), SELECT (id), SELECT (name), SELECT (slug), SELECT (website_url), UPDATE (country), UPDATE (created_at), UPDATE (entity_type), UPDATE (id), UPDATE (name), UPDATE (slug), UPDATE (website_url) on table public.studios_publishers to service_role;
+grant SELECT (created_at, external_id, external_url, id, source_key, work_id) on table public.external_ids to authenticated;
 
-grant INSERT (context), INSERT (created_at), INSERT (error_code), INSERT (id), INSERT (job_id), INSERT (message), INSERT (source_key), SELECT (context), SELECT (created_at), SELECT (error_code), SELECT (id), SELECT (job_id), SELECT (message), SELECT (source_key), UPDATE (context), UPDATE (created_at), UPDATE (error_code), UPDATE (id), UPDATE (job_id), UPDATE (message), UPDATE (source_key) on table public.sync_errors to authenticated;
+grant UPDATE (created_at, external_id, external_url, id, source_key, work_id) on table public.external_ids to authenticated;
 
-grant INSERT (context), INSERT (created_at), INSERT (error_code), INSERT (id), INSERT (job_id), INSERT (message), INSERT (source_key), REFERENCES (context), REFERENCES (created_at), REFERENCES (error_code), REFERENCES (id), REFERENCES (job_id), REFERENCES (message), REFERENCES (source_key), SELECT (context), SELECT (created_at), SELECT (error_code), SELECT (id), SELECT (job_id), SELECT (message), SELECT (source_key), UPDATE (context), UPDATE (created_at), UPDATE (error_code), UPDATE (id), UPDATE (job_id), UPDATE (message), UPDATE (source_key) on table public.sync_errors to service_role;
+grant INSERT (created_at, external_id, external_url, id, source_key, work_id) on table public.external_ids to service_role;
 
-grant INSERT (created_at), INSERT (cursor), INSERT (error_count), INSERT (finished_at), INSERT (id), INSERT (items_changed), INSERT (items_seen), INSERT (job_type), INSERT (source_key), INSERT (started_at), INSERT (status), SELECT (created_at), SELECT (cursor), SELECT (error_count), SELECT (finished_at), SELECT (id), SELECT (items_changed), SELECT (items_seen), SELECT (job_type), SELECT (source_key), SELECT (started_at), SELECT (status), UPDATE (created_at), UPDATE (cursor), UPDATE (error_count), UPDATE (finished_at), UPDATE (id), UPDATE (items_changed), UPDATE (items_seen), UPDATE (job_type), UPDATE (source_key), UPDATE (started_at), UPDATE (status) on table public.sync_jobs to authenticated;
+grant REFERENCES (created_at, external_id, external_url, id, source_key, work_id) on table public.external_ids to service_role;
 
-grant INSERT (created_at), INSERT (cursor), INSERT (error_count), INSERT (finished_at), INSERT (id), INSERT (items_changed), INSERT (items_seen), INSERT (job_type), INSERT (source_key), INSERT (started_at), INSERT (status), REFERENCES (created_at), REFERENCES (cursor), REFERENCES (error_count), REFERENCES (finished_at), REFERENCES (id), REFERENCES (items_changed), REFERENCES (items_seen), REFERENCES (job_type), REFERENCES (source_key), REFERENCES (started_at), REFERENCES (status), SELECT (created_at), SELECT (cursor), SELECT (error_count), SELECT (finished_at), SELECT (id), SELECT (items_changed), SELECT (items_seen), SELECT (job_type), SELECT (source_key), SELECT (started_at), SELECT (status), UPDATE (created_at), UPDATE (cursor), UPDATE (error_count), UPDATE (finished_at), UPDATE (id), UPDATE (items_changed), UPDATE (items_seen), UPDATE (job_type), UPDATE (source_key), UPDATE (started_at), UPDATE (status) on table public.sync_jobs to service_role;
+grant SELECT (created_at, external_id, external_url, id, source_key, work_id) on table public.external_ids to service_role;
 
-grant INSERT (category), INSERT (id), INSERT (name), INSERT (slug), REFERENCES (category), REFERENCES (id), REFERENCES (name), REFERENCES (slug), SELECT (category), SELECT (id), SELECT (name), SELECT (slug), UPDATE (category), UPDATE (id), UPDATE (name), UPDATE (slug) on table public.tags to anon;
+grant UPDATE (created_at, external_id, external_url, id, source_key, work_id) on table public.external_ids to service_role;
 
-grant INSERT (category), INSERT (id), INSERT (name), INSERT (slug), REFERENCES (category), REFERENCES (id), REFERENCES (name), REFERENCES (slug), SELECT (category), SELECT (id), SELECT (name), SELECT (slug), UPDATE (category), UPDATE (id), UPDATE (name), UPDATE (slug) on table public.tags to authenticated;
+grant INSERT (confidence, created_at, field_name, id, reviewed_at, reviewed_by, source_key, source_record_id, work_id) on table public.field_provenance to authenticated;
 
-grant INSERT (category), INSERT (id), INSERT (name), INSERT (slug), REFERENCES (category), REFERENCES (id), REFERENCES (name), REFERENCES (slug), SELECT (category), SELECT (id), SELECT (name), SELECT (slug), UPDATE (category), UPDATE (id), UPDATE (name), UPDATE (slug) on table public.tags to service_role;
+grant SELECT (confidence, created_at, field_name, id, reviewed_at, reviewed_by, source_key, source_record_id, work_id) on table public.field_provenance to authenticated;
 
-grant INSERT (created_at), INSERT (description), INSERT (id), INSERT (image_id), INSERT (legal_agent_placeholder), INSERT (requester_email), INSERT (requester_name), INSERT (resolved_at), INSERT (status), INSERT (target_url), INSERT (work_id), SELECT (created_at), SELECT (description), SELECT (id), SELECT (image_id), SELECT (legal_agent_placeholder), SELECT (requester_email), SELECT (requester_name), SELECT (resolved_at), SELECT (status), SELECT (target_url), SELECT (work_id), UPDATE (created_at), UPDATE (description), UPDATE (id), UPDATE (image_id), UPDATE (legal_agent_placeholder), UPDATE (requester_email), UPDATE (requester_name), UPDATE (resolved_at), UPDATE (status), UPDATE (target_url), UPDATE (work_id) on table public.takedown_requests to authenticated;
+grant UPDATE (confidence, created_at, field_name, id, reviewed_at, reviewed_by, source_key, source_record_id, work_id) on table public.field_provenance to authenticated;
 
-grant INSERT (created_at), INSERT (description), INSERT (id), INSERT (image_id), INSERT (legal_agent_placeholder), INSERT (requester_email), INSERT (requester_name), INSERT (resolved_at), INSERT (status), INSERT (target_url), INSERT (work_id), REFERENCES (created_at), REFERENCES (description), REFERENCES (id), REFERENCES (image_id), REFERENCES (legal_agent_placeholder), REFERENCES (requester_email), REFERENCES (requester_name), REFERENCES (resolved_at), REFERENCES (status), REFERENCES (target_url), REFERENCES (work_id), SELECT (created_at), SELECT (description), SELECT (id), SELECT (image_id), SELECT (legal_agent_placeholder), SELECT (requester_email), SELECT (requester_name), SELECT (resolved_at), SELECT (status), SELECT (target_url), SELECT (work_id), UPDATE (created_at), UPDATE (description), UPDATE (id), UPDATE (image_id), UPDATE (legal_agent_placeholder), UPDATE (requester_email), UPDATE (requester_name), UPDATE (resolved_at), UPDATE (status), UPDATE (target_url), UPDATE (work_id) on table public.takedown_requests to service_role;
+grant INSERT (confidence, created_at, field_name, id, reviewed_at, reviewed_by, source_key, source_record_id, work_id) on table public.field_provenance to service_role;
 
-grant INSERT (created_at), INSERT (id), INSERT (official_channel), INSERT (provider), INSERT (thumbnail_url), INSERT (title), INSERT (video_id), INSERT (work_id), REFERENCES (created_at), REFERENCES (id), REFERENCES (official_channel), REFERENCES (provider), REFERENCES (thumbnail_url), REFERENCES (title), REFERENCES (video_id), REFERENCES (work_id), SELECT (created_at), SELECT (id), SELECT (official_channel), SELECT (provider), SELECT (thumbnail_url), SELECT (title), SELECT (video_id), SELECT (work_id), UPDATE (created_at), UPDATE (id), UPDATE (official_channel), UPDATE (provider), UPDATE (thumbnail_url), UPDATE (title), UPDATE (video_id), UPDATE (work_id) on table public.trailers to anon;
+grant REFERENCES (confidence, created_at, field_name, id, reviewed_at, reviewed_by, source_key, source_record_id, work_id) on table public.field_provenance to service_role;
 
-grant INSERT (created_at), INSERT (id), INSERT (official_channel), INSERT (provider), INSERT (thumbnail_url), INSERT (title), INSERT (video_id), INSERT (work_id), REFERENCES (created_at), REFERENCES (id), REFERENCES (official_channel), REFERENCES (provider), REFERENCES (thumbnail_url), REFERENCES (title), REFERENCES (video_id), REFERENCES (work_id), SELECT (created_at), SELECT (id), SELECT (official_channel), SELECT (provider), SELECT (thumbnail_url), SELECT (title), SELECT (video_id), SELECT (work_id), UPDATE (created_at), UPDATE (id), UPDATE (official_channel), UPDATE (provider), UPDATE (thumbnail_url), UPDATE (title), UPDATE (video_id), UPDATE (work_id) on table public.trailers to authenticated;
+grant SELECT (confidence, created_at, field_name, id, reviewed_at, reviewed_by, source_key, source_record_id, work_id) on table public.field_provenance to service_role;
 
-grant INSERT (created_at), INSERT (id), INSERT (official_channel), INSERT (provider), INSERT (thumbnail_url), INSERT (title), INSERT (video_id), INSERT (work_id), REFERENCES (created_at), REFERENCES (id), REFERENCES (official_channel), REFERENCES (provider), REFERENCES (thumbnail_url), REFERENCES (title), REFERENCES (video_id), REFERENCES (work_id), SELECT (created_at), SELECT (id), SELECT (official_channel), SELECT (provider), SELECT (thumbnail_url), SELECT (title), SELECT (video_id), SELECT (work_id), UPDATE (created_at), UPDATE (id), UPDATE (official_channel), UPDATE (provider), UPDATE (thumbnail_url), UPDATE (title), UPDATE (video_id), UPDATE (work_id) on table public.trailers to service_role;
+grant UPDATE (confidence, created_at, field_name, id, reviewed_at, reviewed_by, source_key, source_record_id, work_id) on table public.field_provenance to service_role;
 
-grant INSERT (created_at), INSERT (edition_id), INSERT (id), INSERT (isbn13), INSERT (official_url), INSERT (publication_date), INSERT (title), INSERT (volume_number), INSERT (work_id), REFERENCES (created_at), REFERENCES (edition_id), REFERENCES (id), REFERENCES (isbn13), REFERENCES (official_url), REFERENCES (publication_date), REFERENCES (title), REFERENCES (volume_number), REFERENCES (work_id), SELECT (created_at), SELECT (edition_id), SELECT (id), SELECT (isbn13), SELECT (official_url), SELECT (publication_date), SELECT (title), SELECT (volume_number), SELECT (work_id), UPDATE (created_at), UPDATE (edition_id), UPDATE (id), UPDATE (isbn13), UPDATE (official_url), UPDATE (publication_date), UPDATE (title), UPDATE (volume_number), UPDATE (work_id) on table public.volumes to anon;
+grant SELECT (id, name, slug) on table public.genres to anon;
 
-grant INSERT (created_at), INSERT (edition_id), INSERT (id), INSERT (isbn13), INSERT (official_url), INSERT (publication_date), INSERT (title), INSERT (volume_number), INSERT (work_id), REFERENCES (created_at), REFERENCES (edition_id), REFERENCES (id), REFERENCES (isbn13), REFERENCES (official_url), REFERENCES (publication_date), REFERENCES (title), REFERENCES (volume_number), REFERENCES (work_id), SELECT (created_at), SELECT (edition_id), SELECT (id), SELECT (isbn13), SELECT (official_url), SELECT (publication_date), SELECT (title), SELECT (volume_number), SELECT (work_id), UPDATE (created_at), UPDATE (edition_id), UPDATE (id), UPDATE (isbn13), UPDATE (official_url), UPDATE (publication_date), UPDATE (title), UPDATE (volume_number), UPDATE (work_id) on table public.volumes to authenticated;
+grant INSERT (id, name, slug) on table public.genres to authenticated;
 
-grant INSERT (created_at), INSERT (edition_id), INSERT (id), INSERT (isbn13), INSERT (official_url), INSERT (publication_date), INSERT (title), INSERT (volume_number), INSERT (work_id), REFERENCES (created_at), REFERENCES (edition_id), REFERENCES (id), REFERENCES (isbn13), REFERENCES (official_url), REFERENCES (publication_date), REFERENCES (title), REFERENCES (volume_number), REFERENCES (work_id), SELECT (created_at), SELECT (edition_id), SELECT (id), SELECT (isbn13), SELECT (official_url), SELECT (publication_date), SELECT (title), SELECT (volume_number), SELECT (work_id), UPDATE (created_at), UPDATE (edition_id), UPDATE (id), UPDATE (isbn13), UPDATE (official_url), UPDATE (publication_date), UPDATE (title), UPDATE (volume_number), UPDATE (work_id) on table public.volumes to service_role;
+grant SELECT (id, name, slug) on table public.genres to authenticated;
 
-grant INSERT (character_id), INSERT (role), INSERT (voice_person_id), INSERT (work_id), REFERENCES (character_id), REFERENCES (role), REFERENCES (voice_person_id), REFERENCES (work_id), SELECT (character_id), SELECT (role), SELECT (voice_person_id), SELECT (work_id), UPDATE (character_id), UPDATE (role), UPDATE (voice_person_id), UPDATE (work_id) on table public.work_characters to anon;
+grant UPDATE (id, name, slug) on table public.genres to authenticated;
 
-grant INSERT (character_id), INSERT (role), INSERT (voice_person_id), INSERT (work_id), REFERENCES (character_id), REFERENCES (role), REFERENCES (voice_person_id), REFERENCES (work_id), SELECT (character_id), SELECT (role), SELECT (voice_person_id), SELECT (work_id), UPDATE (character_id), UPDATE (role), UPDATE (voice_person_id), UPDATE (work_id) on table public.work_characters to authenticated;
+grant INSERT (id, name, slug) on table public.genres to service_role;
 
-grant INSERT (character_id), INSERT (role), INSERT (voice_person_id), INSERT (work_id), REFERENCES (character_id), REFERENCES (role), REFERENCES (voice_person_id), REFERENCES (work_id), SELECT (character_id), SELECT (role), SELECT (voice_person_id), SELECT (work_id), UPDATE (character_id), UPDATE (role), UPDATE (voice_person_id), UPDATE (work_id) on table public.work_characters to service_role;
+grant REFERENCES (id, name, slug) on table public.genres to service_role;
 
-grant INSERT (genre_id), INSERT (work_id), REFERENCES (genre_id), REFERENCES (work_id), SELECT (genre_id), SELECT (work_id), UPDATE (genre_id), UPDATE (work_id) on table public.work_genres to anon;
+grant SELECT (id, name, slug) on table public.genres to service_role;
 
-grant INSERT (genre_id), INSERT (work_id), REFERENCES (genre_id), REFERENCES (work_id), SELECT (genre_id), SELECT (work_id), UPDATE (genre_id), UPDATE (work_id) on table public.work_genres to authenticated;
+grant UPDATE (id, name, slug) on table public.genres to service_role;
 
-grant INSERT (genre_id), INSERT (work_id), REFERENCES (genre_id), REFERENCES (work_id), SELECT (genre_id), SELECT (work_id), UPDATE (genre_id), UPDATE (work_id) on table public.work_genres to service_role;
+grant INSERT (created_at, id, image_id, reason, requested_by, resolved_at, status) on table public.image_takedowns to authenticated;
 
-grant INSERT (character_name), INSERT (person_id), INSERT (role), INSERT (work_id), REFERENCES (character_name), REFERENCES (person_id), REFERENCES (role), REFERENCES (work_id), SELECT (character_name), SELECT (person_id), SELECT (role), SELECT (work_id), UPDATE (character_name), UPDATE (person_id), UPDATE (role), UPDATE (work_id) on table public.work_people to anon;
+grant SELECT (created_at, id, image_id, reason, requested_by, resolved_at, status) on table public.image_takedowns to authenticated;
 
-grant INSERT (character_name), INSERT (person_id), INSERT (role), INSERT (work_id), REFERENCES (character_name), REFERENCES (person_id), REFERENCES (role), REFERENCES (work_id), SELECT (character_name), SELECT (person_id), SELECT (role), SELECT (work_id), UPDATE (character_name), UPDATE (person_id), UPDATE (role), UPDATE (work_id) on table public.work_people to authenticated;
+grant UPDATE (created_at, id, image_id, reason, requested_by, resolved_at, status) on table public.image_takedowns to authenticated;
 
-grant INSERT (character_name), INSERT (person_id), INSERT (role), INSERT (work_id), REFERENCES (character_name), REFERENCES (person_id), REFERENCES (role), REFERENCES (work_id), SELECT (character_name), SELECT (person_id), SELECT (role), SELECT (work_id), UPDATE (character_name), UPDATE (person_id), UPDATE (role), UPDATE (work_id) on table public.work_people to service_role;
+grant INSERT (created_at, id, image_id, reason, requested_by, resolved_at, status) on table public.image_takedowns to service_role;
 
-grant INSERT (created_at), INSERT (from_work_id), INSERT (id), INSERT (relation_type), INSERT (to_work_id), REFERENCES (created_at), REFERENCES (from_work_id), REFERENCES (id), REFERENCES (relation_type), REFERENCES (to_work_id), SELECT (created_at), SELECT (from_work_id), SELECT (id), SELECT (relation_type), SELECT (to_work_id), UPDATE (created_at), UPDATE (from_work_id), UPDATE (id), UPDATE (relation_type), UPDATE (to_work_id) on table public.work_relations to anon;
+grant REFERENCES (created_at, id, image_id, reason, requested_by, resolved_at, status) on table public.image_takedowns to service_role;
 
-grant INSERT (created_at), INSERT (from_work_id), INSERT (id), INSERT (relation_type), INSERT (to_work_id), REFERENCES (created_at), REFERENCES (from_work_id), REFERENCES (id), REFERENCES (relation_type), REFERENCES (to_work_id), SELECT (created_at), SELECT (from_work_id), SELECT (id), SELECT (relation_type), SELECT (to_work_id), UPDATE (created_at), UPDATE (from_work_id), UPDATE (id), UPDATE (relation_type), UPDATE (to_work_id) on table public.work_relations to authenticated;
+grant SELECT (created_at, id, image_id, reason, requested_by, resolved_at, status) on table public.image_takedowns to service_role;
 
-grant INSERT (created_at), INSERT (from_work_id), INSERT (id), INSERT (relation_type), INSERT (to_work_id), REFERENCES (created_at), REFERENCES (from_work_id), REFERENCES (id), REFERENCES (relation_type), REFERENCES (to_work_id), SELECT (created_at), SELECT (from_work_id), SELECT (id), SELECT (relation_type), SELECT (to_work_id), UPDATE (created_at), UPDATE (from_work_id), UPDATE (id), UPDATE (relation_type), UPDATE (to_work_id) on table public.work_relations to service_role;
+grant UPDATE (created_at, id, image_id, reason, requested_by, resolved_at, status) on table public.image_takedowns to service_role;
 
-grant INSERT (entity_id), INSERT (role), INSERT (work_id), REFERENCES (entity_id), REFERENCES (role), REFERENCES (work_id), SELECT (entity_id), SELECT (role), SELECT (work_id), UPDATE (entity_id), UPDATE (role), UPDATE (work_id) on table public.work_studios_publishers to anon;
+grant SELECT (attribution, character_id, created_at, height, id, is_primary, license_name, license_url, mime_type, permission_reference, permission_status, person_id, source_key, source_url, storage_path, width, work_id) on table public.images to anon;
 
-grant INSERT (entity_id), INSERT (role), INSERT (work_id), REFERENCES (entity_id), REFERENCES (role), REFERENCES (work_id), SELECT (entity_id), SELECT (role), SELECT (work_id), UPDATE (entity_id), UPDATE (role), UPDATE (work_id) on table public.work_studios_publishers to authenticated;
+grant INSERT (attribution, character_id, created_at, height, id, is_primary, license_name, license_url, mime_type, permission_reference, permission_status, person_id, source_key, source_url, storage_path, width, work_id) on table public.images to authenticated;
 
-grant INSERT (entity_id), INSERT (role), INSERT (work_id), REFERENCES (entity_id), REFERENCES (role), REFERENCES (work_id), SELECT (entity_id), SELECT (role), SELECT (work_id), UPDATE (entity_id), UPDATE (role), UPDATE (work_id) on table public.work_studios_publishers to service_role;
+grant SELECT (attribution, character_id, created_at, height, id, is_primary, license_name, license_url, mime_type, permission_reference, permission_status, person_id, source_key, source_url, storage_path, width, work_id) on table public.images to authenticated;
 
-grant INSERT (tag_id), INSERT (work_id), REFERENCES (tag_id), REFERENCES (work_id), SELECT (tag_id), SELECT (work_id), UPDATE (tag_id), UPDATE (work_id) on table public.work_tags to anon;
+grant UPDATE (attribution, character_id, created_at, height, id, is_primary, license_name, license_url, mime_type, permission_reference, permission_status, person_id, source_key, source_url, storage_path, width, work_id) on table public.images to authenticated;
 
-grant INSERT (tag_id), INSERT (work_id), REFERENCES (tag_id), REFERENCES (work_id), SELECT (tag_id), SELECT (work_id), UPDATE (tag_id), UPDATE (work_id) on table public.work_tags to authenticated;
+grant INSERT (attribution, character_id, created_at, height, id, is_primary, license_name, license_url, mime_type, permission_reference, permission_status, person_id, source_key, source_url, storage_path, width, work_id) on table public.images to service_role;
 
-grant INSERT (tag_id), INSERT (work_id), REFERENCES (tag_id), REFERENCES (work_id), SELECT (tag_id), SELECT (work_id), UPDATE (tag_id), UPDATE (work_id) on table public.work_tags to service_role;
+grant REFERENCES (attribution, character_id, created_at, height, id, is_primary, license_name, license_url, mime_type, permission_reference, permission_status, person_id, source_key, source_url, storage_path, width, work_id) on table public.images to service_role;
 
-grant INSERT (age_rating), INSERT (blurb_ai_generated), INSERT (blurb_reviewed), INSERT (canonical_title), INSERT (created_at), INSERT (description), INSERT (featured), INSERT (format), INSERT (id), INSERT (is_adult), INSERT (native_title), INSERT (origin_language), INSERT (original_blurb), INSERT (popularity_score), INSERT (publication_state), INSERT (publication_year), INSERT (search_document), INSERT (season), INSERT (season_year), INSERT (slug), INSERT (source_primary), INSERT (spoiler_risk), INSERT (status), INSERT (updated_at), INSERT (work_type), REFERENCES (age_rating), REFERENCES (blurb_ai_generated), REFERENCES (blurb_reviewed), REFERENCES (canonical_title), REFERENCES (created_at), REFERENCES (description), REFERENCES (featured), REFERENCES (format), REFERENCES (id), REFERENCES (is_adult), REFERENCES (native_title), REFERENCES (origin_language), REFERENCES (original_blurb), REFERENCES (popularity_score), REFERENCES (publication_state), REFERENCES (publication_year), REFERENCES (search_document), REFERENCES (season), REFERENCES (season_year), REFERENCES (slug), REFERENCES (source_primary), REFERENCES (spoiler_risk), REFERENCES (status), REFERENCES (updated_at), REFERENCES (work_type), SELECT (age_rating), SELECT (blurb_ai_generated), SELECT (blurb_reviewed), SELECT (canonical_title), SELECT (created_at), SELECT (description), SELECT (featured), SELECT (format), SELECT (id), SELECT (is_adult), SELECT (native_title), SELECT (origin_language), SELECT (original_blurb), SELECT (popularity_score), SELECT (publication_state), SELECT (publication_year), SELECT (search_document), SELECT (season), SELECT (season_year), SELECT (slug), SELECT (source_primary), SELECT (spoiler_risk), SELECT (status), SELECT (updated_at), SELECT (work_type), UPDATE (age_rating), UPDATE (blurb_ai_generated), UPDATE (blurb_reviewed), UPDATE (canonical_title), UPDATE (created_at), UPDATE (description), UPDATE (featured), UPDATE (format), UPDATE (id), UPDATE (is_adult), UPDATE (native_title), UPDATE (origin_language), UPDATE (original_blurb), UPDATE (popularity_score), UPDATE (publication_state), UPDATE (publication_year), UPDATE (search_document), UPDATE (season), UPDATE (season_year), UPDATE (slug), UPDATE (source_primary), UPDATE (spoiler_risk), UPDATE (status), UPDATE (updated_at), UPDATE (work_type) on table public.works to anon;
+grant SELECT (attribution, character_id, created_at, height, id, is_primary, license_name, license_url, mime_type, permission_reference, permission_status, person_id, source_key, source_url, storage_path, width, work_id) on table public.images to service_role;
 
-grant INSERT (age_rating), INSERT (blurb_ai_generated), INSERT (blurb_reviewed), INSERT (canonical_title), INSERT (created_at), INSERT (description), INSERT (featured), INSERT (format), INSERT (id), INSERT (is_adult), INSERT (native_title), INSERT (origin_language), INSERT (original_blurb), INSERT (popularity_score), INSERT (publication_state), INSERT (publication_year), INSERT (search_document), INSERT (season), INSERT (season_year), INSERT (slug), INSERT (source_primary), INSERT (spoiler_risk), INSERT (status), INSERT (updated_at), INSERT (work_type), REFERENCES (age_rating), REFERENCES (blurb_ai_generated), REFERENCES (blurb_reviewed), REFERENCES (canonical_title), REFERENCES (created_at), REFERENCES (description), REFERENCES (featured), REFERENCES (format), REFERENCES (id), REFERENCES (is_adult), REFERENCES (native_title), REFERENCES (origin_language), REFERENCES (original_blurb), REFERENCES (popularity_score), REFERENCES (publication_state), REFERENCES (publication_year), REFERENCES (search_document), REFERENCES (season), REFERENCES (season_year), REFERENCES (slug), REFERENCES (source_primary), REFERENCES (spoiler_risk), REFERENCES (status), REFERENCES (updated_at), REFERENCES (work_type), SELECT (age_rating), SELECT (blurb_ai_generated), SELECT (blurb_reviewed), SELECT (canonical_title), SELECT (created_at), SELECT (description), SELECT (featured), SELECT (format), SELECT (id), SELECT (is_adult), SELECT (native_title), SELECT (origin_language), SELECT (original_blurb), SELECT (popularity_score), SELECT (publication_state), SELECT (publication_year), SELECT (search_document), SELECT (season), SELECT (season_year), SELECT (slug), SELECT (source_primary), SELECT (spoiler_risk), SELECT (status), SELECT (updated_at), SELECT (work_type), UPDATE (age_rating), UPDATE (blurb_ai_generated), UPDATE (blurb_reviewed), UPDATE (canonical_title), UPDATE (created_at), UPDATE (description), UPDATE (featured), UPDATE (format), UPDATE (id), UPDATE (is_adult), UPDATE (native_title), UPDATE (origin_language), UPDATE (original_blurb), UPDATE (popularity_score), UPDATE (publication_state), UPDATE (publication_year), UPDATE (search_document), UPDATE (season), UPDATE (season_year), UPDATE (slug), UPDATE (source_primary), UPDATE (spoiler_risk), UPDATE (status), UPDATE (updated_at), UPDATE (work_type) on table public.works to authenticated;
+grant UPDATE (attribution, character_id, created_at, height, id, is_primary, license_name, license_url, mime_type, permission_reference, permission_status, person_id, source_key, source_url, storage_path, width, work_id) on table public.images to service_role;
 
-grant INSERT (age_rating), INSERT (blurb_ai_generated), INSERT (blurb_reviewed), INSERT (canonical_title), INSERT (created_at), INSERT (description), INSERT (featured), INSERT (format), INSERT (id), INSERT (is_adult), INSERT (native_title), INSERT (origin_language), INSERT (original_blurb), INSERT (popularity_score), INSERT (publication_state), INSERT (publication_year), INSERT (search_document), INSERT (season), INSERT (season_year), INSERT (slug), INSERT (source_primary), INSERT (spoiler_risk), INSERT (status), INSERT (updated_at), INSERT (work_type), REFERENCES (age_rating), REFERENCES (blurb_ai_generated), REFERENCES (blurb_reviewed), REFERENCES (canonical_title), REFERENCES (created_at), REFERENCES (description), REFERENCES (featured), REFERENCES (format), REFERENCES (id), REFERENCES (is_adult), REFERENCES (native_title), REFERENCES (origin_language), REFERENCES (original_blurb), REFERENCES (popularity_score), REFERENCES (publication_state), REFERENCES (publication_year), REFERENCES (search_document), REFERENCES (season), REFERENCES (season_year), REFERENCES (slug), REFERENCES (source_primary), REFERENCES (spoiler_risk), REFERENCES (status), REFERENCES (updated_at), REFERENCES (work_type), SELECT (age_rating), SELECT (blurb_ai_generated), SELECT (blurb_reviewed), SELECT (canonical_title), SELECT (created_at), SELECT (description), SELECT (featured), SELECT (format), SELECT (id), SELECT (is_adult), SELECT (native_title), SELECT (origin_language), SELECT (original_blurb), SELECT (popularity_score), SELECT (publication_state), SELECT (publication_year), SELECT (search_document), SELECT (season), SELECT (season_year), SELECT (slug), SELECT (source_primary), SELECT (spoiler_risk), SELECT (status), SELECT (updated_at), SELECT (work_type), UPDATE (age_rating), UPDATE (blurb_ai_generated), UPDATE (blurb_reviewed), UPDATE (canonical_title), UPDATE (created_at), UPDATE (description), UPDATE (featured), UPDATE (format), UPDATE (id), UPDATE (is_adult), UPDATE (native_title), UPDATE (origin_language), UPDATE (original_blurb), UPDATE (popularity_score), UPDATE (publication_state), UPDATE (publication_year), UPDATE (search_document), UPDATE (season), UPDATE (season_year), UPDATE (slug), UPDATE (source_primary), UPDATE (spoiler_risk), UPDATE (status), UPDATE (updated_at), UPDATE (work_type) on table public.works to service_role;
+grant SELECT (biography, created_at, id, image_id, name, native_name, slug, updated_at) on table public.people to anon;
+
+grant INSERT (biography, created_at, id, image_id, name, native_name, slug, updated_at) on table public.people to authenticated;
+
+grant SELECT (biography, created_at, id, image_id, name, native_name, slug, updated_at) on table public.people to authenticated;
+
+grant UPDATE (biography, created_at, id, image_id, name, native_name, slug, updated_at) on table public.people to authenticated;
+
+grant INSERT (biography, created_at, id, image_id, name, native_name, slug, updated_at) on table public.people to service_role;
+
+grant REFERENCES (biography, created_at, id, image_id, name, native_name, slug, updated_at) on table public.people to service_role;
+
+grant SELECT (biography, created_at, id, image_id, name, native_name, slug, updated_at) on table public.people to service_role;
+
+grant UPDATE (biography, created_at, id, image_id, name, native_name, slug, updated_at) on table public.people to service_role;
+
+grant SELECT (avatar_url, created_at, display_name, email, role, updated_at, user_id) on table public.profiles to authenticated;
+
+grant UPDATE (avatar_url, display_name) on table public.profiles to authenticated;
+
+grant INSERT (avatar_url, created_at, display_name, email, role, updated_at, user_id) on table public.profiles to service_role;
+
+grant REFERENCES (avatar_url, created_at, display_name, email, role, updated_at, user_id) on table public.profiles to service_role;
+
+grant SELECT (avatar_url, created_at, display_name, email, role, updated_at, user_id) on table public.profiles to service_role;
+
+grant UPDATE (avatar_url, created_at, display_name, email, role, updated_at, user_id) on table public.profiles to service_role;
+
+grant INSERT (candidate_payload, confidence, created_at, id, item_type, matched_work_id, reason, reviewed_at, reviewed_by, status) on table public.review_queue to authenticated;
+
+grant SELECT (candidate_payload, confidence, created_at, id, item_type, matched_work_id, reason, reviewed_at, reviewed_by, status) on table public.review_queue to authenticated;
+
+grant UPDATE (candidate_payload, confidence, created_at, id, item_type, matched_work_id, reason, reviewed_at, reviewed_by, status) on table public.review_queue to authenticated;
+
+grant INSERT (candidate_payload, confidence, created_at, id, item_type, matched_work_id, reason, reviewed_at, reviewed_by, status) on table public.review_queue to service_role;
+
+grant REFERENCES (candidate_payload, confidence, created_at, id, item_type, matched_work_id, reason, reviewed_at, reviewed_by, status) on table public.review_queue to service_role;
+
+grant SELECT (candidate_payload, confidence, created_at, id, item_type, matched_work_id, reason, reviewed_at, reviewed_by, status) on table public.review_queue to service_role;
+
+grant UPDATE (candidate_payload, confidence, created_at, id, item_type, matched_work_id, reason, reviewed_at, reviewed_by, status) on table public.review_queue to service_role;
+
+grant SELECT (active, id, name, slug, sort_order) on table public.shop_categories to anon;
+
+grant INSERT (active, id, name, slug, sort_order) on table public.shop_categories to authenticated;
+
+grant SELECT (active, id, name, slug, sort_order) on table public.shop_categories to authenticated;
+
+grant UPDATE (active, id, name, slug, sort_order) on table public.shop_categories to authenticated;
+
+grant INSERT (active, id, name, slug, sort_order) on table public.shop_categories to service_role;
+
+grant REFERENCES (active, id, name, slug, sort_order) on table public.shop_categories to service_role;
+
+grant SELECT (active, id, name, slug, sort_order) on table public.shop_categories to service_role;
+
+grant UPDATE (active, id, name, slug, sort_order) on table public.shop_categories to service_role;
+
+grant INSERT (clicked_at, coarse_country, id, link_id, referrer_path, rounded_hour) on table public.shop_clicks to authenticated;
+
+grant SELECT (clicked_at, coarse_country, id, link_id, referrer_path, rounded_hour) on table public.shop_clicks to authenticated;
+
+grant UPDATE (clicked_at, coarse_country, id, link_id, referrer_path, rounded_hour) on table public.shop_clicks to authenticated;
+
+grant INSERT (clicked_at, coarse_country, id, link_id, referrer_path, rounded_hour) on table public.shop_clicks to service_role;
+
+grant REFERENCES (clicked_at, coarse_country, id, link_id, referrer_path, rounded_hour) on table public.shop_clicks to service_role;
+
+grant SELECT (clicked_at, coarse_country, id, link_id, referrer_path, rounded_hour) on table public.shop_clicks to service_role;
+
+grant UPDATE (clicked_at, coarse_country, id, link_id, referrer_path, rounded_hour) on table public.shop_clicks to service_role;
+
+grant SELECT (created_at, destination_url, id, last_checked_at, product_id, program_id, retailer_domain, status) on table public.shop_product_links to anon;
+
+grant INSERT (created_at, destination_url, id, last_checked_at, product_id, program_id, retailer_domain, status) on table public.shop_product_links to authenticated;
+
+grant SELECT (created_at, destination_url, id, last_checked_at, product_id, program_id, retailer_domain, status) on table public.shop_product_links to authenticated;
+
+grant UPDATE (created_at, destination_url, id, last_checked_at, product_id, program_id, retailer_domain, status) on table public.shop_product_links to authenticated;
+
+grant INSERT (created_at, destination_url, id, last_checked_at, product_id, program_id, retailer_domain, status) on table public.shop_product_links to service_role;
+
+grant REFERENCES (created_at, destination_url, id, last_checked_at, product_id, program_id, retailer_domain, status) on table public.shop_product_links to service_role;
+
+grant SELECT (created_at, destination_url, id, last_checked_at, product_id, program_id, retailer_domain, status) on table public.shop_product_links to service_role;
+
+grant UPDATE (created_at, destination_url, id, last_checked_at, product_id, program_id, retailer_domain, status) on table public.shop_product_links to service_role;
+
+grant SELECT (age_suitability, category_id, created_at, currency, description, id, image_id, manual_price, price_checked_at, slug, status, title, updated_at) on table public.shop_products to anon;
+
+grant INSERT (age_suitability, category_id, created_at, currency, description, id, image_id, manual_price, price_checked_at, slug, status, title, updated_at) on table public.shop_products to authenticated;
+
+grant SELECT (age_suitability, category_id, created_at, currency, description, id, image_id, manual_price, price_checked_at, slug, status, title, updated_at) on table public.shop_products to authenticated;
+
+grant UPDATE (age_suitability, category_id, created_at, currency, description, id, image_id, manual_price, price_checked_at, slug, status, title, updated_at) on table public.shop_products to authenticated;
+
+grant INSERT (age_suitability, category_id, created_at, currency, description, id, image_id, manual_price, price_checked_at, slug, status, title, updated_at) on table public.shop_products to service_role;
+
+grant REFERENCES (age_suitability, category_id, created_at, currency, description, id, image_id, manual_price, price_checked_at, slug, status, title, updated_at) on table public.shop_products to service_role;
+
+grant SELECT (age_suitability, category_id, created_at, currency, description, id, image_id, manual_price, price_checked_at, slug, status, title, updated_at) on table public.shop_products to service_role;
+
+grant UPDATE (age_suitability, category_id, created_at, currency, description, id, image_id, manual_price, price_checked_at, slug, status, title, updated_at) on table public.shop_products to service_role;
+
+grant SELECT (is_public, key, updated_at, value) on table public.site_settings to anon;
+
+grant INSERT (is_public, key, updated_at, value) on table public.site_settings to authenticated;
+
+grant SELECT (is_public, key, updated_at, value) on table public.site_settings to authenticated;
+
+grant UPDATE (is_public, key, updated_at, value) on table public.site_settings to authenticated;
+
+grant INSERT (is_public, key, updated_at, value) on table public.site_settings to service_role;
+
+grant REFERENCES (is_public, key, updated_at, value) on table public.site_settings to service_role;
+
+grant SELECT (is_public, key, updated_at, value) on table public.site_settings to service_role;
+
+grant UPDATE (is_public, key, updated_at, value) on table public.site_settings to service_role;
+
+grant INSERT (attribution_text, commercial_allowed, created_at, display_name, enabled, feature_flags, license_evidence_ref, license_url, license_verified_at, max_daily_requests, owner_notes, requests_per_second, source_key, status, updated_at) on table public.source_configs to authenticated;
+
+grant SELECT (attribution_text, commercial_allowed, created_at, display_name, enabled, feature_flags, license_evidence_ref, license_url, license_verified_at, max_daily_requests, owner_notes, requests_per_second, source_key, status, updated_at) on table public.source_configs to authenticated;
+
+grant UPDATE (attribution_text, commercial_allowed, created_at, display_name, enabled, feature_flags, license_evidence_ref, license_url, license_verified_at, max_daily_requests, owner_notes, requests_per_second, source_key, status, updated_at) on table public.source_configs to authenticated;
+
+grant INSERT (attribution_text, commercial_allowed, created_at, display_name, enabled, feature_flags, license_evidence_ref, license_url, license_verified_at, max_daily_requests, owner_notes, requests_per_second, source_key, status, updated_at) on table public.source_configs to service_role;
+
+grant REFERENCES (attribution_text, commercial_allowed, created_at, display_name, enabled, feature_flags, license_evidence_ref, license_url, license_verified_at, max_daily_requests, owner_notes, requests_per_second, source_key, status, updated_at) on table public.source_configs to service_role;
+
+grant SELECT (attribution_text, commercial_allowed, created_at, display_name, enabled, feature_flags, license_evidence_ref, license_url, license_verified_at, max_daily_requests, owner_notes, requests_per_second, source_key, status, updated_at) on table public.source_configs to service_role;
+
+grant UPDATE (attribution_text, commercial_allowed, created_at, display_name, enabled, feature_flags, license_evidence_ref, license_url, license_verified_at, max_daily_requests, owner_notes, requests_per_second, source_key, status, updated_at) on table public.source_configs to service_role;
+
+grant INSERT (content_hash, expires_at, external_id, fetched_at, id, payload, source_key) on table public.source_snapshots to authenticated;
+
+grant SELECT (content_hash, expires_at, external_id, fetched_at, id, payload, source_key) on table public.source_snapshots to authenticated;
+
+grant UPDATE (content_hash, expires_at, external_id, fetched_at, id, payload, source_key) on table public.source_snapshots to authenticated;
+
+grant INSERT (content_hash, expires_at, external_id, fetched_at, id, payload, source_key) on table public.source_snapshots to service_role;
+
+grant REFERENCES (content_hash, expires_at, external_id, fetched_at, id, payload, source_key) on table public.source_snapshots to service_role;
+
+grant SELECT (content_hash, expires_at, external_id, fetched_at, id, payload, source_key) on table public.source_snapshots to service_role;
+
+grant UPDATE (content_hash, expires_at, external_id, fetched_at, id, payload, source_key) on table public.source_snapshots to service_role;
+
+grant SELECT (country, created_at, entity_type, id, name, slug, website_url) on table public.studios_publishers to anon;
+
+grant INSERT (country, created_at, entity_type, id, name, slug, website_url) on table public.studios_publishers to authenticated;
+
+grant SELECT (country, created_at, entity_type, id, name, slug, website_url) on table public.studios_publishers to authenticated;
+
+grant UPDATE (country, created_at, entity_type, id, name, slug, website_url) on table public.studios_publishers to authenticated;
+
+grant INSERT (country, created_at, entity_type, id, name, slug, website_url) on table public.studios_publishers to service_role;
+
+grant REFERENCES (country, created_at, entity_type, id, name, slug, website_url) on table public.studios_publishers to service_role;
+
+grant SELECT (country, created_at, entity_type, id, name, slug, website_url) on table public.studios_publishers to service_role;
+
+grant UPDATE (country, created_at, entity_type, id, name, slug, website_url) on table public.studios_publishers to service_role;
+
+grant INSERT (context, created_at, error_code, id, job_id, message, source_key) on table public.sync_errors to authenticated;
+
+grant SELECT (context, created_at, error_code, id, job_id, message, source_key) on table public.sync_errors to authenticated;
+
+grant UPDATE (context, created_at, error_code, id, job_id, message, source_key) on table public.sync_errors to authenticated;
+
+grant INSERT (context, created_at, error_code, id, job_id, message, source_key) on table public.sync_errors to service_role;
+
+grant REFERENCES (context, created_at, error_code, id, job_id, message, source_key) on table public.sync_errors to service_role;
+
+grant SELECT (context, created_at, error_code, id, job_id, message, source_key) on table public.sync_errors to service_role;
+
+grant UPDATE (context, created_at, error_code, id, job_id, message, source_key) on table public.sync_errors to service_role;
+
+grant INSERT (created_at, cursor, error_count, finished_at, id, items_changed, items_seen, job_type, source_key, started_at, status) on table public.sync_jobs to authenticated;
+
+grant SELECT (created_at, cursor, error_count, finished_at, id, items_changed, items_seen, job_type, source_key, started_at, status) on table public.sync_jobs to authenticated;
+
+grant UPDATE (created_at, cursor, error_count, finished_at, id, items_changed, items_seen, job_type, source_key, started_at, status) on table public.sync_jobs to authenticated;
+
+grant INSERT (created_at, cursor, error_count, finished_at, id, items_changed, items_seen, job_type, source_key, started_at, status) on table public.sync_jobs to service_role;
+
+grant REFERENCES (created_at, cursor, error_count, finished_at, id, items_changed, items_seen, job_type, source_key, started_at, status) on table public.sync_jobs to service_role;
+
+grant SELECT (created_at, cursor, error_count, finished_at, id, items_changed, items_seen, job_type, source_key, started_at, status) on table public.sync_jobs to service_role;
+
+grant UPDATE (created_at, cursor, error_count, finished_at, id, items_changed, items_seen, job_type, source_key, started_at, status) on table public.sync_jobs to service_role;
+
+grant SELECT (category, id, name, slug) on table public.tags to anon;
+
+grant INSERT (category, id, name, slug) on table public.tags to authenticated;
+
+grant SELECT (category, id, name, slug) on table public.tags to authenticated;
+
+grant UPDATE (category, id, name, slug) on table public.tags to authenticated;
+
+grant INSERT (category, id, name, slug) on table public.tags to service_role;
+
+grant REFERENCES (category, id, name, slug) on table public.tags to service_role;
+
+grant SELECT (category, id, name, slug) on table public.tags to service_role;
+
+grant UPDATE (category, id, name, slug) on table public.tags to service_role;
+
+grant INSERT (created_at, description, id, image_id, legal_agent_placeholder, requester_email, requester_name, resolved_at, status, target_url, work_id) on table public.takedown_requests to authenticated;
+
+grant SELECT (created_at, description, id, image_id, legal_agent_placeholder, requester_email, requester_name, resolved_at, status, target_url, work_id) on table public.takedown_requests to authenticated;
+
+grant UPDATE (created_at, description, id, image_id, legal_agent_placeholder, requester_email, requester_name, resolved_at, status, target_url, work_id) on table public.takedown_requests to authenticated;
+
+grant INSERT (created_at, description, id, image_id, legal_agent_placeholder, requester_email, requester_name, resolved_at, status, target_url, work_id) on table public.takedown_requests to service_role;
+
+grant REFERENCES (created_at, description, id, image_id, legal_agent_placeholder, requester_email, requester_name, resolved_at, status, target_url, work_id) on table public.takedown_requests to service_role;
+
+grant SELECT (created_at, description, id, image_id, legal_agent_placeholder, requester_email, requester_name, resolved_at, status, target_url, work_id) on table public.takedown_requests to service_role;
+
+grant UPDATE (created_at, description, id, image_id, legal_agent_placeholder, requester_email, requester_name, resolved_at, status, target_url, work_id) on table public.takedown_requests to service_role;
+
+grant SELECT (created_at, id, official_channel, provider, thumbnail_url, title, video_id, work_id) on table public.trailers to anon;
+
+grant INSERT (created_at, id, official_channel, provider, thumbnail_url, title, video_id, work_id) on table public.trailers to authenticated;
+
+grant SELECT (created_at, id, official_channel, provider, thumbnail_url, title, video_id, work_id) on table public.trailers to authenticated;
+
+grant UPDATE (created_at, id, official_channel, provider, thumbnail_url, title, video_id, work_id) on table public.trailers to authenticated;
+
+grant INSERT (created_at, id, official_channel, provider, thumbnail_url, title, video_id, work_id) on table public.trailers to service_role;
+
+grant REFERENCES (created_at, id, official_channel, provider, thumbnail_url, title, video_id, work_id) on table public.trailers to service_role;
+
+grant SELECT (created_at, id, official_channel, provider, thumbnail_url, title, video_id, work_id) on table public.trailers to service_role;
+
+grant UPDATE (created_at, id, official_channel, provider, thumbnail_url, title, video_id, work_id) on table public.trailers to service_role;
+
+grant SELECT (created_at, edition_id, id, isbn13, official_url, publication_date, title, volume_number, work_id) on table public.volumes to anon;
+
+grant INSERT (created_at, edition_id, id, isbn13, official_url, publication_date, title, volume_number, work_id) on table public.volumes to authenticated;
+
+grant SELECT (created_at, edition_id, id, isbn13, official_url, publication_date, title, volume_number, work_id) on table public.volumes to authenticated;
+
+grant UPDATE (created_at, edition_id, id, isbn13, official_url, publication_date, title, volume_number, work_id) on table public.volumes to authenticated;
+
+grant INSERT (created_at, edition_id, id, isbn13, official_url, publication_date, title, volume_number, work_id) on table public.volumes to service_role;
+
+grant REFERENCES (created_at, edition_id, id, isbn13, official_url, publication_date, title, volume_number, work_id) on table public.volumes to service_role;
+
+grant SELECT (created_at, edition_id, id, isbn13, official_url, publication_date, title, volume_number, work_id) on table public.volumes to service_role;
+
+grant UPDATE (created_at, edition_id, id, isbn13, official_url, publication_date, title, volume_number, work_id) on table public.volumes to service_role;
+
+grant SELECT (character_id, role, voice_person_id, work_id) on table public.work_characters to anon;
+
+grant INSERT (character_id, role, voice_person_id, work_id) on table public.work_characters to authenticated;
+
+grant SELECT (character_id, role, voice_person_id, work_id) on table public.work_characters to authenticated;
+
+grant UPDATE (character_id, role, voice_person_id, work_id) on table public.work_characters to authenticated;
+
+grant INSERT (character_id, role, voice_person_id, work_id) on table public.work_characters to service_role;
+
+grant REFERENCES (character_id, role, voice_person_id, work_id) on table public.work_characters to service_role;
+
+grant SELECT (character_id, role, voice_person_id, work_id) on table public.work_characters to service_role;
+
+grant UPDATE (character_id, role, voice_person_id, work_id) on table public.work_characters to service_role;
+
+grant SELECT (genre_id, work_id) on table public.work_genres to anon;
+
+grant INSERT (genre_id, work_id) on table public.work_genres to authenticated;
+
+grant SELECT (genre_id, work_id) on table public.work_genres to authenticated;
+
+grant UPDATE (genre_id, work_id) on table public.work_genres to authenticated;
+
+grant INSERT (genre_id, work_id) on table public.work_genres to service_role;
+
+grant REFERENCES (genre_id, work_id) on table public.work_genres to service_role;
+
+grant SELECT (genre_id, work_id) on table public.work_genres to service_role;
+
+grant UPDATE (genre_id, work_id) on table public.work_genres to service_role;
+
+grant SELECT (character_name, person_id, role, work_id) on table public.work_people to anon;
+
+grant INSERT (character_name, person_id, role, work_id) on table public.work_people to authenticated;
+
+grant SELECT (character_name, person_id, role, work_id) on table public.work_people to authenticated;
+
+grant UPDATE (character_name, person_id, role, work_id) on table public.work_people to authenticated;
+
+grant INSERT (character_name, person_id, role, work_id) on table public.work_people to service_role;
+
+grant REFERENCES (character_name, person_id, role, work_id) on table public.work_people to service_role;
+
+grant SELECT (character_name, person_id, role, work_id) on table public.work_people to service_role;
+
+grant UPDATE (character_name, person_id, role, work_id) on table public.work_people to service_role;
+
+grant SELECT (created_at, from_work_id, id, relation_type, to_work_id) on table public.work_relations to anon;
+
+grant INSERT (created_at, from_work_id, id, relation_type, to_work_id) on table public.work_relations to authenticated;
+
+grant SELECT (created_at, from_work_id, id, relation_type, to_work_id) on table public.work_relations to authenticated;
+
+grant UPDATE (created_at, from_work_id, id, relation_type, to_work_id) on table public.work_relations to authenticated;
+
+grant INSERT (created_at, from_work_id, id, relation_type, to_work_id) on table public.work_relations to service_role;
+
+grant REFERENCES (created_at, from_work_id, id, relation_type, to_work_id) on table public.work_relations to service_role;
+
+grant SELECT (created_at, from_work_id, id, relation_type, to_work_id) on table public.work_relations to service_role;
+
+grant UPDATE (created_at, from_work_id, id, relation_type, to_work_id) on table public.work_relations to service_role;
+
+grant SELECT (entity_id, role, work_id) on table public.work_studios_publishers to anon;
+
+grant INSERT (entity_id, role, work_id) on table public.work_studios_publishers to authenticated;
+
+grant SELECT (entity_id, role, work_id) on table public.work_studios_publishers to authenticated;
+
+grant UPDATE (entity_id, role, work_id) on table public.work_studios_publishers to authenticated;
+
+grant INSERT (entity_id, role, work_id) on table public.work_studios_publishers to service_role;
+
+grant REFERENCES (entity_id, role, work_id) on table public.work_studios_publishers to service_role;
+
+grant SELECT (entity_id, role, work_id) on table public.work_studios_publishers to service_role;
+
+grant UPDATE (entity_id, role, work_id) on table public.work_studios_publishers to service_role;
+
+grant SELECT (tag_id, work_id) on table public.work_tags to anon;
+
+grant INSERT (tag_id, work_id) on table public.work_tags to authenticated;
+
+grant SELECT (tag_id, work_id) on table public.work_tags to authenticated;
+
+grant UPDATE (tag_id, work_id) on table public.work_tags to authenticated;
+
+grant INSERT (tag_id, work_id) on table public.work_tags to service_role;
+
+grant REFERENCES (tag_id, work_id) on table public.work_tags to service_role;
+
+grant SELECT (tag_id, work_id) on table public.work_tags to service_role;
+
+grant UPDATE (tag_id, work_id) on table public.work_tags to service_role;
+
+grant SELECT (age_rating, blurb_ai_generated, blurb_reviewed, canonical_title, created_at, description, featured, format, id, is_adult, native_title, origin_language, original_blurb, popularity_score, publication_state, publication_year, search_document, season, season_year, slug, source_primary, spoiler_risk, status, updated_at, work_type) on table public.works to anon;
+
+grant INSERT (age_rating, blurb_ai_generated, blurb_reviewed, canonical_title, created_at, description, featured, format, id, is_adult, native_title, origin_language, original_blurb, popularity_score, publication_state, publication_year, search_document, season, season_year, slug, source_primary, spoiler_risk, status, updated_at, work_type) on table public.works to authenticated;
+
+grant SELECT (age_rating, blurb_ai_generated, blurb_reviewed, canonical_title, created_at, description, featured, format, id, is_adult, native_title, origin_language, original_blurb, popularity_score, publication_state, publication_year, search_document, season, season_year, slug, source_primary, spoiler_risk, status, updated_at, work_type) on table public.works to authenticated;
+
+grant UPDATE (age_rating, blurb_ai_generated, blurb_reviewed, canonical_title, created_at, description, featured, format, id, is_adult, native_title, origin_language, original_blurb, popularity_score, publication_state, publication_year, search_document, season, season_year, slug, source_primary, spoiler_risk, status, updated_at, work_type) on table public.works to authenticated;
+
+grant INSERT (age_rating, blurb_ai_generated, blurb_reviewed, canonical_title, created_at, description, featured, format, id, is_adult, native_title, origin_language, original_blurb, popularity_score, publication_state, publication_year, search_document, season, season_year, slug, source_primary, spoiler_risk, status, updated_at, work_type) on table public.works to service_role;
+
+grant REFERENCES (age_rating, blurb_ai_generated, blurb_reviewed, canonical_title, created_at, description, featured, format, id, is_adult, native_title, origin_language, original_blurb, popularity_score, publication_state, publication_year, search_document, season, season_year, slug, source_primary, spoiler_risk, status, updated_at, work_type) on table public.works to service_role;
+
+grant SELECT (age_rating, blurb_ai_generated, blurb_reviewed, canonical_title, created_at, description, featured, format, id, is_adult, native_title, origin_language, original_blurb, popularity_score, publication_state, publication_year, search_document, season, season_year, slug, source_primary, spoiler_risk, status, updated_at, work_type) on table public.works to service_role;
+
+grant UPDATE (age_rating, blurb_ai_generated, blurb_reviewed, canonical_title, created_at, description, featured, format, id, is_adult, native_title, origin_language, original_blurb, popularity_score, publication_state, publication_year, search_document, season, season_year, slug, source_primary, spoiler_risk, status, updated_at, work_type) on table public.works to service_role;
+
+revoke all on all functions in schema private from public, anon, authenticated; grant execute on function private.is_owner() to authenticated; grant execute on function private.current_app_role() to authenticated; grant execute on function private.can_manage_catalog() to authenticated; grant execute on function private.can_administer() to authenticated; grant execute on function private.is_approved_affiliate_program(uuid) to anon, authenticated; grant execute on function private.assign_user_role(uuid,text) to authenticated; revoke all on function public.set_updated_at() from public, anon, authenticated; revoke all on function public.search_works(text,integer) from public; grant execute on function public.search_works(text,integer) to anon, authenticated; alter default privileges for role postgres in schema public revoke all on tables from anon, authenticated; alter default privileges for role postgres in schema public grant all on tables to service_role; alter default privileges for role postgres in schema public revoke execute on functions from public;
 
 insert into public.source_configs(source_key,display_name,status,enabled,license_url,commercial_allowed,requests_per_second,owner_notes) values
  ('open_library','Open Library','manual_lookup',true,'https://openlibrary.org/developers/api',false,1,'Human-initiated low-volume lookup only. No bulk ingestion or high-traffic commercial backend.'),
