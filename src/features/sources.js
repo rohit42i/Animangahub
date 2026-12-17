@@ -10,12 +10,14 @@ export const SOURCE_STUBS = Object.freeze({
 export function sourceIsRunnable(config, metadata = {}) {
   if (!config || config.enabled !== true || config.status !== "active") return false;
   if (!config.license_evidence_ref || !config.license_verified_at) return false;
-  if (config.commercial_allowed !== true && !/revenue.*threshold.*confirmed/i.test(config.owner_notes || "")) return false;
   if (config.source_key === "open_library") {
     return !!(metadata.userAgent && metadata.userAgent.length >= 12 && metadata.contactDetails && metadata.contactDetails.includes("@"));
   }
   if (config.source_key === "anilist") {
     return config.commercial_allowed === true || /revenue.*threshold.*confirmed/i.test(config.owner_notes || "");
+  }
+  if (["jikan","tmdb","mangadex","myanimelist"].includes(config.source_key)) {
+    return /exact production licence confirmed/i.test(config.owner_notes || "");
   }
   return true;
 }
