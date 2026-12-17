@@ -14,7 +14,8 @@ A global discovery and personal-library platform for anime, manga, manhwa and co
 3. Set Worker secret `ADMIN_EMAILS` to a comma-separated allowlist of administrator account emails.
 4. Apply `schema.sql` to D1.
 5. Deploy `src/index.js` as a Worker and configure the six-hour cron in `wrangler.toml`.
-6. Add the deployed origin and `/reset-password` to Supabase Auth's allowed redirect URLs.
+6. Deploy `supabase/functions/delete-account/index.ts` as the `delete-account` Edge Function with JWT verification enabled. Supabase Edge Functions use their built-in secret-key environment; never copy the secret key into the Worker or repository.
+7. Add the deployed origin and `/reset-password` to Supabase Auth's allowed redirect URLs.
 
 ## Local development
 ```sh
@@ -51,4 +52,4 @@ POST/PATCH endpoints requiring an account use `Authorization: Bearer <Supabase a
 Tenrai supplies anime and manga metadata through a Jikan-compatible API. It is an unofficial beta service with no uptime commitment, and the underlying data belongs to its respective owners. The scheduled job runs every six hours. Comics metadata is intentionally not connected until a provider with suitable commercial-use and storage terms is verified.
 
 ## Notes
-Animangahub is a discovery platform, not a streaming or scan-hosting service. It stores metadata and links to external information or official destinations. Account deletion uses the protected Supabase Edge Function `delete-account`; administrator accounts must transfer admin access before self-deletion. The private support form is implemented; legal review and end-to-end verification remain launch requirements.
+Animangahub is a discovery platform, not a streaming or scan-hosting service. It stores metadata and links to external information or official destinations. Account deletion uses the protected Supabase Edge Function `delete-account`; it removes personal D1 records and anonymises/hides user comments and reviews. Administrator accounts must transfer admin access before self-deletion. The private support form is implemented; legal review and end-to-end verification remain launch requirements.
