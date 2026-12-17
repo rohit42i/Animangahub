@@ -593,7 +593,7 @@ button:disabled{opacity:.48!important;cursor:not-allowed}
 .site-menu .menu-count{color:#A0D2EB;font-size:11px}
 .site-menu button[data-menu-action="auth"]{margin-top:5px;border-top:1px solid rgba(229,234,245,.12)!important;border-radius:0 0 9px 9px;padding-top:13px}
 .favourites-list{display:grid;gap:10px}.favourite-item{display:grid;grid-template-columns:54px 1fr auto;align-items:center;gap:12px;padding:9px;border:1px solid rgba(229,234,245,.12);border-radius:11px;background:rgba(48,49,59,.5)}.favourite-item img{width:54px;height:70px;object-fit:cover;border-radius:7px}.favourite-item strong{display:block;font-size:13px}.favourite-item small{color:#AEBBCD;font-size:11px}
-@media(max-width:680px){.top .menu-toggle{display:inline-flex!important}.site-menu{right:12px;top:calc(100% + 5px)}.top #authBtn{display:none}}
+@media(max-width:680px){.top .menu-toggle{display:inline-flex!important}.site-menu{right:12px;top:calc(100% + 5px)}}
 
 /* Final typography system: readable UI + confident editorial headings */
 body,.search,.field,.tab,.btn,.site-menu a,.site-menu button,.muted,.foot{
