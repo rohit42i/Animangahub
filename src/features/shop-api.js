@@ -1,0 +1,163 @@
+const OWNER = "rohitbaswaraj@gmail.com";
+const IMAGE_OK = new Set(["approved", "licensed", "permission_granted", "public_domain"]);
+const json = (data, status = 200) => Response.json(data, { status, headers: { "Cache-Control": "no-store" } });
+const hostOf = value => { try { return new URL(value).hostname.toLowerCase().replace(/^www\./, ""); } catch { return ""; } };
+async function context(req, env) {
+  const token = req.headers.get("Authorization")?.replace(/^Bearer\s+/i, "");
+  if (!token) return null;
+  const r = await fetch(env.SUPABASE_URL + "/auth/v1/user", { headers: { apikey: env.SUPABASE_ANON_KEY, Authorization: "Bearer " + token } });
+  if (!r.ok) return null;
+  const user = await r.json(), email = String(user.email || "").toLowerCase(), owner = email === OWNER;
+  const allow = String(env.ADMIN_EMAILS || "").split(",").map(x => x.trim().toLowerCase());
+  if (!owner && !allow.includes(email)) return { token, owner: false, admin: false };
+  const p = await fetch(env.SUPABASE_URL + "/rest/v1/profiles?select=role&user_id=eq." + encodeURIComponent(user.id) + "&limit=1", { headers: { apikey: env.SUPABASE_ANON_KEY, Authorization: "Bearer " + token } });
+  const profiles = p.ok ? await p.json() : [];
+  return { token, owner, admin: owner || ["admin", "editor", "owner"].includes(profiles[0]?.role || "viewer") };
+}
+async function db(env, token, path, method = "GET", body) {
+  const r = await fetch(env.SUPABASE_URL + "/rest/v1/" + path, {
+    method,
+    headers: { apikey: env.SUPABASE_ANON_KEY, Authorization: "Bearer " + token, "Content-Type": "application/json", Prefer: "return=representation" },
+    body: body === undefined ? undefined : JSON.stringify(body)
+  });
+  const raw = await r.text(); let data = null; try { data = raw ? JSON.parse(raw) : null; } catch {}
+  if (!r.ok) throw new Error(data?.message || data?.hint || "Shop database operation failed.");
+  return data;
+}
+async function imagePermitted(env, token, id) {
+  if (!id) return false;
+  const rows = await db(env, token, "images?select=id,permission_status,permission_reference,license_name,source_url,storage_path&id=eq." + encodeURIComponent(id) + "&limit=1");
+  const image = rows[0];
+  return !!image && IMAGE_OK.has(String(image.permission_status || "").toLowerCase()) && !!image.permission_reference && !!image.license_name && !!(image.source_url || image.storage_path);
+}
+async function disclosureConfigured(env, token) {
+  const rows = await db(env, token, "site_settings?select=value&key=eq.affiliate_disclosure&is_public=eq.true&limit=1");
+  const value = rows[0]?.value;
+  return typeof value === "string" ? !!value.trim() : !!String(value?.text || value?.disclosure || "").trim();
+}
+async function validatePublish(env, token, productId) {
+  const p = (await db(env, token, "shop_products?select=id,image_id,age_suitability& id=eq." + encodeURIComponent(productId) + "&limit=1"))[0];
+  if (!p) throw new Error("Product not found.");
+  const d = (await db(env, token, "shop_product_details?select=age_suitability_confirmed&product_id=eq." + encodeURIComponent(productId) + "&limit=1"))[0];
+  if (!d?.age_suitability_confirmed || p.age_suitability === "adult") throw new Error("Confirm age suitability before publishing.");
+  if (!(await imagePermitted(env, token, p.image_id))) throw new Error("A cover image with a valid permission record is required.");
+  if (!(await disclosureConfigured(env, token))) throw new Error("Configure the affiliate disclosure before publishing.");
+  const links = await db(env, token, "shop_product_links?select=id,program_id,retailer_domain,destination_url,status&product_id=eq." + encodeURIComponent(productId) + "&status=eq.active");
+  if (!links.length) throw new Error("At least one active buy link is required.");
+  let valid = false;
+  for (const link of links) {
+    const programs = await db(env, token, "affiliate_programs?select=id,retailer_domain,status&id=eq." + encodeURIComponent(link.program_id) + "&limit=1").catch(() => []);
+    const program = programs[0];
+    const verifications = await db(env, token, "affiliate_retailer_verifications?select=retailer_domain,active&retailer_domain=eq." + encodeURIComponent(link.retailer_domain) + "&active=eq.true&limit=1").catch(() => []);
+    if (program?.status === "active" && hostOf(link.destination_url) === hostOf("https://" + link.retailer_domain) && hostOf(link.retailer_domain) === hostOf("https://" + program.retailer_domain) && verifications.length) valid = true;
+  }
+  if (!valid) throw new Error("An active buy link must match an approved affiliate programme and verified official retailer.");
+}
+export async function handleShopApiRequest(req, env) {
+  const url = new URL(req.url), path = url.pathname;
+  if (!path.startsWith("/api/admin/shop/")) return null;
+  const ctx = await context(req, env);
+  if (!ctx?.admin) return json({ error: ctx ? "Admin access required." : "Please sign in first." }, ctx ? 403 : 401);
+  try {
+    if (path === "/api/admin/shop/products" && req.method === "GET") {
+      const items = await db(env, ctx.token, "shop_products?select=id,slug,title,status,category_id,image_id,age_suitability,manual_price,currency,price_checked_at,created_at,updated_at&order=updated_at.desc&limit=200");
+      return json({ items });
+    }
+    if (path === "/api/admin/shop/products" && req.method === "POST") {
+      const b = await req.json(), title = String(b.title || "").trim(), productSlug = String(b.slug || "").trim();
+      if (!title || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(productSlug)) return json({ error: "Enter a title and valid URL slug." }, 400);
+      const product = (await db(env, ctx.token, "shop_products", "POST", {
+        slug: productSlug, title, description: String(b.description || "").slice(0, 5000),
+        category_id: b.category_id || null, image_id: b.image_id || null,
+        age_suitability: String(b.age_suitability || "unknown"), status: "draft",
+        manual_price: b.manual_price === "" || b.manual_price == null ? null : Number(b.manual_price),
+        currency: b.currency ? String(b.currency).toUpperCase().slice(0, 3) : null,
+        price_checked_at: b.price_checked_at || null
+      }))[0];
+      await db(env, ctx.token, "shop_product_details", "POST", {
+        product_id: product.id, brand: String(b.brand || "").slice(0, 160),
+        featured: b.featured === true, age_suitability_confirmed: b.age_suitability_confirmed === true,
+        related_work_ids: Array.isArray(b.related_work_ids) ? b.related_work_ids : []
+      });
+      return json({ ok: true, product }, 201);
+    }
+    const productMatch = path.match(/^\/api\/admin\/shop\/products\/([^/]+)$/);
+    if (productMatch && req.method === "PATCH") {
+      const id = decodeURIComponent(productMatch[1]), b = await req.json();
+      const current = (await db(env, ctx.token, "shop_products?select=id,status& id=eq." + encodeURIComponent(id) + "&limit=1"))[0];
+      if (!current) return json({ error: "Product not found." }, 404);
+      const update = {};
+      for (const key of ["slug","title","description","category_id","image_id","age_suitability","manual_price","currency","price_checked_at"]) if (key in b) update[key] = b[key];
+      if (b.status === "published") await validatePublish(env, ctx.token, id);
+      if (["draft","published","archived"].includes(b.status)) update.status = b.status;
+      update.updated_at = new Date().toISOString();
+      const product = (await db(env, ctx.token, "shop_products?id=eq." + encodeURIComponent(id), "PATCH", update))[0];
+      const details = {};
+      for (const key of ["brand","featured","age_suitability_confirmed","related_work_ids"]) if (key in b) details[key] = b[key];
+      if (Object.keys(details).length) await db(env, ctx.token, "shop_product_details?product_id=eq." + encodeURIComponent(id), "PATCH", details);
+      return json({ ok: true, product });
+    }
+    const linksMatch = path.match(/^\/api\/admin\/shop\/products\/([^/]+)\/links$/);
+    if (linksMatch && req.method === "POST") {
+      const productId = decodeURIComponent(linksMatch[1]), b = await req.json();
+      const destination = String(b.destination_url || ""), domain = hostOf(destination), retailerDomain = hostOf("https://" + String(b.retailer_domain || ""));
+      if (!destination.startsWith("https://") || !domain || domain !== retailerDomain || !b.program_id || !String(b.product_identifier || "").trim()) return json({ error: "Provide an HTTPS official retailer URL, matching retailer domain, programme and product identifier." }, 400);
+      const programs = await db(env, ctx.token, "affiliate_programs?select=id,retailer_domain,status&id=eq." + encodeURIComponent(b.program_id) + "&limit=1");
+      if (!programs[0] || programs[0].status !== "active" || hostOf("https://" + programs[0].retailer_domain) !== domain) return json({ error: "Retailer domain does not match an active affiliate programme." }, 400);
+      const verified = await db(env, ctx.token, "affiliate_retailer_verifications?select=retailer_domain&retailer_domain=eq." + encodeURIComponent(domain) + "&active=eq.true&limit=1");
+      if (!verified.length) return json({ error: "This retailer has no owner-approved official-store verification." }, 400);
+      const link = (await db(env, ctx.token, "shop_product_links", "POST", { product_id: productId, program_id: b.program_id, retailer_domain: domain, destination_url: destination, status: b.active === false ? "inactive" : "active" }))[0];
+      await db(env, ctx.token, "shop_link_metadata", "POST", { link_id: link.id, product_identifier: String(b.product_identifier).trim().slice(0, 200) });
+      return json({ ok: true, link: { id: link.id, status: link.status } }, 201);
+    }
+    const linkMatch = path.match(/^\/api\/admin\/shop\/links\/([^/]+)$/);
+    if (linkMatch && req.method === "PATCH") {
+      const id = decodeURIComponent(linkMatch[1]), b = await req.json(), status = b.active === true ? "active" : "inactive";
+      if (status === "active") {
+        const link = (await db(env, ctx.token, "shop_product_links?select=id,program_id,retailer_domain,destination_url&id=eq." + encodeURIComponent(id) + "&limit=1"))[0];
+        if (!link || hostOf(link.destination_url) !== hostOf("https://" + link.retailer_domain)) return json({ error: "Retailer destination does not match its domain." }, 400);
+        const programs = await db(env, ctx.token, "affiliate_programs?select=id,retailer_domain,status&id=eq." + encodeURIComponent(link.program_id) + "&limit=1");
+        if (programs[0]?.status !== "active" || hostOf("https://" + programs[0].retailer_domain) !== hostOf("https://" + link.retailer_domain)) return json({ error: "Affiliate programme is not active for this domain." }, 400);
+      }
+      await db(env, ctx.token, "shop_product_links?id=eq." + encodeURIComponent(id), "PATCH", { status });
+      return json({ ok: true });
+    }
+    if (path === "/api/admin/shop/categories" && req.method === "GET") {
+      return json({ items: await db(env, ctx.token, "shop_categories?select=id,name,slug,active,sort_order&order=sort_order.asc") });
+    }
+    if (path === "/api/admin/shop/categories" && req.method === "POST") {
+      const b = await req.json(), name = String(b.name || "").trim(), categorySlug = String(b.slug || "").trim();
+      if (!name || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(categorySlug)) return json({ error: "Enter a category name and valid slug." }, 400);
+      const item = (await db(env, ctx.token, "shop_categories", "POST", { name, slug: categorySlug, active: true }))[0];
+      return json({ ok: true, item }, 201);
+    }
+    if (path === "/api/admin/shop/affiliate-programmes" && (req.method === "GET" || req.method === "POST")) {
+      if (!ctx.owner) return json({ error: "Owner access required." }, 403);
+      if (req.method === "GET") {
+        const items = await db(env, ctx.token, "affiliate_programs?select=id,name,retailer_domain,terms_url,status,approval_reference,terms_reviewed_at&order=name.asc");
+        return json({ items });
+      }
+      const b = await req.json(), name = String(b.name || "").trim(), domain = hostOf("https://" + String(b.retailer_domain || ""));
+      if (!name || !domain || !String(b.terms_url || "").startsWith("https://")) return json({ error: "Provide programme name, domain and HTTPS terms URL." }, 400);
+      const item = (await db(env, ctx.token, "affiliate_programs", "POST", { name, retailer_domain: domain, terms_url: b.terms_url, status: "unconfirmed", approval_reference: b.approval_reference || null }))[0];
+      return json({ ok: true, item }, 201);
+    }
+    if (path === "/api/admin/shop/affiliate-secret" && req.method === "POST") {
+      if (!ctx.owner) return json({ error: "Owner access required." }, 403);
+      const b = await req.json();
+      const response = await fetch(env.SUPABASE_URL + "/functions/v1/save-affiliate-secret", {
+        method: "POST", headers: { apikey: env.SUPABASE_ANON_KEY, Authorization: req.headers.get("Authorization") || "", "Content-Type": "application/json" },
+        body: JSON.stringify(b)
+      });
+      const result = await response.json().catch(() => ({}));
+      return json(response.ok ? { ok: true } : { error: result.error || "Unable to save affiliate secret." }, response.status);
+    }
+    if (path === "/api/admin/shop/analytics" && req.method === "GET") {
+      if (!ctx.admin) return json({ error: "Admin access required." }, 403);
+      return json({ items: await db(env, ctx.token, "shop_click_daily_aggregates?select=aggregate_date,product_id,link_id,clicks&order=aggregate_date.desc&limit=365") });
+    }
+    return json({ error: "Not found." }, 404);
+  } catch (error) {
+    return json({ error: error.message || "Shop operation failed." }, 400);
+  }
+}
