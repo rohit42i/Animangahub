@@ -152,19 +152,19 @@ export async function handleShopApiRequest(req, env) {
       return json({ ok: true, item });
     }
     if (path === "/api/admin/shop/retailer-verifications" && (req.method === "GET" || req.method === "POST")) {
+      if (req.method === "GET") return json({ items: await db(env, ctx.token, "affiliate_retailer_verifications?select=retailer_domain,retailer_type,active&order=retailer_domain.asc") });
       if (!ctx.owner) return json({ error: "Owner access required." }, 403);
-      if (req.method === "GET") return json({ items: await db(env, ctx.token, "affiliate_retailer_verifications?select=retailer_domain,retailer_type,evidence_url,evidence_note,active,verified_at&order=retailer_domain.asc") });
       const b = await req.json(), domain = hostOf("https://" + String(b.retailer_domain || ""));
       if (!domain || !String(b.evidence_url || "").startsWith("https://") || !["official_retailer","publisher_store","brand_store"].includes(b.retailer_type)) return json({ error: "Provide a valid retailer domain, HTTPS evidence URL and retailer type." }, 400);
       const item = (await db(env, ctx.token, "affiliate_retailer_verifications", "POST", { retailer_domain: domain, retailer_type: b.retailer_type, evidence_url: b.evidence_url, evidence_note: String(b.evidence_note || "").slice(0,1000), active: b.active === true, verified_at: b.active === true ? new Date().toISOString() : null }))[0];
       return json({ ok: true, item }, 201);
     }
     if (path === "/api/admin/shop/affiliate-programmes" && (req.method === "GET" || req.method === "POST")) {
-      if (!ctx.owner) return json({ error: "Owner access required." }, 403);
       if (req.method === "GET") {
-        const items = await db(env, ctx.token, "affiliate_programs?select=id,name,retailer_domain,terms_url,status,approval_reference,terms_reviewed_at&order=name.asc");
+        const items = await db(env, ctx.token, "affiliate_programs?select=id,name,retailer_domain,status&order=name.asc");
         return json({ items });
       }
+      if (!ctx.owner) return json({ error: "Owner access required." }, 403);
       const b = await req.json(), name = String(b.name || "").trim(), domain = hostOf("https://" + String(b.retailer_domain || ""));
       if (!name || !domain || !String(b.terms_url || "").startsWith("https://")) return json({ error: "Provide programme name, domain and HTTPS terms URL." }, 400);
       const item = (await db(env, ctx.token, "affiliate_programs", "POST", { name, retailer_domain: domain, terms_url: b.terms_url, status: "unconfirmed", approval_reference: b.approval_reference || null }))[0];
