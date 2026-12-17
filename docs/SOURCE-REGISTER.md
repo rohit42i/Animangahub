@@ -13,3 +13,7 @@
 | Kitsu | OFF | Stub only | Current terms review |
 
 A public endpoint response does not authorize ingestion. Owner evidence and feature flags are required.
+
+
+## Open Library application registration
+The application uses only user-initiated, low-volume search requests with the descriptive User-Agent `Animangahub/1.0 (atmarekhasupport@gmail.com)` and matching `email` header. Register the use case with Open Library before increasing request volume: https://openlibrary.org/developers/api. No bulk ingestion, background refresh or persistent source snapshotting is enabled for this connector.
