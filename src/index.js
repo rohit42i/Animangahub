@@ -682,7 +682,7 @@ async function syncType(env,type){
  for(let page=1;page<=2;page++){
   let response=null;
   for(let attempt=0;attempt<3;attempt++){
-   response=await fetch("https://api.tenrai.org/v1/top/"+type.toLowerCase()+"?limit=25&page="+page+"&sfw-strict=true",{headers:{"Accept":"application/json","User-Agent":"Animangahub/1.0"}});
+   const headers={"Accept":"application/json","User-Agent":"Animangahub/1.0"};if(env.TENRAI_SERVER_KEY)headers["X-Server-Key"]=env.TENRAI_SERVER_KEY;response=await fetch("https://api.tenrai.org/v1/top/"+type.toLowerCase()+"?limit=25&page="+page+"&sfw-strict=true",{headers});
    if(response.status!==429&&response.status<500)break;
    const retryAfter=Number(response.headers.get('Retry-After')||0);await wait(Math.max(retryAfter*1000,1800*(attempt+1)));
   }
