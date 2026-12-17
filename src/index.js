@@ -388,6 +388,48 @@ nav a:hover{color:var(--accent)}
 .foot a:hover{color:var(--accent)}
 button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
 @media(max-width:700px){.top{background:rgba(16,23,21,.97)}}
+
+/* Animangahub — clean white theme */
+:root{color-scheme:light;--bg:#fff;--panel:#fff;--panel2:#f7f8fa;--surface-raised:#fff;--text:#17191f;--muted:#737985;--line:#e7e8ec;--accent:#20242c;--accent2:#4b5563;--focus:#20242c}
+html{background:#fff;color-scheme:light}
+body{background:#fff;color:#17191f;font-family:'DM Sans',sans-serif}
+h1,h2,h3,.brand,.art strong,.dialog h2,.dialog h3{font-family:'Manrope','DM Sans',sans-serif}
+.top{background:rgba(255,255,255,.96);border-bottom:1px solid #eceef1;backdrop-filter:blur(14px)}
+.brand{color:#17191f}.brand span{color:#20242c}
+nav{color:#626975}nav a:hover{color:#111}
+.search,.field{background:#fff;color:#17191f;border:1px solid #e1e4e9;box-shadow:0 1px 2px #1111}
+.search::placeholder,.field::placeholder{color:#9aa0aa}
+.search:focus,.field:focus{border-color:#8b929e;box-shadow:0 0 0 3px #20242c12}
+.btn{background:#fff;border:1px solid #dfe2e7;color:#252a33;box-shadow:0 1px 2px #1111}
+.btn:hover{background:#f5f6f8;border-color:#c9cdd4;color:#111}
+.btn.primary{background:#17191f;border-color:#17191f;color:#fff;box-shadow:0 4px 12px #17191f18}
+.btn.primary:hover{background:#343943;border-color:#343943;color:#fff}
+.hero h1,.section h2{color:#17191f}
+.hero p{color:#69717e}
+.eyebrow{color:#5d6673}
+.art{border:1px solid #e6e8ed;box-shadow:0 14px 38px #1111}
+.art strong{color:#fff}.art .muted{color:#f0f1f3}
+.pill-nav{background:#f5f6f8;border-color:#e6e8ed}
+.pill-link{color:#555e6b}.pill-link:before{background:#17191f}
+.pill-link:hover,.pill-link:focus-visible,.pill-link.active{color:#fff}
+.brand-mark{background:#17191f;color:#fff}
+.mobile-nav{background:#fff;border-color:#e5e7eb;box-shadow:0 18px 45px #1112}
+.mobile-nav a{color:#333b47}
+.mobile-nav a:hover,.mobile-nav a.active{background:#17191f;color:#fff}
+.tabs .tab{background:#fff;border-color:#e2e5e9;color:#68717e}
+.tabs .tab:hover{background:#f5f6f8;border-color:#cbd0d8;color:#17191f}
+.tabs .tab.active{background:#17191f;border-color:#17191f;color:#fff;box-shadow:0 3px 10px #17191f18}
+.cover{background:#f1f2f4;border-color:#e8e9ed;box-shadow:0 3px 12px #1111}
+.tile h3{color:#252a33}.tile .muted,.muted{color:#78808c}
+.empty{background:#fafbfc;border-color:#d9dde4;color:#727b88}
+.dialog{background:#fff;border-color:#e5e7eb;color:#242933;box-shadow:0 24px 70px #1112}
+.dialog h2,.dialog h3{color:#17191f}
+.review{border-color:#eceef1;color:#414957}
+.modal{background:#17191f66;backdrop-filter:blur(8px)}
+.foot{border-color:#e8eaee;color:#858c97}
+.foot a{color:#515a67}.foot a:hover{color:#17191f}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #525b68;outline-offset:3px}
+@media(max-width:700px){.top{background:rgba(255,255,255,.97)}.mobile-nav{background:#fff}.dialog{background:#fff}}
 </style></head><body><header class="wrap top"><a class="brand" href="#top" aria-label="Animangahub home"><span class="brand-mark">AH</span>ANIMA<span>NG</span>AHUB</a><nav class="pill-nav" aria-label="Primary navigation"><a class="pill-link active" href="#discover" data-nav="discover">Discover</a><a class="pill-link" href="#discover" data-format="ANIME" data-nav="anime">Anime</a><a class="pill-link" href="#discover" data-format="MANGA" data-nav="manga">Manga</a><a class="pill-link" href="#community" data-nav="community">Community</a></nav><input class="search" id="q" placeholder="Search titles…" aria-label="Search titles"><button class="btn mobile-nav-toggle" id="mobileNavToggle" aria-label="Open navigation" aria-expanded="false">☰</button><button class="btn" id="authBtn">Sign in</button><div class="mobile-nav" id="mobileNav"><a href="#discover" data-nav="discover">Discover</a><a href="#discover" data-format="ANIME" data-nav="anime">Anime</a><a href="#discover" data-format="MANGA" data-nav="manga">Manga</a><a href="#community" data-nav="community">Community</a></div></header><main class="wrap"><section class="hero"><div><div class="eyebrow">Anime · Manga · Manhwa</div><h1>Find a story<br>worth staying up for.</h1><p>Explore stories from every corner of the world. Discover your next favourite, keep your list together and share what you love.</p><a class="btn primary" href="#discover">Explore titles</a></div><div class="art" id="heroArt"><img class="art-media" id="heroArtImage" alt="" aria-hidden="true"><div><strong>Stories bring us together.</strong><span class="muted">Your next obsession starts here.</span></div></div></section><section class="section" id="discover"><h2>Explore the catalogue</h2><div class="muted">Trending titles, refreshed automatically.</div><div class="tabs"><button class="tab active" data-kind="ALL">All</button><button class="tab" data-kind="ANIME">Anime</button><button class="tab" data-kind="MANGA">Manga</button><button class="tab" data-kind="MANHWA">Manhwa</button></div><div id="cards" class="grid"><div class="empty">Loading catalogue…</div></div><p class="muted" id="status">Automatic catalogue refresh every six hours.</p></section><section class="section" id="community"><h2>Made for fans</h2><p class="muted">Sign in to rate titles, write reviews, join discussions and save your progress across devices.</p></section></main><footer class="wrap foot">Animangahub · Independent discovery platform · Metadata from AniList<br><br><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/guidelines">Community guidelines</a><a href="/cookies">Cookie notice</a></footer>
 <div class="modal" id="modal"><div class="dialog"><div class="dialog-head"><div><div class="eyebrow" id="detailType">TITLE</div><h2 id="detailTitle"></h2></div><button class="btn" id="close">Close</button></div><p class="muted" id="detailMeta"></p><p id="detailDesc"></p><div class="row"><button class="btn primary" id="save">Add to my list</button><a class="btn" id="official" target="_blank" rel="noopener">Official page</a></div><h3>Rate & review</h3><input class="field" id="rating" type="number" min="0" max="10" step=".5" placeholder="Your score (0–10)"><textarea class="field" id="reviewText" rows="3" placeholder="Write a review…"></textarea><button class="btn primary" id="sendReview">Publish review</button><h3>Community discussion</h3><div id="comments"></div><textarea class="field" id="commentText" rows="2" placeholder="Add a comment…"></textarea><button class="btn primary" id="sendComment">Post comment</button><p class="muted" id="modalStatus"></p></div></div>
 <div class="modal" id="authModal"><div class="dialog"><div class="dialog-head"><h2>Welcome to Animangahub</h2><button class="btn" id="authClose">Close</button></div><div class="tabs"><button class="tab active" id="loginMode">Sign in</button><button class="tab" id="signupMode">Create account</button></div><input class="field" id="email" type="email" placeholder="Email address"><input class="field" id="password" type="password" placeholder="Password (8+ characters)"><button class="btn primary" id="authSubmit">Continue</button><p class="muted" id="authStatus">Your account is used for reviews, comments and synced lists.</p></div></div>
