@@ -1,5 +1,5 @@
 import { renderAdminPage } from "./admin-layout.js";
-import { sourceIsRunnable } from "./sources.js";
+import { sourceIsRunnable, SOURCE_STUBS } from "./sources.js";
 
 const OWNER = "rohitbaswaraj@gmail.com";
 const json = (data, status = 200) => Response.json(data, { status, headers: { "Cache-Control": "no-store" } });
@@ -95,8 +95,12 @@ async function apiHandler(req, env) {
   if (sourceMatch && req.method === "PATCH") {
     if (!context.owner) return json({ error: "Owner access required." }, 403);
     const key = decodeURIComponent(sourceMatch[1]), b = await req.json();
-    const current = (await db(env, "source_configs?select=*&source_key=eq." + encodeURIComponent(key) + "&limit=1", context.token))[0];
-    if (!current) return json({ error: "Source not found." }, 404);
+    let current = (await db(env, "source_configs?select=*&source_key=eq." + encodeURIComponent(key) + "&limit=1", context.token))[0];
+    if (!current) {
+      const stub = SOURCE_STUBS[key];
+      if (!stub) return json({ error: "Source not found." }, 404);
+      current = (await db(env, "source_configs", context.token, "POST", { source_key: key, display_name: stub.displayName, status: "off", enabled: false }))[0];
+    }
     const next = { ...current };
     for (const field of ["status","enabled","license_url","license_evidence_ref","license_verified_at","commercial_allowed","attribution_text","requests_per_second","max_daily_requests","owner_notes"]) if (field in b) next[field] = b[field];
     if (next.enabled === true) {
