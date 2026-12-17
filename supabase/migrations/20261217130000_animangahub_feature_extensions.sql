@@ -216,7 +216,7 @@ begin
   if coalesce(trim(v.product_identifier), '') = '' then
     raise exception 'Retailer product identifier missing';
   end if;
-  if v.programme_status <> 'active' then raise exception 'Affiliate programme unavailable'; end if;
+  if v.programme_status <> 'approved' then raise exception 'Affiliate programme unavailable'; end if;
 
   v_destination_host := lower(split_part(split_part(regexp_replace(v.destination_url, '^https://', '', 'i'), '/', 1), ':', 1));
   v_programme_domain := lower(regexp_replace(v.programme_domain, '^www\.', ''));
@@ -341,7 +341,7 @@ select a.id, a.name, a.retailer_domain, a.status,
        (a.tag_value_secret_ref is not null and t.tracking_parameter is not null) as tag_configured
 from public.affiliate_programs a
 join public.affiliate_program_tracking t on t.program_id = a.id
-where a.status = 'active';
+where a.status = 'approved';
 
 grant select on public.verified_affiliate_programs to anon, authenticated;
 
