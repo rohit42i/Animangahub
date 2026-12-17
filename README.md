@@ -57,3 +57,12 @@ Streaming availability uses the Movie of the Night Streaming Availability API an
 
 ## Notes
 Animangahub is a discovery platform, not a streaming or scan-hosting service. It stores metadata and links to external information or official destinations. Account deletion uses the protected Supabase Edge Function `delete-account`; it removes personal D1 records and anonymises/hides user comments and reviews. Administrator accounts must transfer admin access before self-deletion. The private support form is implemented; legal review and end-to-end verification remain launch requirements.
+
+
+## External artwork and image rights
+- Image bytes are not uploaded to Cloudflare or R2. D1 stores external HTTPS image URLs plus source, licence, attribution and review records.
+- The public catalogue returns only images in `title_images` marked `approved` and `is_primary`. Unreviewed, rejected or revoked artwork is never returned by public title APIs.
+- Existing Tenrai / upstream MyAnimeList cover URLs were migrated as `pending` candidates. They are not automatically published because Tenrai's API permission does not grant rights to third-party artwork.
+- New image candidates and review actions are managed from `/admin` → **External artwork & rights review**. Approval requires a source page, licence URL, attribution text and an explicit confirmation that the exact image is licensed for commercial display on an ad-supported site. Use the evidence URL field for written permission or a rights-holder licence page.
+- Only use HTTPS image URLs. The browser loads artwork directly from its source host; no image proxy, download or R2 storage is used. External hosts may block hotlinking or remove/change their URLs.
+- An image URL, API response or public webpage is not proof of permission. Verify the underlying copyright owner's licence and commercial-use conditions before approving an image. Attribution does not replace permission.
