@@ -95,9 +95,9 @@ async function entityPage(env, basePage, kind, slug) {
 }
 
 async function listingPage(env, basePage, type) {
-  const map = { anime:"ANIME", manga:"MANGA", manhwa:"MANHWA", comics:"COMIC", novels:"NOVEL" };
-  const format = map[type];
-  const items = await get(env, "works?select=slug,canonical_title,work_type,format,publication_year,age_rating&publication_state=eq.published&is_adult=eq.false&format=eq." + format + "&order=publication_year.desc&limit=100").catch(() => []);
+  const map = { anime:"eq.anime", manga:"eq.manga", manhwa:"eq.manhwa", comics:"eq.comic", novels:"in.(novel,light_novel,web_novel)" };
+  const workType = map[type];
+  const items = await get(env, "works?select=id,slug,canonical_title,work_type,publication_year,age_rating&publication_state=eq.published&is_adult=eq.false&work_type=" + workType + "&order=publication_year.desc&limit=100").catch(() => []);
   const body = '<div class="grid">' + (items.length ? items.map(x => '<article class="tile"><a href="/title/' + encodeURIComponent(x.slug) + '" style="color:inherit;text-decoration:none"><div class="cover empty">Image unavailable</div><h3>' + esc(x.canonical_title) + '</h3></a><p class="muted">' + esc(x.publication_year || "") + ' · ' + esc(x.age_rating || "") + '</p></article>').join("") : '<div class="empty">No reviewed titles are available yet.</div>') + '</div>';
   return shell(basePage, main(type[0].toUpperCase() + type.slice(1), "Browse published titles with reviewed descriptions and permitted artwork.", body), type[0].toUpperCase() + type.slice(1));
 }
