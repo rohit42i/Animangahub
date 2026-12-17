@@ -1,7 +1,7 @@
 name: CI
 on:
   push:
-    branches: [main]
+    branches: [main, feature/launch-readiness]
   pull_request:
     branches: [main]
 jobs:
@@ -14,3 +14,5 @@ jobs:
           node-version: 22
       - run: npm install --ignore-scripts
       - run: npm run check
+      - name: Validate D1 schema
+        run: python -c "import sqlite3; db=sqlite3.connect(':memory:'); db.executescript(open('schema.sql').read()); print('D1 schema OK')"
