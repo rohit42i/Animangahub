@@ -62,7 +62,7 @@ async function disclosure(env) {
 }
 async function productImage(env, imageId) {
   if (!imageId) return null;
-  const found = await rows(env, "images?select=id,source_url,storage_path,permission_status,attribution,license_name&id=eq." + encodeURIComponent(imageId) + "&limit=1").catch(() => []);
+  const found = await rows(env, "images?select=id,source_url,storage_path,permission_status,permission_reference,attribution,license_name&id=eq." + encodeURIComponent(imageId) + "&limit=1").catch(() => []);
   const image = found[0];
   return allowedImage(image) ? image : null;
 }
