@@ -712,6 +712,10 @@ async function syncType(env,type){
 
 async function syncStreamingAvailability(env,countryCode){const country=String(countryCode||"IN").toUpperCase();if(!/^[A-Z]{2}$/.test(country))throw Error("Use a valid two-letter country code.");const countryKey=country.toLowerCase();
  if(!env.STREAMING_AVAILABILITY_API_KEY)throw Error("Add STREAMING_AVAILABILITY_API_KEY as a private Worker secret first.");
+ const countryResponse=await fetch("https://api.movieofthenight.com/v4/countries/"+countryKey,{headers:{"X-API-Key":env.STREAMING_AVAILABILITY_API_KEY,"Accept":"application/json"}});
+ if(!countryResponse.ok)throw Error("Could not load supported services for "+country+" (HTTP "+countryResponse.status+").");
+ const countryInfo=await countryResponse.json();
+ for(const service of (countryInfo.services||[])){const id=String(service.id||"").toLowerCase(),name=String(service.name||id).slice(0,100);if(id)await env.DB.prepare("INSERT INTO streaming_services(id,name,homepage,sort_order) VALUES(?,?,?,100) ON CONFLICT(id) DO UPDATE SET name=excluded.name,homepage=COALESCE(excluded.homepage,streaming_services.homepage)").bind(id,name,service.homePage||null).run();}
  const totalRow=await env.DB.prepare("SELECT COUNT(*) AS total FROM titles WHERE format='ANIME'").first();
  const total=Number(totalRow&&totalRow.total||0),state=await env.DB.prepare("SELECT next_offset FROM streaming_sync_state WHERE country_code=?").bind(country).first(),offset=Number(state&&state.next_offset||0);
  const rows=await env.DB.prepare("SELECT id,title FROM titles WHERE format='ANIME' ORDER BY popularity DESC LIMIT 30 OFFSET ?").bind(offset).all();
