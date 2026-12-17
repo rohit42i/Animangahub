@@ -115,7 +115,7 @@ async function apiHandler(req, env) {
     if (!["reviewing", "actioned", "rejected"].includes(status)) return json({ error: "Invalid takedown status." }, 400);
     const current = (await db(env, "takedown_requests?select=id,work_id,image_id&id=eq." + encodeURIComponent(id), context.token))[0];
     if (!current) return json({ error: "Takedown request not found." }, 404);
-    const workId = b.work_id || current.work_id || null, imageId = b.image_id || current.image_id || null;
+    const workId = body.work_id || current.work_id || null, imageId = body.image_id || current.image_id || null;
     if (workId && !(await db(env, "works?select=id&id=eq." + encodeURIComponent(workId) + "&limit=1", context.token)).length) return json({ error: "Work ID not found." }, 404);
     if (imageId && !(await db(env, "images?select=id&id=eq." + encodeURIComponent(imageId) + "&limit=1", context.token)).length) return json({ error: "Image ID not found." }, 404);
     if (status === "actioned") {
@@ -197,7 +197,8 @@ async function apiHandler(req, env) {
       genres: ["name","slug"],
       editions: ["edition_title","edition_type","language","publisher_id","isbn10","isbn13","publication_date","edition_number","metadata"],
       availability: ["provider_name","provider_domain","destination_url","country_code","availability_type","verified","last_checked_at","source_key"],
-      images: ["source_url","storage_path","license_name","license_url","attribution","permission_reference","permission_status","is_primary"],\n      studios_publishers: ["name","slug","entity_type","website_url","country"]
+      images: ["source_url","storage_path","license_name","license_url","attribution","permission_reference","permission_status","is_primary"],
+      studios_publishers: ["name","slug","entity_type","website_url","country"]
     };
     const update = {};
     for (const field of allowedFields[table]) if (field in b) update[field] = b[field];
@@ -242,7 +243,7 @@ async function apiHandler(req, env) {
   if (path === "/api/admin/catalogue/availability" && req.method === "POST") {
     const b = await req.json();
     if (!b.work_id || !b.provider_name || !b.provider_domain || !String(b.destination_url || "").startsWith("https://") || !/^[A-Z]{2}$/.test(String(b.country_code || ""))) return json({ error: "Work, provider, HTTPS destination and two-letter region are required." }, 400);
-    let destinationHost = ""; try { destinationHost = new URL(b.destination_url).hostname.toLowerCase().replace(/^www\\./,""); } catch {}
+    let destinationHost = ""; try { destinationHost = new URL(b.destination_url).hostname.toLowerCase().replace(/^www\./,""); } catch {}
     const domain = String(b.provider_domain).toLowerCase().replace(/^www\\./,"");
     if (!destinationHost || (destinationHost !== domain && !destinationHost.endsWith("." + domain))) return json({ error: "Availability destination does not match the official provider domain." }, 400);
     const item = (await db(env, "availability", context.token, "POST", { work_id:b.work_id, provider_name:b.provider_name, provider_domain:domain, destination_url:b.destination_url, country_code:b.country_code, availability_type:b.availability_type || "stream", verified:b.verified === true, verified_at:b.verified === true ? new Date().toISOString() : null, last_checked_at:b.last_checked_at || new Date().toISOString(), source_key:"manual" }))[0];
@@ -328,7 +329,7 @@ async function apiHandler(req, env) {
   if (spoilerMatch && req.method === "PATCH") {
     const id = decodeURIComponent(spoilerMatch[1]), b = await req.json();
     if (b.status !== "published" && b.status !== "draft") return json({ error: "Invalid spoiler status." }, 400);
-    const current = (await db(env, "work_spoiler_content?select=content,spoiler_label& id=eq." + encodeURIComponent(id) + "&limit=1", context.token))[0];
+    const current = (await db(env, "work_spoiler_content?select=content,spoiler_label&id=eq." + encodeURIComponent(id) + "&limit=1", context.token))[0];
     if (!current || !String(current.content||"").trim() || !String(current.spoiler_label||"").trim()) return json({ error: "Spoiler content and label are required." }, 400);
     const update = b.status === "published" ? { status:"published", reviewed_by:context.user.id, reviewed_at:new Date().toISOString() } : { status:"draft", reviewed_by:null, reviewed_at:null };
     const item = (await db(env, "work_spoiler_content?id=eq." + encodeURIComponent(id), context.token, "PATCH", update))[0];
