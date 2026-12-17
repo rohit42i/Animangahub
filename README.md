@@ -10,7 +10,7 @@ A global discovery and personal-library platform for anime, manga, manhwa and co
 
 ## Deploy
 1. Create a Cloudflare D1 database and bind it as `DB`.
-2. Set Worker vars `SUPABASE_URL` and `SUPABASE_ANON_KEY` (publishable/anon key only).
+2. Set Worker vars `SUPABASE_URL` and `SUPABASE_ANON_KEY` (publishable/anon key only). Optionally set the `TENRAI_SERVER_KEY` Worker secret if the public API route is unreliable from Cloudflare Workers.
 3. Set Worker secret `ADMIN_EMAILS` to a comma-separated allowlist of administrator account emails.
 4. Apply `schema.sql` to D1.
 5. Deploy `src/index.js` as a Worker and configure the six-hour cron in `wrangler.toml`.
@@ -49,7 +49,7 @@ The contact page includes a private request form for account, privacy, copyright
 POST/PATCH endpoints requiring an account use `Authorization: Bearer <Supabase access token>`. The Worker validates tokens with Supabase Auth's `/auth/v1/user` endpoint; it never trusts a user ID supplied by the browser. Admin routes additionally check the verified account email against the private `ADMIN_EMAILS` Worker secret.
 
 ## Catalogue providers
-Tenrai supplies anime and manga metadata through a Jikan-compatible API. It is an unofficial beta service with no uptime commitment, and the underlying data belongs to its respective owners. The scheduled job runs every six hours. Comics metadata is intentionally not connected until a provider with suitable commercial-use and storage terms is verified.
+Tenrai supplies anime and manga metadata through a Jikan-compatible API. It is an unofficial beta service with no uptime commitment, and the underlying data belongs to its respective owners. Public access is rate-limited; the Worker supports an optional private `TENRAI_SERVER_KEY` secret for higher/reliable server-side access. The scheduled job runs every six hours. Comics metadata is intentionally not connected until a provider with suitable commercial-use and storage terms is verified.
 
 ## Notes
 Animangahub is a discovery platform, not a streaming or scan-hosting service. It stores metadata and links to external information or official destinations. Account deletion uses the protected Supabase Edge Function `delete-account`; it removes personal D1 records and anonymises/hides user comments and reviews. Administrator accounts must transfer admin access before self-deletion. The private support form is implemented; legal review and end-to-end verification remain launch requirements.
