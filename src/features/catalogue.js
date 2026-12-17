@@ -17,7 +17,7 @@ const imageMarkup = (image, alt, cls = "cover") => image?.source_url
   : '<div class="' + cls + ' empty" role="img" aria-label="Image unavailable">Image unavailable</div>';
 
 function shell(basePage, body, title, schema) {
-  const head = basePage.slice(0, basePage.indexOf("</head>") + 7);
+  const head = basePage.slice(0, basePage.indexOf("</head>") + 7).replace(/<title>[\s\S]*?<\/title>/i, "");
   const header = (basePage.match(/<header class="wrap top">[\s\S]*?<\/header>/) || [""])[0]
     .replace(/(<a class="pill-link" href="#discover" data-format="COMIC" data-nav="comic">Comics<\/a>)/, '$1<a class="pill-link" href="/shop">Shop</a>')
     .replace(/(<a href="#discover" data-format="COMIC" data-nav="comic" data-menu-close>Comics<\/a>)/, '$1<a href="/shop" data-menu-close>Shop</a>');
