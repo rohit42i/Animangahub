@@ -1,57 +1,336 @@
 const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Methods":"GET,POST,OPTIONS","Access-Control-Allow-Headers":"Content-Type,Authorization"};
 const out=(v,s=200)=>new Response(JSON.stringify(v),{status:s,headers:{...cors,"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store"}});
 const clean=s=>String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const page=`<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0f172a"><meta name="description" content="Discover anime, manga and manhwa. Explore trending stories, seasonal releases, track your list and share reviews.">
-<meta property="og:title" content="Animangahub — Find your next story"><meta property="og:description" content="Discover anime, manga and manhwa from around the world."><meta property="og:type" content="website">
-<title>Animangahub — Discover your next story</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<style>
-:root{color-scheme:dark;--bg:#0f172a;--bg-deep:#080e1c;--surface:#1e293b;--surface2:#263449;--line:#334155;--blue:#0ea5e9;--blue2:#38bdf8;--text:#f8fafc;--body:#cbd5e1;--muted:#94a3b8;--green:#34d399;--radius:16px;--mono:'JetBrains Mono',monospace;--sans:'Space Grotesk',system-ui,sans-serif}
-*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:92px}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 var(--sans);-webkit-font-smoothing:antialiased}a{color:inherit;text-decoration:none}button,input,textarea{font:inherit}button{cursor:pointer}img{display:block;max-width:100%}.shell{width:min(1320px,100% - 56px);margin:auto}.topbar{height:82px;position:sticky;top:0;z-index:20;background:#0f172add;backdrop-filter:blur(14px);border-bottom:1px solid #334155aa}.top-inner{height:100%;display:flex;align-items:center;gap:36px}.brand{display:flex;align-items:center;gap:10px;font-size:21px;font-weight:700;letter-spacing:-1.1px;white-space:nowrap}.brand-mark{width:32px;height:32px;display:grid;place-items:center;border-radius:9px;background:var(--blue);color:#06121f;font-weight:700;font-size:17px}.brand span:last-child{color:var(--blue2)}.nav{display:flex;align-items:center;gap:27px;margin-left:12px}.nav a{color:#b7c5d7;font-size:13px;font-weight:600;transition:color .2s}.nav a:hover,.nav a.active{color:white}.top-actions{margin-left:auto;display:flex;align-items:center;gap:10px}.search-wrap{position:relative}.search{width:235px;height:42px;padding:0 14px 0 39px;border:1px solid var(--line);border-radius:9px;background:#172337;color:white;outline:none;font-size:13px;transition:border-color .2s,box-shadow .2s}.search:focus,.field:focus{border-color:var(--blue);box-shadow:0 0 0 3px #0ea5e922}.search-icon{position:absolute;left:13px;top:11px;color:var(--muted);font-size:15px}.btn{height:42px;padding:0 17px;border:1px solid #42536a;border-radius:8px;background:#1e293b;color:#f8fafc;font-size:13px;font-weight:700;transition:background .2s,border-color .2s,transform .2s,box-shadow .2s}.btn:hover{background:#2b3c53;border-color:#64748b;transform:translateY(-1px)}.btn.primary{background:var(--blue);border-color:var(--blue);color:#062033}.btn.primary:hover{background:var(--blue2);border-color:var(--blue2);box-shadow:0 7px 22px #0ea5e933}.btn.ghost{background:transparent;border-color:transparent;color:var(--body)}.btn.ghost:hover{background:#1e293b;border-color:var(--line)}.mobile-menu{display:none}
-.hero{min-height:590px;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:46px;padding:64px 0 72px;position:relative}.hero-copy{position:relative;z-index:2}.eyebrow{font:600 10px/1.5 var(--mono);letter-spacing:2px;text-transform:uppercase;color:var(--blue2);display:flex;align-items:center;gap:9px}.eyebrow:before{content:"";width:22px;height:1px;background:var(--blue)}h1,h2,h3,p{margin-top:0}.hero h1{font-size:clamp(48px,6.3vw,78px);line-height:.99;letter-spacing:-4.5px;margin:20px 0 22px;max-width:650px}.hero h1 em{font-style:normal;color:var(--blue2)}.hero-copy>p{max-width:520px;color:var(--body);font-size:16px;line-height:1.8;margin-bottom:30px}.hero-actions{display:flex;gap:12px;flex-wrap:wrap}.hero-note{display:flex;align-items:center;gap:11px;margin-top:30px;color:var(--muted);font-size:11px}.avatar-stack{display:flex;padding-left:5px}.avatar-stack i{width:24px;height:24px;border:2px solid var(--bg);border-radius:50%;margin-left:-5px;background:linear-gradient(135deg,#0ea5e9,#1e3a8a)}.hero-visual{height:440px;position:relative;border:1px solid #334b66;border-radius:22px;overflow:hidden;background:radial-gradient(ellipse at 58% 35%,#16466a 0,#142c49 31%,#101d35 62%,#0c1426 100%);box-shadow:0 28px 80px #02061788}.hero-visual:before,.hero-visual:after{content:"";position:absolute;border:1px solid #38bdf833;border-radius:50%;width:350px;height:350px;right:-20px;top:35px;box-shadow:0 0 0 36px #38bdf80b,0 0 0 72px #38bdf807}.hero-visual:after{width:230px;height:230px;right:40px;top:95px;border-color:#7dd3fc55}.visual-glow{position:absolute;width:260px;height:260px;border-radius:50%;background:#0ea5e933;filter:blur(55px);right:15%;top:18%}.visual-content{position:absolute;inset:auto 28px 28px;z-index:2}.visual-tag{font:10px var(--mono);letter-spacing:1.7px;color:#7dd3fc}.visual-content strong{display:block;font-size:34px;line-height:1.08;letter-spacing:-1.5px;max-width:340px;margin:12px 0}.visual-content span{font-size:12px;color:#b9d1e6}.visual-orbit{position:absolute;right:18%;top:15%;width:220px;height:220px;border:1px solid #7dd3fc44;border-radius:50%;transform:rotate(-24deg)}.visual-orbit:before{content:"";position:absolute;left:30px;top:-5px;width:12px;height:12px;border-radius:50%;background:#38bdf8;box-shadow:0 0 22px #38bdf8}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:13px;background:#172337;margin:0 0 64px;overflow:hidden}.stat{padding:20px 25px;border-right:1px solid var(--line)}.stat:last-child{border:0}.stat strong{display:block;font-size:22px;letter-spacing:-.7px}.stat span{color:var(--muted);font:10px var(--mono);letter-spacing:1px;text-transform:uppercase}
-.section{padding:34px 0 62px}.section-head{display:flex;align-items:end;justify-content:space-between;gap:20px;margin-bottom:24px}.section-kicker{font:10px var(--mono);letter-spacing:1.8px;color:var(--blue2);text-transform:uppercase;margin-bottom:7px}.section h2{font-size:30px;line-height:1.15;letter-spacing:-1.3px;margin:0}.section-sub{font-size:13px;color:var(--muted);margin:8px 0 0}.text-link{color:var(--blue2);font-size:12px;font-weight:700;white-space:nowrap}.text-link:hover{color:#bae6fd}.filters{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 23px}.filter{height:36px;padding:0 15px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--muted);font-size:12px;font-weight:600;transition:all .18s}.filter:hover{color:white;border-color:#64748b}.filter.active{background:var(--blue);border-color:var(--blue);color:#082032}.catalogue{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:25px 17px}.tile{min-width:0;cursor:pointer;transition:transform .22s}.tile:hover{transform:translateY(-5px)}.cover{aspect-ratio:3/4.15;position:relative;overflow:hidden;border-radius:12px;border:1px solid #35445a;background:#1e293b}.cover img{width:100%;height:100%;object-fit:cover;transition:transform .45s}.tile:hover .cover img{transform:scale(1.05)}.cover-fallback{height:100%;display:grid;place-items:center;color:#64748b;font-size:32px;background:linear-gradient(145deg,#263a54,#111c30)}.format-tag{position:absolute;left:9px;top:9px;padding:4px 7px;border-radius:5px;background:#0f172ae8;color:#bae6fd;font:9px var(--mono);letter-spacing:.5px}.score-tag{position:absolute;right:9px;top:9px;padding:4px 7px;border-radius:5px;background:#0f172ae8;color:#fde68a;font:10px var(--mono)}.tile h3{font-size:13px;line-height:1.35;margin:10px 0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.2px}.tile-meta{font:10px var(--mono);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.empty{grid-column:1/-1;border:1px dashed #42536a;border-radius:12px;padding:38px 20px;text-align:center;color:var(--muted);font-size:13px;background:#17233766}
-.feature-band{display:grid;grid-template-columns:1.1fr .9fr;gap:24px;margin:6px 0 38px}.feature-panel{min-height:225px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(125deg,#172b45,#172337 65%);padding:27px;position:relative;overflow:hidden}.feature-panel h3{font-size:23px;letter-spacing:-.8px;max-width:330px;margin:10px 0}.feature-panel p{font-size:12px;color:var(--muted);max-width:340px;margin-bottom:20px}.feature-panel .orb{position:absolute;width:190px;height:190px;border:1px solid #38bdf833;border-radius:50%;right:-35px;top:25px;box-shadow:0 0 0 24px #38bdf808,0 0 0 50px #38bdf806}.mini-list{display:grid;gap:0}.mini-row{display:flex;align-items:center;gap:14px;padding:13px 0;border-bottom:1px solid var(--line)}.mini-row:last-child{border:0}.mini-number{font:12px var(--mono);color:var(--blue2);width:20px}.mini-row strong{font-size:12px;display:block}.mini-row span{font:10px var(--mono);color:var(--muted)}
-.schedule{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:9px}.day{border:1px solid var(--line);border-radius:11px;background:#172337;padding:13px 10px;min-height:112px}.day strong{display:block;font:10px var(--mono);color:var(--blue2);letter-spacing:1px;margin-bottom:14px}.day span{font-size:11px;color:var(--body);line-height:1.4;display:block}
-.community{display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:center;border:1px solid #36506a;border-radius:18px;padding:32px;background:radial-gradient(ellipse at 100% 0,#123d5c 0,#172b43 38%,#172337 75%);overflow:hidden}.community h2{font-size:32px;letter-spacing:-1.4px;max-width:440px}.community p{color:var(--body);font-size:13px;max-width:460px}.community-points{display:grid;grid-template-columns:1fr 1fr;gap:12px}.point{padding:16px;border:1px solid #45617a;border-radius:10px;background:#0f172a66}.point b{display:block;font-size:12px;margin-bottom:3px}.point span{font-size:10px;color:var(--muted)}
-.footer{margin-top:60px;background:#080e1c;border-top:1px solid var(--line);padding:48px 0 24px}.footer-grid{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:35px;padding-bottom:36px}.footer-brand p{max-width:290px;color:var(--muted);font-size:12px;margin:15px 0}.footer h4{font:10px var(--mono);letter-spacing:1.5px;color:#e2e8f0;text-transform:uppercase;margin:4px 0 15px}.footer-links{display:grid;gap:10px}.footer-links a{font-size:12px;color:var(--muted)}.footer-links a:hover{color:var(--blue2)}.footer-bottom{border-top:1px solid #263449;padding-top:19px;display:flex;justify-content:space-between;gap:15px;color:#64748b;font:10px var(--mono)}
-.modal{display:none;position:fixed;inset:0;z-index:40;background:#020617d9;backdrop-filter:blur(7px);overflow:auto;padding:5vh 16px}.dialog{max-width:760px;margin:auto;background:#172337;border:1px solid #40516a;border-radius:16px;padding:26px;box-shadow:0 24px 80px #0009}.dialog-head{display:flex;justify-content:space-between;align-items:start;gap:18px}.dialog h2{font-size:26px;letter-spacing:-.8px;margin:6px 0}.dialog h3{font-size:15px;margin:26px 0 10px}.field{display:block;width:100%;background:#0f172a;border:1px solid #3b4a60;border-radius:8px;padding:12px 13px;color:white;margin:9px 0 13px;outline:none;font-size:13px}.field::placeholder{color:#718096}.row{display:flex;gap:10px;flex-wrap:wrap}.review{border-top:1px solid var(--line);padding:13px 0;color:var(--body);font-size:13px}.tabs{display:flex;gap:8px;margin:17px 0}.tab{padding:8px 15px;border:1px solid var(--line);border-radius:7px;background:transparent;color:var(--muted);font-size:12px}.tab.active{background:var(--blue);border-color:var(--blue);color:#082032}
-@media(max-width:1100px){.catalogue{grid-template-columns:repeat(5,minmax(0,1fr))}.nav{gap:16px}.search{width:190px}.hero{gap:28px}.schedule{grid-template-columns:repeat(4,1fr)}}
-@media(max-width:820px){.nav.open{display:flex;position:absolute;top:67px;left:0;right:0;background:#0f172a;border-bottom:1px solid var(--line);padding:16px 22px;flex-direction:column;align-items:flex-start;gap:16px}.shell{width:min(100% - 36px,700px)}.top-inner{gap:15px}.nav{display:none}.mobile-menu{display:inline-flex}.top-actions{gap:7px}.search{width:min(34vw,210px)}.hero{grid-template-columns:1fr;padding:54px 0 48px;gap:28px}.hero-visual{height:300px}.hero h1{font-size:clamp(48px,9vw,68px)}.catalogue{grid-template-columns:repeat(4,minmax(0,1fr))}.feature-band{grid-template-columns:1fr}.community{grid-template-columns:1fr}.footer-grid{grid-template-columns:1.5fr 1fr 1fr}.footer-brand{grid-column:1/-1}}
-@media(max-width:560px){.shell{width:calc(100% - 30px)}.topbar{height:68px}.brand{font-size:17px;gap:7px}.brand-mark{width:28px;height:28px}.search{width:40vw;height:38px;padding-left:33px;font-size:11px}.search-icon{left:11px;top:9px}.top-actions .btn{height:38px;padding:0 11px;font-size:11px}.hero{padding:42px 0 36px;min-height:0}.hero h1{font-size:48px;letter-spacing:-2.8px}.hero-copy>p{font-size:14px}.hero-visual{height:250px}.visual-content strong{font-size:27px}.stats{margin-bottom:35px}.stat{padding:13px 12px}.stat strong{font-size:17px}.stat span{font-size:8px;letter-spacing:.5px}.section{padding:25px 0 42px}.section h2{font-size:25px}.section-head{align-items:start}.catalogue{grid-template-columns:repeat(3,minmax(0,1fr));gap:19px 11px}.tile h3{font-size:11px}.tile-meta{font-size:8px}.cover{border-radius:9px}.schedule{grid-template-columns:repeat(2,1fr)}.community{padding:22px}.community h2{font-size:27px}.community-points{gap:8px}.point{padding:12px}.footer{padding:35px 0 20px}.footer-grid{grid-template-columns:1fr 1fr;gap:25px}.footer-brand{grid-column:1/-1}.footer-bottom{flex-direction:column}.dialog{padding:19px}.hero-actions .btn{flex:1}.feature-panel{padding:21px}}
+const page=`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f6f7fb"><meta name="description" content="Discover anime, manga and manhwa. Explore trending stories, track your list and share reviews."><title>Animangahub — Discover your next story</title><style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+:root{color-scheme:dark;--bg:#101114;--panel:#191b20;--text:#f5f5f4;--muted:#a0a2aa;--line:#2b2e36;--accent:#f0b35b}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,sans-serif}.wrap{max-width:1200px;margin:auto;padding:0 26px}.top{height:72px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:30px}.brand{font-weight:850;font-size:21px;letter-spacing:-1px}.brand span{color:var(--accent)}nav{display:flex;gap:22px;color:#c7c8cc;font-size:14px}.search{margin-left:auto;width:min(300px,30vw);background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:10px 13px;color:white}.btn{border:1px solid var(--line);background:var(--panel);color:white;padding:9px 13px;border-radius:6px;cursor:pointer}.primary{background:var(--accent);color:#171717;border-color:var(--accent);font-weight:700}.hero{padding:58px 0 34px;display:grid;grid-template-columns:1.2fr .8fr;gap:28px;align-items:center}.eyebrow{color:var(--accent);font-size:12px;letter-spacing:2px;text-transform:uppercase;font-weight:700}.hero h1{font-size:clamp(38px,5vw,62px);line-height:1.04;letter-spacing:-2.5px;margin:14px 0}.hero p{color:var(--muted);max-width:510px;font-size:16px}.art{min-height:230px;border:1px solid #34343a;border-radius:10px;background:radial-gradient(ellipse at 65% 30%,#66503a,#28252a 38%,#17191e 75%);display:flex;align-items:end;padding:24px}.art strong{font-size:28px;display:block;line-height:1.1}.section{padding:25px 0 40px}.section h2{font-size:23px;margin:0}.muted{color:var(--muted);font-size:13px}.tabs{display:flex;gap:8px;margin:20px 0}.tab{border:1px solid var(--line);color:#bbb;background:transparent;border-radius:5px;padding:8px 14px;cursor:pointer}.tab.active{background:var(--accent);color:#191919}.grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}.tile{min-width:0;cursor:pointer}.cover{aspect-ratio:3/4;border-radius:7px;background:var(--panel);overflow:hidden;border:1px solid var(--line)}.cover img{width:100%;height:100%;object-fit:cover}.tile h3{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:8px 0 2px}.empty{border:1px dashed #3a3d45;border-radius:8px;padding:30px;text-align:center;color:var(--muted);grid-column:1/-1}.modal{display:none;position:fixed;inset:0;background:#000b;z-index:5;overflow:auto;padding:5vh 16px}.dialog{max-width:760px;margin:auto;background:#191b20;border:1px solid var(--line);border-radius:12px;padding:24px}.dialog-head{display:flex;justify-content:space-between;gap:16px}.field{display:block;width:100%;background:#101114;border:1px solid var(--line);border-radius:6px;padding:11px;color:white;margin:8px 0 12px}.row{display:flex;gap:10px;flex-wrap:wrap}.review{border-top:1px solid var(--line);padding:12px 0}.foot{border-top:1px solid var(--line);padding:22px 0;color:var(--muted);font-size:12px}@media(max-width:850px){.grid{grid-template-columns:repeat(4,1fr)}.hero{grid-template-columns:1fr}}@media(max-width:600px){.wrap{padding:0 16px}.top{height:62px;gap:12px}.top nav{display:none}.search{width:42%;font-size:12px}.hero{padding:40px 0 24px}.art{min-height:150px}.grid{grid-template-columns:repeat(3,1fr);gap:11px}.hero h1{letter-spacing:-1.5px}}
+.tile{transition:transform .18s ease}.tile:hover{transform:translateY(-4px)}.btn,.tab{transition:transform .16s ease,background .16s ease}.btn:active,.tab:active{transform:scale(.97)}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:3px}.foot a{color:#ddd;margin-right:14px;text-underline-offset:3px}.section{scroll-margin-top:80px}@media(max-width:600px){#cards{display:flex;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;padding:2px 2px 14px;touch-action:pan-x}.tile{flex:0 0 42%;scroll-snap-align:start}.tile:hover{transform:none}.top{position:sticky;top:0;z-index:4;background:#101114ee;backdrop-filter:blur(8px)}}@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+:root{color-scheme:dark;--bg:#0d0f13;--panel:#151922;--panel2:#1b202b;--text:#f4f5f7;--muted:#9ba3b2;--line:#292f3b;--accent:#ff765f;--accent2:#ff9b78}
+html{scroll-behavior:smooth}body{background:var(--bg);color:var(--text);font-family:'DM Sans',Inter,system-ui,sans-serif;font-size:15px;line-height:1.6;letter-spacing:-.01em;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.brand,.eyebrow{font-family:'Space Grotesk','DM Sans',sans-serif}
+.wrap{max-width:1320px;padding-left:32px;padding-right:32px}
+.top{height:78px;border-color:var(--line);gap:34px}
+.brand{font-size:22px;letter-spacing:-1.2px;font-weight:700}
+.brand span{color:var(--accent)}
+nav{gap:26px;font-weight:600;color:#b8bfcb}
+nav a{transition:color .18s}nav a:hover{color:#fff}
+.search{width:min(340px,30vw);background:#151922;border:1px solid #303744;border-radius:9px;padding:12px 15px;font:inherit;color:#fff;transition:border-color .2s,box-shadow .2s}
+.search:focus,.field:focus{border-color:var(--accent);box-shadow:0 0 0 3px #ff765f20;outline:none}
+.btn{border:1px solid #353d4a;background:#1a202a;color:#f3f4f6;padding:10px 16px;border-radius:8px;min-height:42px;font:600 14px 'DM Sans',sans-serif;letter-spacing:0;cursor:pointer;transition:transform .18s,border-color .18s,background .18s,box-shadow .18s}
+.btn:hover{background:#252d39;border-color:#515c6d;transform:translateY(-1px)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#171719;box-shadow:0 5px 18px #ff765f22}
+.btn.primary:hover{background:#ff907b;border-color:#ff907b;box-shadow:0 8px 24px #ff765f35}
+.hero{padding:76px 0 50px;grid-template-columns:1.12fr .88fr;gap:56px}
+.eyebrow{color:var(--accent);font-size:11px;letter-spacing:2.3px;font-weight:700}
+.hero h1{font-size:clamp(44px,5.2vw,70px);line-height:1.02;letter-spacing:-3.4px;margin:18px 0 20px;font-weight:700}
+.hero p{color:#aeb5c1;max-width:510px;font-size:17px;line-height:1.75;margin:0 0 27px}
+.art{min-height:330px;border:1px solid #343b48;border-radius:14px;padding:30px;background:radial-gradient(ellipse at 75% 22%,#65443e 0%,#332a31 30%,#1b202a 72%);box-shadow:0 22px 70px #0005;position:relative;overflow:hidden}
+.art:before{content:"";position:absolute;width:250px;height:250px;border:1px solid #ffffff18;border-radius:50%;right:8%;top:12%;box-shadow:0 0 0 26px #ffffff08,0 0 0 54px #ffffff05}
+.art>div{position:relative;z-index:1}.art strong{font:700 clamp(25px,3vw,36px)/1.12 'Space Grotesk',sans-serif;max-width:330px;letter-spacing:-1.2px}
+.section{padding:34px 0 54px}
+.section h2{font-size:27px;letter-spacing:-.8px;margin:0 0 3px}
+.muted{color:var(--muted);font-size:13px}
+.tabs{gap:9px;margin:22px 0 23px}
+.tab{border:1px solid #303744;color:#aeb6c3;background:#151922;border-radius:8px;padding:9px 17px;font:600 13px 'DM Sans',sans-serif;cursor:pointer;transition:all .18s}
+.tab:hover{border-color:#596475;color:#fff}.tab.active{background:#ff765f;color:#181719;border-color:#ff765f}
+.grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:25px 19px}
+.tile{min-width:0;cursor:pointer;transition:transform .22s ease}
+.tile:hover{transform:translateY(-5px)}
+.cover{aspect-ratio:3/4.15;border-radius:10px;background:#191f29;border:1px solid #303744;overflow:hidden;box-shadow:0 5px 18px #0003;transition:border-color .2s,box-shadow .2s}
+.tile:hover .cover{border-color:#5b6677;box-shadow:0 12px 28px #0005}
+.cover img{transition:transform .35s ease}.tile:hover .cover img{transform:scale(1.035)}
+.tile h3{font:600 15px/1.35 'DM Sans',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:10px 0 3px;color:#f0f2f5}
+.tile .muted{font-size:12px;color:#929baa}
+.empty{border:1px dashed #3b4452;border-radius:12px;padding:44px 24px;color:#aab2bf;background:#131720}
+#status{margin-top:16px}
+.dialog{max-width:790px;background:#151922;border:1px solid #353d49;border-radius:16px;padding:30px;box-shadow:0 28px 90px #0009}
+.dialog h2{font:700 30px/1.15 'Space Grotesk',sans-serif;letter-spacing:-1px}
+.dialog h3{font:600 18px 'Space Grotesk',sans-serif;margin-top:26px}
+.field{background:#0f131a;border:1px solid #343d4a;border-radius:8px;padding:12px 14px;color:#fff;font:14px 'DM Sans',sans-serif}
+.review{border-color:#303744;color:#e5e8ed}
+.modal{background:#05070bd9;backdrop-filter:blur(5px);padding:4vh 16px}
+.foot{border-color:#292f3b;padding:27px 0 34px;color:#8791a1;font-size:12px}
+.foot a{color:#cbd1da;text-decoration:none;margin-right:18px}.foot a:hover{color:var(--accent)}
+@media(max-width:1000px){.wrap{padding-left:24px;padding-right:24px}.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:22px 16px}.hero{gap:30px}}
+@media(max-width:700px){.wrap{padding-left:18px;padding-right:18px}.top{height:66px;gap:10px}.brand{font-size:18px}.search{width:40%;padding:9px 10px;font-size:12px}.top>.btn{padding:8px 10px;min-height:38px;font-size:12px}.hero{padding:45px 0 30px;gap:22px}.hero h1{font-size:clamp(40px,10vw,54px);letter-spacing:-2.3px}.hero p{font-size:15px}.art{min-height:190px;padding:22px}.section{padding:26px 0 40px}.section h2{font-size:23px}.grid{display:flex;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;gap:13px;padding:2px 2px 15px;touch-action:pan-x}.tile{flex:0 0 42%;scroll-snap-align:start}.tile h3{font-size:13px}.dialog{padding:20px}.dialog h2{font-size:25px}}
+@media(max-width:390px){.tile{flex-basis:47%}.brand{font-size:16px}.search{width:38%}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
-</style>
-</head>
-<body>
-<header class="topbar"><div class="shell top-inner">
-<a class="brand" href="/"><span class="brand-mark">A</span><span>ANIMANGA<span>HUB</span></span></a>
-<nav class="nav" id="siteNav" aria-label="Main navigation"><a class="active" href="#home">Home</a><a href="#discover">Discover</a><a href="#anime">Anime</a><a href="#manga">Manga</a><a href="#schedule">Schedule</a><a href="#community">Community</a></nav>
-<button class="btn mobile-menu" id="menuBtn" aria-label="Toggle navigation">☰</button><div class="top-actions"><div class="search-wrap"><span class="search-icon">⌕</span><input class="search" id="q" placeholder="Search titles…" aria-label="Search titles"></div><button class="btn primary" id="authBtn">Sign in</button></div>
-</div></header>
-<main class="shell" id="home">
-<section class="hero"><div class="hero-copy"><div class="eyebrow">Your world of anime & stories</div><h1>Every story has a <em>place.</em></h1><p>Discover anime, manga and manhwa from around the world. Find your next favourite, keep your reading list close and connect with people who love the same stories.</p><div class="hero-actions"><a class="btn primary" href="#discover">Explore catalogue&nbsp; ↗</a><a class="btn" href="#community">Join the community</a></div><div class="hero-note"><div class="avatar-stack"><i></i><i></i><i></i></div><span>A home for stories and the people who love them.</span></div></div>
-<div class="hero-visual" aria-label="Animangahub featured stories artwork"><div class="visual-glow"></div><div class="visual-orbit"></div><div class="visual-content"><div class="visual-tag">ANIME · MANGA · MANHWA</div><strong>Find the story you didn't know you needed.</strong><span>Explore beyond the familiar.</span></div></div></section>
-<div class="stats"><div class="stat"><strong>One library</strong><span>Your stories, together</span></div><div class="stat"><strong>Worldwide</strong><span>Discover across formats</span></div><div class="stat"><strong>Always growing</strong><span>Catalogue refreshes automatically</span></div></div>
-<section class="section" id="discover"><div class="section-head"><div><div class="section-kicker">Find your next favourite</div><h2>Explore the catalogue</h2><p class="section-sub">Discover what's trending across every format.</p></div><a class="text-link" href="#discover">Browse all titles ↗</a></div>
-<div class="filters" role="group" aria-label="Filter catalogue"><button class="filter active" data-kind="ALL">All titles</button><button class="filter" data-kind="ANIME">Anime</button><button class="filter" data-kind="MANGA">Manga</button><button class="filter" data-kind="MANHWA">Manhwa</button></div>
-<div id="cards" class="catalogue" aria-live="polite"><div class="empty">Loading the catalogue…</div></div><p class="section-sub" id="status">Catalogue updates automatically.</p></section>
-<div class="feature-band"><section class="feature-panel"><div class="orb"></div><div class="section-kicker">Your personal space</div><h3>Keep every story within reach.</h3><p>Save favourites, organise your lists and pick up where you left off. Your library stays with you when you sign in.</p><button class="btn primary" id="libraryBtn">Open my library ↗</button></section>
-<section class="feature-panel"><div class="section-kicker">Built around discovery</div><h3>More than just a watchlist.</h3><div class="mini-list"><div class="mini-row"><b class="mini-number">01</b><div><strong>Find something new</strong><span>Explore by format and popularity</span></div></div><div class="mini-row"><b class="mini-number">02</b><div><strong>Keep your progress</strong><span>Track your personal library</span></div></div><div class="mini-row"><b class="mini-number">03</b><div><strong>Share your thoughts</strong><span>Rate, review and discuss</span></div></div></div></section></div>
-<section class="section" id="schedule"><div class="section-head"><div><div class="section-kicker">Stay in the loop</div><h2>Weekly release guide</h2><p class="section-sub">A quick place to check what's coming up.</p></div></div><div class="schedule"><div class="day"><strong>MONDAY</strong><span>New week, new episodes</span></div><div class="day"><strong>TUESDAY</strong><span>Follow ongoing series</span></div><div class="day"><strong>WEDNESDAY</strong><span>Midweek discoveries</span></div><div class="day"><strong>THURSDAY</strong><span>Catch up on releases</span></div><div class="day"><strong>FRIDAY</strong><span>Weekend premieres</span></div><div class="day"><strong>SATURDAY</strong><span>Popular release day</span></div><div class="day"><strong>SUNDAY</strong><span>Plan your next watch</span></div></div><p class="section-sub">Release times vary by title and region. A live episode schedule is not connected yet.</p></section>
-<section class="section" id="community"><div class="community"><div><div class="section-kicker">Made for fans</div><h2>Good stories are even better shared.</h2><p>Rate the titles you love, write thoughtful reviews, join discussions and build a library that feels like yours.</p><button class="btn primary" id="communityJoin">Create your free account ↗</button></div><div class="community-points"><div class="point"><b>Ratings & reviews</b><span>Share your honest take</span></div><div class="point"><b>Community discussions</b><span>Talk stories, not spoilers</span></div><div class="point"><b>Personal collections</b><span>Organise your favourites</span></div><div class="point"><b>Progress sync</b><span>Continue across devices</span></div></div></div></section>
-</main>
-<footer class="footer"><div class="shell"><div class="footer-grid"><div class="footer-brand"><a class="brand" href="/"><span class="brand-mark">A</span><span>ANIMANGA<span>HUB</span></span></a><p>An independent discovery platform for anime, manga and manhwa fans around the world.</p></div><div><h4>Explore</h4><div class="footer-links"><a href="#discover">Discover titles</a><a href="#discover" data-footer-kind="ANIME">Anime</a><a href="#discover" data-footer-kind="MANGA">Manga</a><a href="#discover" data-footer-kind="MANHWA">Manhwa</a><a href="#schedule">Release guide</a></div></div><div><h4>Community</h4><div class="footer-links"><a href="#community">Join the community</a><a href="#community">Ratings & reviews</a><a href="#community">Your library</a><a href="#community">Community guidelines</a></div></div><div><h4>Information</h4><div class="footer-links"><a href="/about">About Animangahub</a><a href="/terms">Terms of service</a><a href="/privacy">Privacy policy</a><a href="/guidelines">Community guidelines</a><a href="/cookies">Storage notice</a></div></div></div><div class="footer-bottom"><span>© 2026 Animangahub. Made for story lovers.</span><span>Catalogue metadata provided by AniList · Artwork belongs to its respective owners.</span></div></div></footer>
-<div class="modal" id="modal"><div class="dialog"><div class="dialog-head"><div><div class="eyebrow" id="detailType">TITLE</div><h2 id="detailTitle"></h2></div><button class="btn" id="close">Close</button></div><p class="section-sub" id="detailMeta"></p><p id="detailDesc"></p><div class="row"><button class="btn primary" id="save">Add to my list</button><a class="btn" id="official" target="_blank" rel="noopener">Source page ↗</a></div><h3>Rate & review</h3><input class="field" id="rating" type="number" min="0" max="10" step=".5" placeholder="Your score (0–10)"><textarea class="field" id="reviewText" rows="3" placeholder="Write a review…"></textarea><button class="btn primary" id="sendReview">Publish review</button><h3>Community discussion</h3><div id="comments"></div><textarea class="field" id="commentText" rows="2" placeholder="Add a comment…"></textarea><button class="btn primary" id="sendComment">Post comment</button><p class="section-sub" id="modalStatus"></p></div></div>
-<div class="modal" id="authModal"><div class="dialog"><div class="dialog-head"><div><div class="eyebrow">Your Animangahub account</div><h2>Welcome to the community</h2></div><button class="btn" id="authClose">Close</button></div><div class="tabs"><button class="tab active" id="loginMode">Sign in</button><button class="tab" id="signupMode">Create account</button></div><input class="field" id="email" type="email" autocomplete="email" placeholder="Email address"><input class="field" id="password" type="password" autocomplete="current-password" placeholder="Password (8+ characters)"><button class="btn primary" id="authSubmit">Sign in</button><p class="section-sub" id="authStatus">Browse freely. An account is only needed to post and sync your library.</p></div></div>
+
+/* Softer, more consistent component edges */
+.search{border-radius:12px}
+.btn{border-radius:12px;transition:transform .22s cubic-bezier(.2,.8,.2,1),border-color .22s ease,background .22s ease,box-shadow .22s ease}
+.tab{border-radius:10px}
+.art{border-radius:18px}
+.cover{border-radius:14px}
+.empty{border-radius:14px}
+.dialog{border-radius:20px}
+.field{border-radius:10px}
+.tile .cover{overflow:hidden}
+.btn:active,.tab:active{transform:scale(.985)}
+
+
+/* Animangahub visual system refresh */
+:root{
+  --bg:#0b1020;--panel:#141c30;--panel2:#1b2740;--text:#f6f7fb;
+  --muted:#a7b2c8;--line:#293650;--accent:#ff7048;--accent2:#54d6c7;
+  --surface-raised:#19243a;--focus:#8be7dc;
+}
+html{background:var(--bg);color-scheme:dark}
+body{background:radial-gradient(ellipse at 78% -12%,#1c2a49 0,transparent 36%),var(--bg);color:var(--text)}
+.wrap{max-width:1380px}
+.top{border-bottom:1px solid #ffffff12}
+.brand{font-size:23px;letter-spacing:-1.1px}
+.brand span{color:var(--accent)}
+nav{color:#c2cbe0}
+nav a{color:inherit;text-decoration:none}
+nav a:hover{color:var(--accent2)}
+.search{background:#111a2d;border-color:#34435f;border-radius:10px}
+.search::placeholder{color:#8795af}
+.search:focus,.field:focus{border-color:var(--accent2);box-shadow:0 0 0 3px #54d6c72b}
+.btn{background:#1a2740;border:1px solid #3a4966;color:#f7f8fc;border-radius:10px;min-height:44px;padding:11px 18px;font-weight:650;box-shadow:0 2px 0 #0002;transition:background .2s,border-color .2s,transform .2s,box-shadow .2s}
+.btn:hover{background:#263653;border-color:#7183a4;transform:translateY(-2px);box-shadow:0 7px 18px #03081766}
+.btn:active{transform:translateY(0) scale(.985)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#1a1420;box-shadow:0 5px 18px #ff704833}
+.btn.primary:hover{background:#ff8968;border-color:#ff8968;box-shadow:0 9px 24px #ff70484a}
+.hero{padding:78px 0 58px;gap:64px}
+.hero h1{color:#fff;max-width:720px}
+.hero p{color:#b5bfd2}
+.eyebrow{color:var(--accent2)}
+.art{background:linear-gradient(135deg,#1a2946 0%,#263b59 48%,#35283c 100%);border:1px solid #ffffff20;border-radius:18px;box-shadow:0 24px 70px #02071488}
+.art:before{border-color:#ffffff24;box-shadow:0 0 0 28px #ffffff0a,0 0 0 58px #ffffff07}
+.art strong{color:#fff}
+.section h2{color:#f8f9fc}
+.tabs .tab{background:#141e32;border-color:#35435d;color:#c0cbe0;border-radius:9px}
+.tabs .tab:hover{border-color:var(--accent2);color:#fff}
+.tabs .tab.active{background:var(--accent);border-color:var(--accent);color:#1a1420}
+.grid{gap:28px 20px}
+.tile{cursor:pointer}
+.cover{background:#18243a;border:1px solid #35435e;border-radius:12px;box-shadow:0 7px 22px #02081755}
+.tile:hover .cover{border-color:#7186aa;box-shadow:0 14px 32px #02081788}
+.tile h3{color:#f7f8fc;font-size:15px}
+.tile .muted{color:#9eacc4}
+.empty{background:#121c30;border-color:#465775;color:#b7c3d8}
+.dialog{background:#141e32;border-color:#40516f;border-radius:16px}
+.field{background:#0e1729;border-color:#3b4b69;border-radius:9px}
+.review{border-color:#34435e}
+.foot{border-color:#2a3852}
+.foot a:hover{color:var(--accent2)}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+
+/* Tablet and phone layouts: real grid, readable navigation, no clipped controls */
+@media(max-width:1000px){
+  .wrap{padding-left:24px;padding-right:24px}
+  .hero{gap:34px}
+  .grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:22px 16px}
+}
+@media(max-width:700px){
+  .wrap{padding-left:18px;padding-right:18px}
+  .top{position:sticky;top:0;z-index:10;height:auto;min-height:0;padding-top:12px;padding-bottom:12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 12px;background:#0b1020f5;backdrop-filter:blur(14px)}
+  .brand{font-size:20px;align-self:center}
+  .top>.btn{grid-column:2;grid-row:1;min-height:40px;padding:8px 14px;font-size:13px}
+  .top nav{grid-column:1/-1;grid-row:2;display:flex;gap:22px;overflow-x:auto;white-space:nowrap;padding:3px 0 7px;scrollbar-width:none;font-size:13px}
+  .top nav::-webkit-scrollbar{display:none}
+  .search{grid-column:1/-1;grid-row:3;width:100%;min-width:0;height:44px;padding:10px 13px;font-size:14px}
+  .hero{padding:42px 0 30px;grid-template-columns:1fr;gap:24px}
+  .hero h1{font-size:clamp(39px,10vw,54px);letter-spacing:-2.2px;line-height:1.04}
+  .hero p{font-size:15px;line-height:1.65}
+  .art{min-height:180px;padding:22px}
+  .section{padding:24px 0 36px}
+  .section h2{font-size:22px}
+  .grid,#cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 13px;overflow:visible;padding:0;scroll-snap-type:none}
+  .tile{min-width:0;width:auto;flex:none;scroll-snap-align:none}
+  .cover{aspect-ratio:3/4.15;border-radius:10px}
+  .tile h3{font-size:14px;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:38px;margin:8px 0 3px}
+  .tile .muted{font-size:12px}
+  .tabs{overflow-x:auto;white-space:nowrap;padding-bottom:4px;scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{flex:0 0 auto}
+  .dialog{width:100%;padding:20px;border-radius:14px}
+  .modal{padding:14px 10px;align-items:flex-start}
+  .row>.btn{flex:1 1 auto}
+  .foot{padding-bottom:28px;line-height:2}
+}
+@media(min-width:430px) and (max-width:700px){
+  .grid,#cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 14px}
+}
+@media(max-width:360px){
+  .wrap{padding-left:14px;padding-right:14px}
+  .grid,#cards{gap:18px 10px}
+  .hero h1{font-size:38px}
+  .brand{font-size:18px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+}
+
+
+/* Animangahub — editorial light design system */
+:root{
+ color-scheme:light;
+ --bg:#f5f6f8;--panel:#ffffff;--panel2:#eef1f6;--text:#171c2b;
+ --muted:#687286;--line:#e1e5ed;--accent:#3159dc;--accent2:#f06a4f;
+ --focus:#3159dc;--surface-raised:#fff;
+}
+html{background:var(--bg);color-scheme:light;scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Manrope',sans-serif;font-size:15px;line-height:1.65;letter-spacing:-.012em;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.brand,.eyebrow,.art strong,.dialog h2,.dialog h3{font-family:'Sora','Manrope',sans-serif}
+.wrap{max-width:1360px}
+.top{background:#f5f6f8;border-bottom:1px solid #e5e8ef}
+.brand{color:#171c2b;font-weight:800;letter-spacing:-1.25px}
+.brand span{color:var(--accent)}
+nav{color:#505b70;font-weight:650}
+nav a{color:inherit;text-decoration:none;transition:color .24s cubic-bezier(.2,.75,.25,1)}
+nav a:hover{color:var(--accent)}
+.search,.field{background:#fff;color:#171c2b;border:1px solid #dce1ea;border-radius:12px;box-shadow:0 1px 2px #17213b08;transition:border-color .24s cubic-bezier(.2,.75,.25,1),box-shadow .24s cubic-bezier(.2,.75,.25,1),background .24s}
+.search::placeholder,.field::placeholder{color:#8992a3}
+.search:focus,.field:focus{outline:none;border-color:#7892ed;box-shadow:0 0 0 4px #3159dc18;background:#fff}
+.btn,.tab{
+ font-family:'Manrope',sans-serif;font-weight:750;letter-spacing:-.01em;
+ transition:transform .28s cubic-bezier(.2,.75,.25,1),background-color .28s cubic-bezier(.2,.75,.25,1),border-color .28s cubic-bezier(.2,.75,.25,1),color .28s cubic-bezier(.2,.75,.25,1),box-shadow .28s cubic-bezier(.2,.75,.25,1);
+}
+.btn{background:#fff;border:1px solid #dce1ea;color:#20283a;border-radius:11px;min-height:44px;padding:11px 18px;box-shadow:0 2px 4px #17213b08}
+.btn:hover{background:#f0f3fa;border-color:#c4cde0;color:#17213b;transform:translateY(-1px);box-shadow:0 7px 18px #17213b12}
+.btn:active,.tab:active{transform:scale(.975);box-shadow:none}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 5px 14px #3159dc24}
+.btn.primary:hover{background:#2449c3;border-color:#2449c3;color:#fff;box-shadow:0 8px 20px #3159dc30}
+.hero{padding:76px 0 62px;gap:60px}
+.eyebrow{color:var(--accent);font-size:11px;letter-spacing:2px;font-weight:800}
+.hero h1{color:#171c2b;font-weight:800;letter-spacing:-3.4px;line-height:1.04}
+.hero p{color:#606b80;line-height:1.8}
+.art{background:linear-gradient(140deg,#243f9d 0%,#4268dc 55%,#7c8fe4 100%);border:0;border-radius:22px;box-shadow:0 22px 55px #3159dc25;overflow:hidden}
+.art:before{border-color:#ffffff40;box-shadow:0 0 0 28px #ffffff12,0 0 0 58px #ffffff0a}
+.art strong{color:#fff;font-weight:700;letter-spacing:-1px}
+.art .muted{color:#e5eaff}
+.section h2{color:#171c2b;font-weight:700;letter-spacing:-.9px}
+.muted{color:#737e91}
+.tabs .tab{background:#fff;border:1px solid #e0e5ee;color:#626d81;border-radius:10px;padding:10px 17px}
+.tabs .tab:hover{background:#eef2ff;border-color:#c5d1fb;color:#2449c3}
+.tabs .tab.active{background:#202d50;border-color:#202d50;color:#fff;box-shadow:0 4px 12px #202d5020}
+.grid{gap:28px 20px}
+.tile{cursor:pointer;transition:transform .32s cubic-bezier(.2,.75,.25,1)}
+.tile:hover{transform:translateY(-4px)}
+.cover{background:#e9edf4;border:1px solid #e2e6ee;border-radius:13px;box-shadow:0 4px 12px #17213b0c;transition:border-color .3s,box-shadow .3s}
+.tile:hover .cover{border-color:#c7d1e7;box-shadow:0 12px 24px #17213b16}
+.cover img{transition:transform .5s cubic-bezier(.2,.75,.25,1)}
+.tile:hover .cover img{transform:scale(1.025)}
+.tile h3{font:650 14px/1.45 'Manrope',sans-serif;color:#20283a;white-space:normal}
+.tile .muted{color:#778196}
+.empty{background:#fff;border:1px dashed #cbd3e1;border-radius:14px;color:#69758a}
+.dialog{background:#fff;border:1px solid #e5e8ef;border-radius:18px;box-shadow:0 26px 80px #17213b24;color:#20283a}
+.dialog h2{color:#171c2b;font-weight:700}
+.dialog h3{color:#20283a;font-weight:650}
+.field{font:14px 'Manrope',sans-serif}
+.review{border-color:#e8ebf1;color:#394357}
+.modal{background:#17213b66;backdrop-filter:blur(8px)}
+.foot{border-color:#e1e5ed;color:#7a8495}
+.foot a{color:#4d5870;transition:color .24s}
+.foot a:hover{color:var(--accent)}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #3159dc66;outline-offset:3px}
+a,.tile,button{ -webkit-tap-highlight-color:transparent }
+button:disabled{opacity:.55;cursor:not-allowed;transform:none}
+@media(max-width:700px){
+ .top{background:#f5f6f8f5}
+ .hero{padding:44px 0 32px;gap:24px}
+ .hero h1{font-size:clamp(38px,10vw,54px);letter-spacing:-2.2px}
+ .art{border-radius:17px}
+ .grid,#cards{gap:20px 13px}
+ .dialog{background:#fff}
+}
+@media(hover:none){
+ .btn:hover,.tile:hover{transform:none;box-shadow:none}
+ .tile:hover .cover{box-shadow:0 4px 12px #17213b0c}
+ .tile:hover .cover img{transform:none}
+}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ *,*:before,*:after{transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
+}
+
+
+/* Dark Tech visual direction — Animangahub */
+:root{
+ color-scheme:dark;
+ --bg:#0f172a;--panel:#1e293b;--panel2:#334155;
+ --text:#fff;--muted:#cbd5e1;--line:#334155;
+ --accent:#0ea5e9;--accent2:#38bdf8;
+}
+html{background:#0f172a;color-scheme:dark;scroll-behavior:smooth}
+body{background:#0f172a;color:#fff;font-family:'Space Grotesk',sans-serif;font-size:15px;line-height:1.65;letter-spacing:-.012em;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.brand,.dialog h2,.dialog h3{font-family:'Space Grotesk',sans-serif}
+.wrap{max-width:1320px}
+.top{position:sticky;top:0;z-index:50;height:80px;background:rgba(15,23,42,.88);border-bottom:1px solid rgba(51,65,85,.7);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.brand{color:#fff;font-size:24px;font-weight:700;letter-spacing:-1.2px}
+.brand span{color:#0ea5e9}
+nav{color:#94a3b8;font-size:14px;font-weight:500}
+nav a{color:inherit;transition:color .25s cubic-bezier(.4,0,.2,1)}
+nav a:hover{color:#fff}
+.search,.field{background:#1e293b;color:#fff;border:1px solid #334155;border-radius:12px;transition:border-color .25s cubic-bezier(.4,0,.2,1),box-shadow .25s cubic-bezier(.4,0,.2,1),background .25s}
+.search::placeholder,.field::placeholder{color:#94a3b8}
+.search:focus,.field:focus{outline:none;border-color:#0ea5e9;box-shadow:0 0 0 3px #0ea5e926}
+.btn,.tab{font-family:'Space Grotesk',sans-serif;font-weight:600;transition:all .25s cubic-bezier(.4,0,.2,1)}
+.btn{background:#1e293b;border:1px solid #334155;color:#fff;border-radius:8px;min-height:42px;padding:10px 16px;box-shadow:none}
+.btn:hover{background:#26364d;border-color:#0ea5e980;color:#fff;transform:translateY(-1px)}
+.btn:active,.tab:active{transform:scale(.98)}
+.btn.primary{background:#0ea5e9;border-color:#0ea5e9;color:#061522;box-shadow:0 5px 18px #0ea5e926}
+.btn.primary:hover{background:#0284c7;border-color:#0284c7;color:#fff;box-shadow:0 7px 22px #0ea5e940}
+.hero{min-height:600px;padding:76px 0;gap:54px;align-items:center;position:relative}
+.hero:before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#0f172a 0%,rgba(15,23,42,.96) 45%,rgba(15,23,42,.25) 100%);z-index:0}
+.hero>*{position:relative;z-index:1}
+.hero h1{font-size:clamp(48px,6vw,72px);font-weight:700;letter-spacing:-3.8px;line-height:1.04;color:#fff}
+.hero p{max-width:500px;color:#cbd5e1;line-height:1.8}
+.eyebrow{font:600 11px/1.5 'JetBrains Mono',monospace;color:#0ea5e9;letter-spacing:1.6px;text-transform:uppercase}
+.art{min-height:390px;border:1px solid #334155;border-radius:16px;background:radial-gradient(ellipse at 70% 28%,#0ea5e94d 0%,transparent 44%),linear-gradient(145deg,#1e293b,#111c31 65%,#0b1427);box-shadow:0 24px 70px #02061780;overflow:hidden;position:relative}
+.art:before{border-color:#38bdf855;box-shadow:0 0 0 28px #0ea5e912,0 0 0 58px #0ea5e90a}
+.art strong{font:600 30px/1.15 'Space Grotesk',sans-serif;color:#fff;letter-spacing:-1px}
+.art .muted{font:12px 'JetBrains Mono',monospace;color:#94a3b8}
+.section{padding-top:54px}
+.section h2{font:700 30px/1.2 'Space Grotesk',sans-serif;color:#fff;letter-spacing:-.8px}
+.muted{color:#94a3b8}
+.tabs .tab{background:#1e293b;border:1px solid #334155;color:#94a3b8;border-radius:8px;padding:10px 17px}
+.tabs .tab:hover{background:#26364d;border-color:#0ea5e980;color:#fff}
+.tabs .tab.active{background:#0ea5e9;border-color:#0ea5e9;color:#071522;box-shadow:0 4px 16px #0ea5e930}
+.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:32px}
+.tile{cursor:pointer;background:#1e293b;border:1px solid #334155;border-radius:16px;padding:16px;overflow:hidden;transition:all .25s cubic-bezier(.4,0,.2,1)}
+.tile:hover{transform:translateY(-3px);border-color:#0ea5e980;box-shadow:0 12px 30px #02061755}
+.cover{height:192px;background:#111827;border:0;border-radius:12px;overflow:hidden;box-shadow:none}
+.cover img{width:100%;height:100%;object-fit:cover;transition:transform .4s cubic-bezier(.4,0,.2,1)}
+.tile:hover .cover img{transform:scale(1.05)}
+.tile h3{font:600 18px/1.35 'Space Grotesk',sans-serif;color:#fff;white-space:normal;margin:15px 0 6px}
+.tile .muted{font:11px/1.6 'JetBrains Mono',monospace;color:#94a3b8}
+.empty{background:#1e293b;border:1px dashed #475569;border-radius:16px;color:#cbd5e1;padding:24px}
+.dialog{background:#1e293b;border:1px solid #334155;border-radius:16px;box-shadow:0 26px 80px #020617b3;color:#fff}
+.dialog h2,.dialog h3{color:#fff}
+.field{font:14px 'Space Grotesk',sans-serif}
+.review{border-color:#334155;color:#cbd5e1}
+.modal{background:#020617b8;backdrop-filter:blur(10px)}
+.foot{border-color:#334155;color:#94a3b8}
+.foot a{color:#cbd5e1;transition:color .25s cubic-bezier(.4,0,.2,1)}
+.foot a:hover{color:#0ea5e9}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #0ea5e9;outline-offset:3px}
+button,a{-webkit-tap-highlight-color:transparent}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{min-height:500px}}
+@media(max-width:700px){
+ .top{height:auto;min-height:76px;background:rgba(15,23,42,.94)}
+ .hero{min-height:0;padding:50px 0 36px;gap:28px}
+ .hero:before{background:linear-gradient(180deg,#0f172a 0%,rgba(15,23,42,.92) 55%,rgba(15,23,42,.4) 100%)}
+ .hero h1{font-size:clamp(42px,11vw,58px);letter-spacing:-2.6px}
+ .art{min-height:230px}
+ .grid,#cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 13px}
+ .tile{padding:10px;border-radius:13px}
+ .cover{height:180px}
+ .tile h3{font-size:15px}
+ .dialog{background:#1e293b}
+}
+@media(max-width:380px){.grid,#cards{grid-template-columns:1fr}.cover{height:220px}}
+@media(hover:none){.tile:hover,.btn:hover{transform:none;box-shadow:none}.tile:hover .cover img{transform:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
+
+</style></head><body><header class="wrap top"><a class="brand">ANIMA<span>NG</span>AHUB</a><nav><a href="#discover">Discover</a><a href="#anime">Anime</a><a href="#manga">Manga</a><a href="#community">Community</a></nav><input class="search" id="q" placeholder="Search titles…" aria-label="Search titles"><button class="btn" id="authBtn">Sign in</button></header><main class="wrap"><section class="hero"><div><div class="eyebrow">Anime · Manga · Manhwa</div><h1>Find a story<br>worth staying up for.</h1><p>Explore stories from every corner of the world. Discover your next favourite, keep your list together and share what you love.</p><a class="btn primary" href="#discover">Explore titles</a></div><div class="art"><div><strong>Stories bring us together.</strong><span class="muted">Your next obsession starts here.</span></div></div></section><section class="section" id="discover"><h2>Explore the catalogue</h2><div class="muted">Trending titles, refreshed automatically.</div><div class="tabs"><button class="tab active" data-kind="ALL">All</button><button class="tab" data-kind="ANIME">Anime</button><button class="tab" data-kind="MANGA">Manga</button><button class="tab" data-kind="MANHWA">Manhwa</button></div><div id="cards" class="grid"><div class="empty">Loading catalogue…</div></div><p class="muted" id="status">Automatic catalogue refresh every six hours.</p></section><section class="section" id="community"><h2>Made for fans</h2><p class="muted">Sign in to rate titles, write reviews, join discussions and save your progress across devices.</p></section></main><footer class="wrap foot">Animangahub · Independent discovery platform · Metadata from AniList<br><br><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/guidelines">Community guidelines</a><a href="/cookies">Cookie notice</a></footer>
+<div class="modal" id="modal"><div class="dialog"><div class="dialog-head"><div><div class="eyebrow" id="detailType">TITLE</div><h2 id="detailTitle"></h2></div><button class="btn" id="close">Close</button></div><p class="muted" id="detailMeta"></p><p id="detailDesc"></p><div class="row"><button class="btn primary" id="save">Add to my list</button><a class="btn" id="official" target="_blank" rel="noopener">Official page</a></div><h3>Rate & review</h3><input class="field" id="rating" type="number" min="0" max="10" step=".5" placeholder="Your score (0–10)"><textarea class="field" id="reviewText" rows="3" placeholder="Write a review…"></textarea><button class="btn primary" id="sendReview">Publish review</button><h3>Community discussion</h3><div id="comments"></div><textarea class="field" id="commentText" rows="2" placeholder="Add a comment…"></textarea><button class="btn primary" id="sendComment">Post comment</button><p class="muted" id="modalStatus"></p></div></div>
+<div class="modal" id="authModal"><div class="dialog"><div class="dialog-head"><h2>Welcome to Animangahub</h2><button class="btn" id="authClose">Close</button></div><div class="tabs"><button class="tab active" id="loginMode">Sign in</button><button class="tab" id="signupMode">Create account</button></div><input class="field" id="email" type="email" placeholder="Email address"><input class="field" id="password" type="password" placeholder="Password (8+ characters)"><button class="btn primary" id="authSubmit">Continue</button><p class="muted" id="authStatus">Your account is used for reviews, comments and synced lists.</p></div></div>
 <script>
-let kind='ALL',query='',selected=null,token=localStorage.getItem('ah_token')||'',mode='login';const $=id=>document.getElementById(id);const api=async(path,opt={})=>{const h={...(opt.headers||{})};if(token)h.Authorization='Bearer '+token;if(opt.body)h['Content-Type']='application/json';const r=await fetch(path,{...opt,headers:h});const d=await r.json();if(!r.ok)throw Error(d.error||'Request failed');return d};function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function updateAuth(){$('authBtn').textContent=token?'My account':'Sign in'}async function load(){$('cards').innerHTML='<div class="empty">Loading titles…</div>';try{const d=await api('/api/titles?'+new URLSearchParams({format:kind,q:query}));if(!d.items.length){$('cards').innerHTML='<div class="empty">No titles found yet. Try another search or format.</div>';$('status').textContent='The catalogue is waiting for its next source refresh.';return}$('cards').innerHTML=d.items.map(x=>'<article class="tile" data-id="'+esc(x.id)+'"><div class="cover">'+(x.cover_url?'<img loading="lazy" decoding="async" src="'+esc(x.cover_url)+'" alt="'+esc(x.title)+' cover">':'<div class="cover-fallback">A</div>')+'<span class="format-tag">'+esc(x.format)+'</span>'+(x.score?'<span class="score-tag">★ '+Number(x.score).toFixed(1)+'</span>':'')+'</div><h3>'+esc(x.title)+'</h3><div class="tile-meta">'+(x.season_year||'—')+' · '+esc(x.status||'Catalogue title')+'</div></article>').join('');$('cards').querySelectorAll('.tile').forEach(el=>el.onclick=()=>openTitle(el.dataset.id));$('status').textContent=d.items.length+' titles shown · metadata refreshed automatically'}catch(e){$('cards').innerHTML='<div class="empty">The catalogue is temporarily unavailable. Please try again shortly.</div>';$('status').textContent='Unable to load titles right now.'}}async function openTitle(id){try{selected=await api('/api/titles/'+encodeURIComponent(id));$('detailType').textContent=selected.format;$('detailTitle').textContent=selected.title;$('detailMeta').textContent=(selected.status||'')+' · '+(selected.season_year||'')+' · '+(selected.episodes?selected.episodes+' episodes':'')+(selected.score?' · ★ '+selected.score:'');$('detailDesc').textContent=selected.synopsis||'No synopsis available.';$('official').href=selected.official_url||'#';$('modal').style.display='block';$('modalStatus').textContent='';await loadComments()}catch(e){alert(e.message)}}async function loadComments(){try{const d=await api('/api/titles/'+encodeURIComponent(selected.id)+'/comments');$('comments').innerHTML=d.items.length?d.items.map(c=>'<div class="review">'+esc(c.body)+'<div class="tile-meta">'+esc(c.created_at)+'</div></div>').join(''):'<p class="section-sub">No comments yet. Start the conversation.</p>'}catch(e){$('comments').textContent='Unable to load comments.'}}$('close').onclick=()=>$('modal').style.display='none';$('authClose').onclick=()=>$('authModal').style.display='none';$('authBtn').onclick=()=>$('authModal').style.display='block';$('loginMode').onclick=()=>setMode('login');$('signupMode').onclick=()=>setMode('signup');function setMode(m){mode=m;$('loginMode').classList.toggle('active',m==='login');$('signupMode').classList.toggle('active',m==='signup');$('authSubmit').textContent=m==='login'?'Sign in':'Create account';$('password').autocomplete=m==='login'?'current-password':'new-password'}$('authSubmit').onclick=async()=>{try{const d=await api('/api/auth/'+mode,{method:'POST',body:JSON.stringify({email:$('email').value,password:$('password').value})});if(d.access_token){token=d.access_token;localStorage.setItem('ah_token',token);updateAuth();$('authModal').style.display='none'}else $('authStatus').textContent=d.message||'Check your email to confirm your account.'}catch(e){$('authStatus').textContent=e.message}};$('sendReview').onclick=async()=>{try{await api('/api/titles/'+encodeURIComponent(selected.id)+'/reviews',{method:'POST',body:JSON.stringify({rating:Number($('rating').value),body:$('reviewText').value})});$('modalStatus').textContent='Review published.'}catch(e){$('modalStatus').textContent=e.message}};$('sendComment').onclick=async()=>{try{await api('/api/titles/'+encodeURIComponent(selected.id)+'/comments',{method:'POST',body:JSON.stringify({body:$('commentText').value})});$('commentText').value='';await loadComments()}catch(e){$('modalStatus').textContent=e.message}};$('save').onclick=async()=>{try{if(!token){const list=JSON.parse(localStorage.getItem('ah_guest_list')||'[]');if(!list.some(x=>x.id===selected.id))list.unshift({id:selected.id,title:selected.title,format:selected.format,cover_url:selected.cover_url});localStorage.setItem('ah_guest_list',JSON.stringify(list.slice(0,200)));$('modalStatus').textContent='Saved on this device. Sign in to sync your list.';return}await api('/api/me/library',{method:'POST',body:JSON.stringify({title_id:selected.id,state:'plan_to_watch',progress:0})});$('modalStatus').textContent='Saved to your library.'}catch(e){$('modalStatus').textContent=e.message}};document.querySelectorAll('.filter[data-kind]').forEach(b=>b.onclick=()=>{document.querySelectorAll('.filter[data-kind]').forEach(x=>x.classList.remove('active'));b.classList.add('active');kind=b.dataset.kind;load()});document.querySelectorAll('[data-footer-kind]').forEach(a=>a.onclick=()=>{kind=a.dataset.footerKind;document.querySelectorAll('.filter').forEach(x=>x.classList.toggle('active',x.dataset.kind===kind));setTimeout(load,0)});let timer;$('q').oninput=e=>{clearTimeout(timer);query=e.target.value.trim();timer=setTimeout(load,250)};$('libraryBtn').onclick=()=>{if(!token){$('authModal').style.display='block';return}api('/api/me/library').then(d=>{$('modal').style.display='block';$('detailType').textContent='YOUR LIBRARY';$('detailTitle').textContent='Your saved titles';$('detailDesc').textContent=d.items.length?d.items.map(x=>x.title+' · '+x.state).join('\\n'):'Your library is empty. Add titles as you explore.';$('detailMeta').textContent=d.items.length+' saved titles';$('comments').innerHTML='';$('rating').style.display='none';$('reviewText').style.display='none';$('sendReview').style.display='none';$('commentText').style.display='none';$('sendComment').style.display='none';$('save').style.display='none';$('official').style.display='none'}).catch(e=>alert(e.message))};$('communityJoin').onclick=()=>$('authModal').style.display='block';$('menuBtn').onclick=()=> $('siteNav').classList.toggle('open');document.querySelectorAll('#siteNav a').forEach(a=>a.onclick=()=> $('siteNav').classList.remove('open'));updateAuth();load();
-</script>
-</body></html>`;
+let kind='ALL',query='',selected=null,token=localStorage.getItem('ah_token')||'',mode='login';const $=id=>document.getElementById(id);const api=async(path,opt={})=>{const h={...(opt.headers||{})};if(token)h.Authorization='Bearer '+token;if(opt.body)h['Content-Type']='application/json';const r=await fetch(path,{...opt,headers:h});const d=await r.json();if(!r.ok)throw Error(d.error||'Request failed');return d};function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function updateAuth(){ $('authBtn').textContent=token?'Account':'Sign in'}async function load(){ $('cards').innerHTML='<div class="empty">Loading…</div>';try{const d=await api('/api/titles?'+new URLSearchParams({format:kind,q:query}));if(!d.items.length){$('cards').innerHTML='<div class="empty">The catalogue is waiting for its first scheduled refresh.</div>';return}$('cards').innerHTML=d.items.map(x=>'<article class="tile" data-id="'+esc(x.id)+'"><div class="cover">'+(x.cover_url?'<img loading="lazy" src="'+esc(x.cover_url)+'" alt="">':'')+'</div><h3>'+esc(x.title)+'</h3><div class="muted">'+esc(x.format)+' · '+(x.season_year||'—')+(x.score?' · ★ '+Number(x.score).toFixed(1):'')+'</div></article>').join('');$('cards').querySelectorAll('.tile').forEach(el=>el.onclick=()=>openTitle(el.dataset.id));$('status').textContent=d.items.length+' catalogue results · AniList metadata'}catch(e){$('cards').innerHTML='<div class="empty">Catalogue temporarily unavailable.</div>'}}async function openTitle(id){try{selected=await api('/api/titles/'+encodeURIComponent(id));$('detailType').textContent=selected.format;$('detailTitle').textContent=selected.title;$('detailMeta').textContent=(selected.status||'')+' · '+(selected.season_year||'')+' · '+(selected.episodes?selected.episodes+' episodes':'')+(selected.score?' · ★ '+selected.score:'');$('detailDesc').textContent=selected.synopsis||'No synopsis available.';$('official').href=selected.official_url||'#';$('modal').style.display='block';$('modalStatus').textContent='';await loadComments()}catch(e){alert(e.message)}}async function loadComments(){try{const d=await api('/api/titles/'+encodeURIComponent(selected.id)+'/comments');$('comments').innerHTML=d.items.length?d.items.map(c=>'<div class="review">'+esc(c.body)+'<div class="muted">'+esc(c.created_at)+'</div></div>').join(''):'<p class="muted">No comments yet. Start the conversation.</p>'}catch(e){$('comments').textContent='Unable to load comments.'}}$('close').onclick=()=>$('modal').style.display='none';$('authClose').onclick=()=>$('authModal').style.display='none';$('authBtn').onclick=()=>$('authModal').style.display='block';$('loginMode').onclick=()=>setMode('login');$('signupMode').onclick=()=>setMode('signup');function setMode(m){mode=m;$('loginMode').classList.toggle('active',m==='login');$('signupMode').classList.toggle('active',m==='signup');$('authSubmit').textContent=m==='login'?'Sign in':'Create account'}$('authSubmit').onclick=async()=>{try{const d=await api('/api/auth/'+mode,{method:'POST',body:JSON.stringify({email:$('email').value,password:$('password').value})});if(d.access_token){token=d.access_token;localStorage.setItem('ah_token',token);updateAuth();$('authModal').style.display='none'}else $('authStatus').textContent=d.message||'Check your email to confirm your account.'}catch(e){$('authStatus').textContent=e.message}};$('sendReview').onclick=async()=>{try{await api('/api/titles/'+encodeURIComponent(selected.id)+'/reviews',{method:'POST',body:JSON.stringify({rating:Number($('rating').value),body:$('reviewText').value})});$('modalStatus').textContent='Review published.'}catch(e){$('modalStatus').textContent=e.message}};$('sendComment').onclick=async()=>{try{await api('/api/titles/'+encodeURIComponent(selected.id)+'/comments',{method:'POST',body:JSON.stringify({body:$('commentText').value})});$('commentText').value='';await loadComments()}catch(e){$('modalStatus').textContent=e.message}};$('save').onclick=async()=>{try{if(!token){const list=JSON.parse(localStorage.getItem('ah_guest_list')||'[]');if(!list.some(x=>x.id===selected.id))list.unshift({id:selected.id,title:selected.title,format:selected.format,cover_url:selected.cover_url});localStorage.setItem('ah_guest_list',JSON.stringify(list.slice(0,200)));$('modalStatus').textContent='Saved on this device. Sign in to sync your list.';return}await api('/api/me/library',{method:'POST',body:JSON.stringify({title_id:selected.id,state:'plan_to_watch',progress:0})});$('modalStatus').textContent='Saved to your library.'}catch(e){$('modalStatus').textContent=e.message}};document.querySelectorAll('.tab[data-kind]').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab[data-kind]').forEach(x=>x.classList.remove('active'));b.classList.add('active');kind=b.dataset.kind;load()});let timer;$('q').oninput=e=>{clearTimeout(timer);query=e.target.value.trim();timer=setTimeout(load,250)};updateAuth();load();
+</script></body></html>`;
 const legalPages={
 "/about":["About Animangahub","<p>Animangahub is an independent discovery platform built for people who enjoy anime, manga and manhwa. Our goal is to make it easier to discover stories, organise personal libraries and share thoughtful opinions with other fans.</p><h2>What you can do</h2><p>Browse catalogue metadata, explore titles by format, save favourites, track progress and participate in community discussions when signed in.</p><h2>Catalogue and artwork</h2><p>Catalogue information is synchronised from third-party metadata providers. Artwork and trademarks remain the property of their respective owners. Animangahub does not host copyrighted episodes or chapters.</p><h2>Independent project</h2><p>Animangahub is an independent fan discovery platform and is not affiliated with anime studios, publishers or streaming services.</p>"],
 "/terms":["Terms of Service","<h2>Service</h2><p>Animangahub is an independent discovery and community platform for anime, manga and manhwa. It provides catalogue information and user tools. It does not host or stream copyrighted episodes or chapters.</p><h2>Accounts and conduct</h2><p>Keep account credentials secure. Do not impersonate others, harass users, spam, manipulate ratings, violate privacy or disrupt the service. You are responsible for content you submit and must have the right to share it.</p><h2>User content</h2><p>You retain ownership. You grant Animangahub permission to store and display your submissions as needed to operate the service. We may remove content or restrict accounts to protect users or comply with law.</p><h2>Third parties</h2><p>Catalogue data and artwork may come from providers such as AniList. We do not guarantee third-party accuracy or availability. External sites have their own terms.</p><h2>Availability</h2><p>The service may change or be interrupted. To the extent permitted by law, it is provided as available. Mandatory legal rights are not affected.</p><p>Effective date: 16 December 2026.</p>"],
