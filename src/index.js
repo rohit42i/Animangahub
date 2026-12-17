@@ -1,10 +1,10 @@
 const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Methods":"GET,POST,OPTIONS","Access-Control-Allow-Headers":"Content-Type,Authorization"};
 const out=(v,s=200)=>new Response(JSON.stringify(v),{status:s,headers:{...cors,"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store"}});
 const clean=s=>String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const page=`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101114"><meta name="description" content="Discover anime, manga and manhwa. Explore trending stories, track your list and share reviews."><title>Animangahub — Discover your next story</title><style>
+const page=`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f6f7fb"><meta name="description" content="Discover anime, manga and manhwa. Explore trending stories, track your list and share reviews."><title>Animangahub — Discover your next story</title><style>
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@400;500;600;700;800&display=swap');
 :root{color-scheme:dark;--bg:#101114;--panel:#191b20;--text:#f5f5f4;--muted:#a0a2aa;--line:#2b2e36;--accent:#f0b35b}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,sans-serif}.wrap{max-width:1200px;margin:auto;padding:0 26px}.top{height:72px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:30px}.brand{font-weight:850;font-size:21px;letter-spacing:-1px}.brand span{color:var(--accent)}nav{display:flex;gap:22px;color:#c7c8cc;font-size:14px}.search{margin-left:auto;width:min(300px,30vw);background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:10px 13px;color:white}.btn{border:1px solid var(--line);background:var(--panel);color:white;padding:9px 13px;border-radius:6px;cursor:pointer}.primary{background:var(--accent);color:#171717;border-color:var(--accent);font-weight:700}.hero{padding:58px 0 34px;display:grid;grid-template-columns:1.2fr .8fr;gap:28px;align-items:center}.eyebrow{color:var(--accent);font-size:12px;letter-spacing:2px;text-transform:uppercase;font-weight:700}.hero h1{font-size:clamp(38px,5vw,62px);line-height:1.04;letter-spacing:-2.5px;margin:14px 0}.hero p{color:var(--muted);max-width:510px;font-size:16px}.art{min-height:230px;border:1px solid #34343a;border-radius:10px;background:radial-gradient(ellipse at 65% 30%,#66503a,#28252a 38%,#17191e 75%);display:flex;align-items:end;padding:24px}.art strong{font-size:28px;display:block;line-height:1.1}.section{padding:25px 0 40px}.section h2{font-size:23px;margin:0}.muted{color:var(--muted);font-size:13px}.tabs{display:flex;gap:8px;margin:20px 0}.tab{border:1px solid var(--line);color:#bbb;background:transparent;border-radius:5px;padding:8px 14px;cursor:pointer}.tab.active{background:var(--accent);color:#191919}.grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}.tile{min-width:0;cursor:pointer}.cover{aspect-ratio:3/4;border-radius:7px;background:var(--panel);overflow:hidden;border:1px solid var(--line)}.cover img{width:100%;height:100%;object-fit:cover}.tile h3{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:8px 0 2px}.empty{border:1px dashed #3a3d45;border-radius:8px;padding:30px;text-align:center;color:var(--muted);grid-column:1/-1}.modal{display:none;position:fixed;inset:0;background:#000b;z-index:5;overflow:auto;padding:5vh 16px}.dialog{max-width:760px;margin:auto;background:#191b20;border:1px solid var(--line);border-radius:12px;padding:24px}.dialog-head{display:flex;justify-content:space-between;gap:16px}.field{display:block;width:100%;background:#101114;border:1px solid var(--line);border-radius:6px;padding:11px;color:white;margin:8px 0 12px}.row{display:flex;gap:10px;flex-wrap:wrap}.review{border-top:1px solid var(--line);padding:12px 0}.foot{border-top:1px solid var(--line);padding:22px 0;color:var(--muted);font-size:12px}@media(max-width:850px){.grid{grid-template-columns:repeat(4,1fr)}.hero{grid-template-columns:1fr}}@media(max-width:600px){.wrap{padding:0 16px}.top{height:62px;gap:12px}.top nav{display:none}.search{width:42%;font-size:12px}.hero{padding:40px 0 24px}.art{min-height:150px}.grid{grid-template-columns:repeat(3,1fr);gap:11px}.hero h1{letter-spacing:-1.5px}}
 .tile{transition:transform .18s ease}.tile:hover{transform:translateY(-4px)}.btn,.tab{transition:transform .16s ease,background .16s ease}.btn:active,.tab:active{transform:scale(.97)}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:3px}.foot a{color:#ddd;margin-right:14px;text-underline-offset:3px}.section{scroll-margin-top:80px}@media(max-width:600px){#cards{display:flex;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;padding:2px 2px 14px;touch-action:pan-x}.tile{flex:0 0 42%;scroll-snap-align:start}.tile:hover{transform:none}.top{position:sticky;top:0;z-index:4;background:#101114ee;backdrop-filter:blur(8px)}}@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
 :root{color-scheme:dark;--bg:#0d0f13;--panel:#151922;--panel2:#1b202b;--text:#f4f5f7;--muted:#9ba3b2;--line:#292f3b;--accent:#ff765f;--accent2:#ff9b78}
 html{scroll-behavior:smooth}body{background:var(--bg);color:var(--text);font-family:'DM Sans',Inter,system-ui,sans-serif;font-size:15px;line-height:1.6;letter-spacing:-.01em;-webkit-font-smoothing:antialiased}
 h1,h2,h3,.brand,.eyebrow{font-family:'Space Grotesk','DM Sans',sans-serif}
@@ -161,6 +161,89 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 }
 @media(prefers-reduced-motion:reduce){
   *,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+}
+
+
+/* Animangahub — editorial light design system */
+:root{
+ color-scheme:light;
+ --bg:#f5f6f8;--panel:#ffffff;--panel2:#eef1f6;--text:#171c2b;
+ --muted:#687286;--line:#e1e5ed;--accent:#3159dc;--accent2:#f06a4f;
+ --focus:#3159dc;--surface-raised:#fff;
+}
+html{background:var(--bg);color-scheme:light;scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Manrope',sans-serif;font-size:15px;line-height:1.65;letter-spacing:-.012em;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.brand,.eyebrow,.art strong,.dialog h2,.dialog h3{font-family:'Sora','Manrope',sans-serif}
+.wrap{max-width:1360px}
+.top{background:#f5f6f8;border-bottom:1px solid #e5e8ef}
+.brand{color:#171c2b;font-weight:800;letter-spacing:-1.25px}
+.brand span{color:var(--accent)}
+nav{color:#505b70;font-weight:650}
+nav a{color:inherit;text-decoration:none;transition:color .24s cubic-bezier(.2,.75,.25,1)}
+nav a:hover{color:var(--accent)}
+.search,.field{background:#fff;color:#171c2b;border:1px solid #dce1ea;border-radius:12px;box-shadow:0 1px 2px #17213b08;transition:border-color .24s cubic-bezier(.2,.75,.25,1),box-shadow .24s cubic-bezier(.2,.75,.25,1),background .24s}
+.search::placeholder,.field::placeholder{color:#8992a3}
+.search:focus,.field:focus{outline:none;border-color:#7892ed;box-shadow:0 0 0 4px #3159dc18;background:#fff}
+.btn,.tab{
+ font-family:'Manrope',sans-serif;font-weight:750;letter-spacing:-.01em;
+ transition:transform .28s cubic-bezier(.2,.75,.25,1),background-color .28s cubic-bezier(.2,.75,.25,1),border-color .28s cubic-bezier(.2,.75,.25,1),color .28s cubic-bezier(.2,.75,.25,1),box-shadow .28s cubic-bezier(.2,.75,.25,1);
+}
+.btn{background:#fff;border:1px solid #dce1ea;color:#20283a;border-radius:11px;min-height:44px;padding:11px 18px;box-shadow:0 2px 4px #17213b08}
+.btn:hover{background:#f0f3fa;border-color:#c4cde0;color:#17213b;transform:translateY(-1px);box-shadow:0 7px 18px #17213b12}
+.btn:active,.tab:active{transform:scale(.975);box-shadow:none}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 5px 14px #3159dc24}
+.btn.primary:hover{background:#2449c3;border-color:#2449c3;color:#fff;box-shadow:0 8px 20px #3159dc30}
+.hero{padding:76px 0 62px;gap:60px}
+.eyebrow{color:var(--accent);font-size:11px;letter-spacing:2px;font-weight:800}
+.hero h1{color:#171c2b;font-weight:800;letter-spacing:-3.4px;line-height:1.04}
+.hero p{color:#606b80;line-height:1.8}
+.art{background:linear-gradient(140deg,#243f9d 0%,#4268dc 55%,#7c8fe4 100%);border:0;border-radius:22px;box-shadow:0 22px 55px #3159dc25;overflow:hidden}
+.art:before{border-color:#ffffff40;box-shadow:0 0 0 28px #ffffff12,0 0 0 58px #ffffff0a}
+.art strong{color:#fff;font-weight:700;letter-spacing:-1px}
+.art .muted{color:#e5eaff}
+.section h2{color:#171c2b;font-weight:700;letter-spacing:-.9px}
+.muted{color:#737e91}
+.tabs .tab{background:#fff;border:1px solid #e0e5ee;color:#626d81;border-radius:10px;padding:10px 17px}
+.tabs .tab:hover{background:#eef2ff;border-color:#c5d1fb;color:#2449c3}
+.tabs .tab.active{background:#202d50;border-color:#202d50;color:#fff;box-shadow:0 4px 12px #202d5020}
+.grid{gap:28px 20px}
+.tile{cursor:pointer;transition:transform .32s cubic-bezier(.2,.75,.25,1)}
+.tile:hover{transform:translateY(-4px)}
+.cover{background:#e9edf4;border:1px solid #e2e6ee;border-radius:13px;box-shadow:0 4px 12px #17213b0c;transition:border-color .3s,box-shadow .3s}
+.tile:hover .cover{border-color:#c7d1e7;box-shadow:0 12px 24px #17213b16}
+.cover img{transition:transform .5s cubic-bezier(.2,.75,.25,1)}
+.tile:hover .cover img{transform:scale(1.025)}
+.tile h3{font:650 14px/1.45 'Manrope',sans-serif;color:#20283a;white-space:normal}
+.tile .muted{color:#778196}
+.empty{background:#fff;border:1px dashed #cbd3e1;border-radius:14px;color:#69758a}
+.dialog{background:#fff;border:1px solid #e5e8ef;border-radius:18px;box-shadow:0 26px 80px #17213b24;color:#20283a}
+.dialog h2{color:#171c2b;font-weight:700}
+.dialog h3{color:#20283a;font-weight:650}
+.field{font:14px 'Manrope',sans-serif}
+.review{border-color:#e8ebf1;color:#394357}
+.modal{background:#17213b66;backdrop-filter:blur(8px)}
+.foot{border-color:#e1e5ed;color:#7a8495}
+.foot a{color:#4d5870;transition:color .24s}
+.foot a:hover{color:var(--accent)}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #3159dc66;outline-offset:3px}
+a,.tile,button{ -webkit-tap-highlight-color:transparent }
+button:disabled{opacity:.55;cursor:not-allowed;transform:none}
+@media(max-width:700px){
+ .top{background:#f5f6f8f5}
+ .hero{padding:44px 0 32px;gap:24px}
+ .hero h1{font-size:clamp(38px,10vw,54px);letter-spacing:-2.2px}
+ .art{border-radius:17px}
+ .grid,#cards{gap:20px 13px}
+ .dialog{background:#fff}
+}
+@media(hover:none){
+ .btn:hover,.tile:hover{transform:none;box-shadow:none}
+ .tile:hover .cover{box-shadow:0 4px 12px #17213b0c}
+ .tile:hover .cover img{transform:none}
+}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ *,*:before,*:after{transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
 }
 
 </style></head><body><header class="wrap top"><a class="brand">ANIMA<span>NG</span>AHUB</a><nav><a href="#discover">Discover</a><a href="#anime">Anime</a><a href="#manga">Manga</a><a href="#community">Community</a></nav><input class="search" id="q" placeholder="Search titles…" aria-label="Search titles"><button class="btn" id="authBtn">Sign in</button></header><main class="wrap"><section class="hero"><div><div class="eyebrow">Anime · Manga · Manhwa</div><h1>Find a story<br>worth staying up for.</h1><p>Explore stories from every corner of the world. Discover your next favourite, keep your list together and share what you love.</p><a class="btn primary" href="#discover">Explore titles</a></div><div class="art"><div><strong>Stories bring us together.</strong><span class="muted">Your next obsession starts here.</span></div></div></section><section class="section" id="discover"><h2>Explore the catalogue</h2><div class="muted">Trending titles, refreshed automatically.</div><div class="tabs"><button class="tab active" data-kind="ALL">All</button><button class="tab" data-kind="ANIME">Anime</button><button class="tab" data-kind="MANGA">Manga</button><button class="tab" data-kind="MANHWA">Manhwa</button></div><div id="cards" class="grid"><div class="empty">Loading catalogue…</div></div><p class="muted" id="status">Automatic catalogue refresh every six hours.</p></section><section class="section" id="community"><h2>Made for fans</h2><p class="muted">Sign in to rate titles, write reviews, join discussions and save your progress across devices.</p></section></main><footer class="wrap foot">Animangahub · Independent discovery platform · Metadata from AniList<br><br><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/guidelines">Community guidelines</a><a href="/cookies">Cookie notice</a></footer>
