@@ -152,3 +152,95 @@ grant select, insert, update, delete on public.shop_product_details, public.work
 grant select, insert, update, delete on public.shop_link_metadata, public.affiliate_retailer_verifications to authenticated;
 grant select on public.shop_click_daily_aggregates to authenticated;
 grant all on public.shop_click_daily_aggregates to service_role;
+
+-- Server-only redirect resolver. The Worker calls this with a service-role credential.
+-- Raw click events are never stored; only one daily aggregate is incremented.
+create or replace function public.resolve_affiliate_redirect(p_link_id uuid)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public, vault, pg_temp
+as $$
+declare
+  v record;
+  v_tag text;
+  v_disclosure text;
+begin
+  select
+    l.id as link_id,
+    l.product_id,
+    l.program_id,
+    l.destination_url,
+    l.retailer_domain,
+    p.status as product_status,
+    p.age_suitability,
+    p.image_id,
+    d.age_suitability_confirmed,
+    m.product_identifier,
+    m.tracking_parameter,
+    a.status as programme_status,
+    a.retailer_domain as programme_domain,
+    a.tag_value_secret_ref
+  into v
+  from public.shop_product_links l
+  join public.shop_products p on p.id = l.product_id
+  join public.shop_product_details d on d.product_id = p.id
+  join public.shop_link_metadata m on m.link_id = l.id
+  join public.affiliate_programs a on a.id = l.program_id
+  where l.id = p_link_id
+    and l.status = 'active'
+  limit 1;
+
+  if not found then raise exception 'Link unavailable'; end if;
+  if v.product_status <> 'published' or v.age_suitability = 'adult' or not v.age_suitability_confirmed then
+    raise exception 'Product unavailable';
+  end if;
+  if v.product_identifier is null or length(trim(v.product_identifier)) = 0 then
+    raise exception 'Retailer product identifier missing';
+  end if;
+  if v.programme_status <> 'active' or lower(regexp_replace(v.retailer_domain, '^www\.', '')) <> lower(regexp_replace(v.programme_domain, '^www\.', '')) then
+    raise exception 'Affiliate programme unavailable';
+  end if;
+  if v.destination_url !~* '^https://' or lower(split_part(regexp_replace(v.destination_url, '^https://', '', 'i'), '/', 1)) not like '%' || lower(v.retailer_domain) then
+    raise exception 'Retailer destination mismatch';
+  end if;
+  if not exists (
+    select 1 from public.affiliate_retailer_verifications r
+    where r.retailer_domain = v.retailer_domain and r.active = true
+  ) then raise exception 'Retailer is not verified'; end if;
+  if not exists (
+    select 1 from public.images i
+    where i.id = v.image_id
+      and lower(i.permission_status) in ('approved','licensed','permission_granted','public_domain')
+  ) then raise exception 'Image permission unavailable'; end if;
+
+  select coalesce(value #>> '{}', value->>'text', value->>'disclosure', '')
+  into v_disclosure
+  from public.site_settings
+  where key = 'affiliate_disclosure' and is_public = true
+  limit 1;
+  if coalesce(trim(v_disclosure), '') = '' then raise exception 'Affiliate disclosure is not configured'; end if;
+
+  select decrypted_secret into v_tag
+  from vault.decrypted_secrets
+  where id::text = v.tag_value_secret_ref or name = v.tag_value_secret_ref
+  limit 1;
+  if coalesce(v_tag, '') = '' or coalesce(v.tracking_parameter, '') = '' then
+    raise exception 'Affiliate tag is not configured';
+  end if;
+
+  insert into public.shop_click_daily_aggregates(aggregate_date, product_id, link_id, clicks, updated_at)
+  values (current_date, v.product_id, v.link_id, 1, now())
+  on conflict (aggregate_date, link_id)
+  do update set clicks = public.shop_click_daily_aggregates.clicks + 1, updated_at = now();
+
+  return jsonb_build_object(
+    'destination_url', v.destination_url,
+    'tracking_parameter', v.tracking_parameter,
+    'tag_value', v_tag
+  );
+end;
+$$;
+
+revoke all on function public.resolve_affiliate_redirect(uuid) from public, anon, authenticated;
+grant execute on function public.resolve_affiliate_redirect(uuid) to service_role;
