@@ -84,11 +84,15 @@ async function apiHandler(req, env) {
     if (!["reviewing", "actioned", "rejected"].includes(status)) return json({ error: "Invalid takedown status." }, 400);
     const current = (await db(env, "takedown_requests?select=id,work_id,image_id&id=eq." + encodeURIComponent(id), context.token))[0];
     if (!current) return json({ error: "Takedown request not found." }, 404);
+    const workId = b.work_id || current.work_id || null, imageId = b.image_id || current.image_id || null;
+    if (workId && !(await db(env, "works?select=id&id=eq." + encodeURIComponent(workId) + "&limit=1", context.token)).length) return json({ error: "Work ID not found." }, 404);
+    if (imageId && !(await db(env, "images?select=id&id=eq." + encodeURIComponent(imageId) + "&limit=1", context.token)).length) return json({ error: "Image ID not found." }, 404);
     if (status === "actioned") {
-      if (current.work_id) await db(env, "works?id=eq." + encodeURIComponent(current.work_id), context.token, "PATCH", { publication_state: "removed" });
-      if (current.image_id) await db(env, "images?id=eq." + encodeURIComponent(current.image_id), context.token, "PATCH", { permission_status: "revoked" });
+      if (!workId && !imageId) return json({ error: "Attach a work or image record before actioning this request." }, 400);
+      if (workId) await db(env, "works?id=eq." + encodeURIComponent(workId), context.token, "PATCH", { publication_state: "removed" });
+      if (imageId) await db(env, "images?id=eq." + encodeURIComponent(imageId), context.token, "PATCH", { permission_status: "revoked" });
     }
-    await db(env, "takedown_requests?id=eq." + encodeURIComponent(id), context.token, "PATCH", { status, resolved_at: status === "actioned" || status === "rejected" ? new Date().toISOString() : null });
+    await db(env, "takedown_requests?id=eq." + encodeURIComponent(id), context.token, "PATCH", { status, work_id: workId, image_id: imageId, resolved_at: status === "actioned" || status === "rejected" ? new Date().toISOString() : null });
     return json({ ok: true });
   }
   const sourceMatch = path.match(/^\/api\/admin\/features\/sources\/([^/]+)$/);
