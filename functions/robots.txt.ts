@@ -1,0 +1,1 @@
+type Context={request:Request};export const onRequestGet=({request}:Context):Response=>{const origin=new URL(request.url).origin;return new Response("User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nSitemap: "+origin+"/sitemap.xml\n",{headers:{"content-type":"text/plain; charset=utf-8","cache-control":"public, max-age=0, s-maxage=3600"}})}
