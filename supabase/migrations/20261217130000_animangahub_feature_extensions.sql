@@ -299,10 +299,11 @@ begin
     v_secret_id := vault.create_secret(
       p_tag_value,
       'affiliate_program_' || p_program_id::text,
-      'Affiliate tracking tag for Animangahub programme'
+      'Affiliate tracking tag for Animangahub programme',
+      null
     );
   else
-    perform vault.update_secret(v_secret_id, p_tag_value);
+    perform vault.update_secret(v_secret_id, p_tag_value, null, null, null);
   end if;
 
   update public.affiliate_programs
