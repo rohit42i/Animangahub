@@ -1,6 +1,8 @@
 export const SOURCE_STUBS = Object.freeze({
   open_library: { displayName: "Open Library", defaultEnabled: false, requires: ["descriptive_user_agent", "contact_details", "licence_evidence"] },
   anilist: { displayName: "AniList", defaultEnabled: false, requires: ["owner_commercial_permission_or_threshold_confirmation", "licence_evidence"] },
+  google_books: { displayName: "Google Books", defaultEnabled: false, requires: ["exact_production_licence"] },
+  wikidata: { displayName: "Wikidata", defaultEnabled: false, requires: ["licence_evidence", "attribution_requirements"] },
   jikan: { displayName: "Jikan", defaultEnabled: false, requires: ["exact_production_licence"] },
   tmdb: { displayName: "TMDB", defaultEnabled: false, requires: ["exact_production_licence"] },
   mangadex: { displayName: "MangaDex", defaultEnabled: false, requires: ["exact_production_licence"] },
