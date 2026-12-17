@@ -18,9 +18,10 @@ export function sourceIsRunnable(config, metadata = {}) {
   if (config.source_key === "anilist") {
     return config.commercial_allowed === true || /revenue.*threshold.*confirmed/i.test(config.owner_notes || "");
   }
-  if (["jikan","tmdb","mangadex","myanimelist"].includes(config.source_key)) {
+  if (["jikan","tmdb","mangadex","myanimelist","google_books"].includes(config.source_key)) {
     return /exact production licence confirmed/i.test(config.owner_notes || "");
   }
+  if (config.source_key === "wikidata") return /attribution requirements confirmed/i.test(config.owner_notes || "");
   return true;
 }
 
