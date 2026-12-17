@@ -23,3 +23,5 @@ CREATE INDEX IF NOT EXISTS idx_favorites_user ON favorites(user_id,created_at DE
 CREATE INDEX IF NOT EXISTS idx_deletion_requests_status ON account_deletion_requests(status,created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_user_actions_rate ON user_actions(user_id,action,created_at);
 CREATE INDEX IF NOT EXISTS idx_reports_status ON reports(status,created_at DESC);
+CREATE TABLE IF NOT EXISTS support_requests (id TEXT PRIMARY KEY,name TEXT NOT NULL,email TEXT NOT NULL,topic TEXT NOT NULL,message TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'open',created_at TEXT DEFAULT CURRENT_TIMESTAMP,updated_at TEXT DEFAULT CURRENT_TIMESTAMP);
+CREATE INDEX IF NOT EXISTS idx_support_requests_status ON support_requests(status,created_at DESC);
