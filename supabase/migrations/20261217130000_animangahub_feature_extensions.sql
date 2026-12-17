@@ -165,6 +165,7 @@ declare
   v record;
   v_tag text;
   v_disclosure text;
+  v_destination_host text;
 begin
   select
     l.id as link_id,
@@ -201,7 +202,8 @@ begin
   if v.programme_status <> 'active' or lower(regexp_replace(v.retailer_domain, '^www\.', '')) <> lower(regexp_replace(v.programme_domain, '^www\.', '')) then
     raise exception 'Affiliate programme unavailable';
   end if;
-  if v.destination_url !~* '^https://' or lower(split_part(regexp_replace(v.destination_url, '^https://', '', 'i'), '/', 1)) not like '%' || lower(v.retailer_domain) then
+  v_destination_host := lower(split_part(split_part(regexp_replace(v.destination_url, '^https://', '', 'i'), '/', 1), ':', 1));
+  if v.destination_url !~* '^https://' or v_destination_host <> lower(regexp_replace(v.retailer_domain, '^www\\.', '')) then
     raise exception 'Retailer destination mismatch';
   end if;
   if not exists (
@@ -244,3 +246,46 @@ $$;
 
 revoke all on function public.resolve_affiliate_redirect(uuid) from public, anon, authenticated;
 grant execute on function public.resolve_affiliate_redirect(uuid) to service_role;
+
+
+-- Owner-only secret writer. The caller must be the trusted Edge Function,
+-- which verifies the authenticated owner email before using the service key.
+create or replace function public.store_affiliate_secret(
+  p_program_id uuid,
+  p_tag_value text,
+  p_tracking_parameter text
+)
+returns void
+language plpgsql
+security definer
+set search_path = public, vault, pg_temp
+as $$
+declare
+  v_secret_id uuid;
+begin
+  if p_tag_value is null or length(trim(p_tag_value)) = 0
+     or p_tracking_parameter is null
+     or p_tracking_parameter !~ '^[A-Za-z0-9_-]{1,64}$' then
+    raise exception 'Invalid affiliate tag settings';
+  end if;
+  if not exists (select 1 from public.affiliate_programs where id = p_program_id) then
+    raise exception 'Affiliate programme not found';
+  end if;
+  v_secret_id := vault.create_secret(
+    p_tag_value,
+    'affiliate_program_' || p_program_id::text,
+    'Affiliate tracking tag for Animangahub programme'
+  );
+  update public.affiliate_programs
+    set tag_value_secret_ref = v_secret_id::text, updated_at = now()
+    where id = p_program_id;
+  update public.shop_link_metadata m
+    set tracking_parameter = p_tracking_parameter, updated_at = now()
+    where m.link_id in (
+      select l.id from public.shop_product_links l where l.program_id = p_program_id
+    );
+end;
+$$;
+
+revoke all on function public.store_affiliate_secret(uuid, text, text) from public, anon, authenticated;
+grant execute on function public.store_affiliate_secret(uuid, text, text) to service_role;
