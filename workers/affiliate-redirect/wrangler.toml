@@ -6,5 +6,8 @@ workers_dev = true
 [observability]
 enabled = true
 
-# Configure SUPABASE_URL as a Worker variable and SUPABASE_SERVICE_ROLE_KEY
-# as a Worker secret. Never commit either secret to this repository.
+[vars]
+SUPABASE_URL = "https://vevtcifoubvtpehpxodz.supabase.co"
+
+# Set SUPABASE_SERVICE_ROLE_KEY with `wrangler secret put SUPABASE_SERVICE_ROLE_KEY`.
+# Never commit the secret key to this repository.
