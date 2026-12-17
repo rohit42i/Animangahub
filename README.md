@@ -7,11 +7,12 @@ A global discovery and personal-library platform for anime, manga, manhwa and co
 - Cloudflare D1: catalogue, profiles, favourites, custom collections, progress, reviews, comments, reports and moderation audit
 - Supabase Auth: email/password identity and password recovery
 - Tenrai API: anime and manga metadata
+- Streaming Availability API by Movie of the Night: country-specific streaming offers
 
 ## Deploy
 1. Create a Cloudflare D1 database and bind it as `DB`.
 2. Set Worker vars `SUPABASE_URL` and `SUPABASE_ANON_KEY` (publishable/anon key only). Optionally set the `TENRAI_SERVER_KEY` Worker secret if the public API route is unreliable from Cloudflare Workers.
-3. Set Worker secret `ADMIN_EMAILS` to a comma-separated allowlist of administrator account emails.
+3. Set Worker secret `ADMIN_EMAILS` to a comma-separated allowlist of administrator account emails. For Netflix, JioHotstar, Crunchyroll and other provider availability, create a free key at https://developers.movieofthenight.com/ and store it as the Worker secret `STREAMING_AVAILABILITY_API_KEY`.
 4. Apply `schema.sql` to D1.
 5. Deploy `src/index.js` as a Worker and configure the six-hour cron in `wrangler.toml`.
 6. Deploy `supabase/functions/delete-account/index.ts` as the `delete-account` Edge Function with JWT verification enabled. Supabase Edge Functions use their built-in secret-key environment; never copy the secret key into the Worker or repository.
@@ -33,8 +34,9 @@ The contact page includes a private request form for account, privacy, copyright
 
 ## API
 - `GET /api/health`
-- `GET /api/titles?format=ANIME&q=...`
-- `GET /api/titles/:id`
+- `GET /api/discovery-facets` — genres, themes, demographics, studios, origins, seasons, status, age ratings and streaming services
+- `GET /api/titles?format=ANIME&genre=Action&theme=Isekai&platform=crunchyroll&sort=popular&q=...`
+- `GET /api/titles/:id` — includes genres, themes and verified India streaming offers
 - `GET/POST /api/titles/:id/reviews`
 - `GET/POST /api/titles/:id/comments`
 - `POST /api/auth/recover`, `POST /api/auth/update-password`
@@ -44,12 +46,14 @@ The contact page includes a private request form for account, privacy, copyright
 - `GET/POST /api/me/library`
 - `POST /api/me/delete-account`
 - `POST /api/reports`
-- Admin-only: `/api/admin/*` (stats, sync, sync history, reports and private support inbox) and `/admin`
+- Admin-only: `/api/admin/*` (stats, anime/manga sync, streaming availability sync, sync history, reports and private support inbox) and `/admin`
 
 POST/PATCH endpoints requiring an account use `Authorization: Bearer <Supabase access token>`. The Worker validates tokens with Supabase Auth's `/auth/v1/user` endpoint; it never trusts a user ID supplied by the browser. Admin routes additionally check the verified account email against the private `ADMIN_EMAILS` Worker secret.
 
 ## Catalogue providers
-Tenrai supplies anime and manga metadata through a Jikan-compatible API. It is an unofficial beta service with no uptime commitment, and the underlying data belongs to its respective owners. Public access is rate-limited; the Worker supports an optional private `TENRAI_SERVER_KEY` secret for higher/reliable server-side access. The scheduled job runs every six hours. Comics metadata is intentionally not connected until a provider with suitable commercial-use and storage terms is verified.
+Tenrai supplies anime and manga metadata through a Jikan-compatible API. It is an unofficial beta service with no uptime commitment, and the underlying data belongs to its respective owners. Public access is rate-limited; the Worker supports an optional private `TENRAI_SERVER_KEY` secret for higher/reliable server-side access. The scheduled job runs every six hours. Discovery categories are seeded independently of catalogue records, then populated with counts and title relationships as metadata syncs. Genre, theme, demographic, studio, origin, season, status, age-rating, popularity and year filters are supported. Comics metadata is intentionally not connected until a provider with suitable commercial-use and storage terms is verified.
+
+Streaming availability uses the Movie of the Night Streaming Availability API for India. The admin dashboard can process the anime catalogue in batches of 30, with exact title matching before offers are stored. The API key must remain a private Worker secret. The provider requires visible attribution, included on the About page and footer. Availability is not live playback and must be confirmed with the streaming service. A first successful sync still requires configuring the API key.
 
 ## Notes
 Animangahub is a discovery platform, not a streaming or scan-hosting service. It stores metadata and links to external information or official destinations. Account deletion uses the protected Supabase Edge Function `delete-account`; it removes personal D1 records and anonymises/hides user comments and reviews. Administrator accounts must transfer admin access before self-deletion. The private support form is implemented; legal review and end-to-end verification remain launch requirements.
