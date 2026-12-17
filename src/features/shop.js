@@ -85,7 +85,7 @@ async function publicProducts(env, categoryId) {
     if (!image) continue;
     const details = (await rows(env, "shop_product_details?select=brand,featured,age_suitability_confirmed,related_work_ids&product_id=eq." + encodeURIComponent(product.id) + "&limit=1").catch(() => []))[0] || {};
     const links = await productLinks(env, product.id).catch(() => []);
-    const programmes = links.length ? await rows(env, "verified_affiliate_programs?select=id,status,retailer_domain,tag_configured&status=eq.active&id=in.(" + links.map(x => x.program_id).join(",") + ")").catch(() => []) : [];
+    const programmes = links.length ? await rows(env, "verified_affiliate_programs?select=id,status,retailer_domain,tag_configured&status=eq.approved&id=in.(" + links.map(x => x.program_id).join(",") + ")").catch(() => []) : [];
     const verifiedDomains = await rows(env, "verified_retailer_domains?select=retailer_domain").catch(() => []);
     const validLinks = links.filter(link => programmes.some(program => program.id === link.program_id && program.tag_configured && hostOf("https://" + link.retailer_domain) === hostOf("https://" + program.retailer_domain)) && verifiedDomains.some(x => x.retailer_domain === link.retailer_domain));
     if (!validLinks.length || !details.age_suitability_confirmed) continue;
@@ -121,7 +121,7 @@ async function shopPage(req, env, basePage, pathname) {
     const details = (await rows(env, "shop_product_details?select=brand,featured,age_suitability_confirmed,related_work_ids&product_id=eq." + encodeURIComponent(product.id) + "&limit=1").catch(() => []))[0] || {};
     if (!details.age_suitability_confirmed) return new Response("Product is not available for public display.", { status: 404 });
     const links = await productLinks(env, product.id);
-    const programmes = links.length ? await rows(env, "verified_affiliate_programs?select=id,status,retailer_domain,tag_configured&status=eq.active&id=in.(" + links.map(x => x.program_id).join(",") + ")").catch(() => []) : [];
+    const programmes = links.length ? await rows(env, "verified_affiliate_programs?select=id,status,retailer_domain,tag_configured&status=eq.approved&id=in.(" + links.map(x => x.program_id).join(",") + ")").catch(() => []) : [];
     const verifiedDomains = await rows(env, "verified_retailer_domains?select=retailer_domain").catch(() => []);
     const validLinks = links.filter(link => programmes.some(program => program.id === link.program_id && program.tag_configured && hostOf("https://" + link.retailer_domain) === hostOf("https://" + program.retailer_domain)) && verifiedDomains.some(x => x.retailer_domain === link.retailer_domain));
     const buy = validLinks.map(link => '<div class="row"><a class="btn primary" href="' + esc(env.AFFILIATE_REDIRECT_BASE || "https://animangahub-affiliate-redirect.rohitbaswaraj.workers.dev") + '/go/' + esc(link.id) + '" target="_blank" rel="sponsored nofollow noopener">Buy</a>' + disclosureMarkup(disclosureText) + '</div>').join("");
