@@ -39,7 +39,7 @@ async function validatePublish(env, token, productId) {
   const p = (await db(env, token, "shop_products?select=id,image_id,age_suitability&id=eq." + encodeURIComponent(productId) + "&limit=1"))[0];
   if (!p) throw new Error("Product not found.");
   const d = (await db(env, token, "shop_product_details?select=age_suitability_confirmed&product_id=eq." + encodeURIComponent(productId) + "&limit=1"))[0];
-  if (!d?.age_suitability_confirmed || p.age_suitability === "adult") throw new Error("Confirm age suitability before publishing.");
+  if (!d?.age_suitability_confirmed || !["general","teen"].includes(p.age_suitability)) throw new Error("Confirm that this product is suitable for general or teen audiences before publishing.");
   if (!(await imagePermitted(env, token, p.image_id))) throw new Error("A cover image with a valid permission record is required.");
   if (!(await disclosureConfigured(env, token))) throw new Error("Configure the affiliate disclosure before publishing.");
   const links = await db(env, token, "shop_product_links?select=id,program_id,retailer_domain,destination_url,status&product_id=eq." + encodeURIComponent(productId) + "&status=eq.active");
@@ -68,6 +68,7 @@ export async function handleShopApiRequest(req, env) {
       const b = await req.json(), title = String(b.title || "").trim(), productSlug = String(b.slug || "").trim();
       if (!title || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(productSlug)) return json({ error: "Enter a title and valid URL slug." }, 400);
       if (b.manual_price !== "" && b.manual_price != null && (!b.price_checked_at || !b.currency)) return json({ error: "A manual price requires a currency and price-checked date." }, 400);
+      if (b.manual_price !== "" && b.manual_price != null && (!Number.isFinite(Date.parse(b.price_checked_at)) || Date.parse(b.price_checked_at) > Date.now() || Date.now() - Date.parse(b.price_checked_at) > 30*86400000)) return json({ error: "The price-check date must be within the last 30 days." }, 400);
       if (Array.isArray(b.related_work_ids) && b.related_work_ids.length) {
         const related = await db(env, ctx.token, "works?select=id&publication_state=eq.published&is_adult=eq.false&id=in.(" + b.related_work_ids.join(",") + ")");
         if (related.length !== b.related_work_ids.length) return json({ error: "Related titles must be existing published non-adult catalogue works." }, 400);
@@ -107,6 +108,7 @@ export async function handleShopApiRequest(req, env) {
       const nextCurrency = "currency" in b ? b.currency : current.currency;
       const nextChecked = "price_checked_at" in b ? b.price_checked_at : current.price_checked_at;
       if (nextPrice !== "" && nextPrice != null && (!nextCurrency || !nextChecked)) return json({ error: "A manual price requires a currency and price-checked date." }, 400);
+      if (nextPrice !== "" && nextPrice != null && (!Number.isFinite(Date.parse(nextChecked)) || Date.parse(nextChecked) > Date.now() || Date.now() - Date.parse(nextChecked) > 30*86400000)) return json({ error: "The price-check date must be within the last 30 days." }, 400);
       if (Array.isArray(b.related_work_ids) && b.related_work_ids.length) {
         const related = await db(env, ctx.token, "works?select=id&publication_state=eq.published&is_adult=eq.false&id=in.(" + b.related_work_ids.join(",") + ")");
         if (related.length !== b.related_work_ids.length) return json({ error: "Related titles must be existing published non-adult catalogue works." }, 400);
