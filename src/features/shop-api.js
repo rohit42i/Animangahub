@@ -146,6 +146,19 @@ export async function handleShopApiRequest(req, env) {
       await db(env, ctx.token, "shop_product_links?id=eq." + encodeURIComponent(id), "PATCH", { status });
       return json({ ok: true });
     }
+    if (path === "/api/admin/shop/images" && req.method === "GET") {
+      const items = await db(env, ctx.token, "images?select=id,source_url,storage_path,permission_status,permission_reference,license_name&permission_status=in.(approved,licensed,permission_granted,public_domain)&order=created_at.desc&limit=200");
+      return json({ items: items.filter(x => x.permission_reference && x.license_name && x.source_url?.startsWith("https://")) });
+    }
+    const categoryMatch = path.match(/^\/api\/admin\/shop\/categories\/([^/]+)$/);
+    if (categoryMatch && req.method === "PATCH") {
+      const id = decodeURIComponent(categoryMatch[1]), b = await req.json(), update = {};
+      if ("name" in b) update.name = String(b.name).trim().slice(0,100);
+      if ("slug" in b) update.slug = String(b.slug).trim();
+      if ("active" in b) update.active = b.active === true;
+      const item = (await db(env, ctx.token, "shop_categories?id=eq." + encodeURIComponent(id), "PATCH", update))[0];
+      return json({ ok:true, item });
+    }
     if (path === "/api/admin/shop/categories" && req.method === "GET") {
       return json({ items: await db(env, ctx.token, "shop_categories?select=id,name,slug,active,sort_order&order=sort_order.asc") });
     }
