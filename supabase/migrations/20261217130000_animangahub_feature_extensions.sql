@@ -330,3 +330,16 @@ from public.affiliate_retailer_verifications
 where active = true;
 
 grant select on public.verified_retailer_domains to anon, authenticated;
+
+
+-- Public-safe active programme projection. It never exposes the affiliate tag or Vault reference.
+create or replace view public.verified_affiliate_programs
+with (security_barrier = true)
+as
+select a.id, a.name, a.retailer_domain, a.status,
+       (a.tag_value_secret_ref is not null and t.tracking_parameter is not null) as tag_configured
+from public.affiliate_programs a
+join public.affiliate_program_tracking t on t.program_id = a.id
+where a.status = 'active';
+
+grant select on public.verified_affiliate_programs to anon, authenticated;
