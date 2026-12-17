@@ -46,7 +46,7 @@ export async function handleSeoRequest(req, env) {
           get(env, "verified_affiliate_programs?select=id,status,retailer_domain,tag_configured&id=eq." + link.program_id + "&limit=1").catch(() => []),
           get(env, "verified_retailer_domains?select=retailer_domain&retailer_domain=eq." + encodeURIComponent(link.retailer_domain) + "&limit=1").catch(() => [])
         ]);
-        if (programs[0]?.status === "active" && programs[0]?.tag_configured && host(link.destination_url) === host("https://" + link.retailer_domain) && host(link.destination_url) === host("https://" + programs[0].retailer_domain) && retailers.length) verified = true;
+        if (programs[0]?.status === "approved" && programs[0]?.tag_configured && host(link.destination_url) === host("https://" + link.retailer_domain) && host(link.destination_url) === host("https://" + programs[0].retailer_domain) && retailers.length) verified = true;
       }
       if (verified) productUrls.push("/shop/" + encodeURIComponent(p.slug));
     }
