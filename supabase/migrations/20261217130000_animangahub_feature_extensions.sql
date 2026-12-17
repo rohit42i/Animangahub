@@ -343,3 +343,82 @@ join public.affiliate_program_tracking t on t.program_id = a.id
 where a.status = 'active';
 
 grant select on public.verified_affiliate_programs to anon, authenticated;
+
+
+-- Audit all editorial/administrative mutations on new feature tables.
+create or replace function private.audit_animangahub_feature_mutation()
+returns trigger
+language plpgsql
+security definer
+set search_path = public, private, pg_temp
+as $$
+declare
+  v_before jsonb;
+  v_after jsonb;
+  v_row jsonb;
+  v_entity_id text;
+  v_actor_email text;
+begin
+  if tg_op = 'INSERT' then
+    v_after := to_jsonb(new);
+    v_row := v_after;
+  elsif tg_op = 'UPDATE' then
+    v_before := to_jsonb(old);
+    v_after := to_jsonb(new);
+    v_row := v_after;
+  else
+    v_before := to_jsonb(old);
+    v_row := v_before;
+  end if;
+
+  v_entity_id := coalesce(
+    v_row->>'id',
+    v_row->>'product_id',
+    v_row->>'link_id',
+    v_row->>'program_id',
+    v_row->>'retailer_domain',
+    v_row->>'work_id'
+  );
+  v_actor_email := coalesce(auth.jwt()->>'email', 'system');
+
+  insert into public.audit_log(actor_id, actor_email, action, entity_type, entity_id, before_data, after_data)
+  values (
+    auth.uid(),
+    v_actor_email,
+    lower(tg_op),
+    tg_table_name,
+    v_entity_id,
+    v_before,
+    v_after
+  );
+
+  if tg_op = 'DELETE' then return old; end if;
+  return new;
+end;
+$$;
+
+revoke all on function private.audit_animangahub_feature_mutation() from public, anon, authenticated;
+
+drop trigger if exists audit_animangahub_feature_mutation on public.shop_product_details;
+create trigger audit_animangahub_feature_mutation after insert or update or delete on public.shop_product_details
+for each row execute function private.audit_animangahub_feature_mutation();
+
+drop trigger if exists audit_animangahub_feature_mutation on public.shop_link_metadata;
+create trigger audit_animangahub_feature_mutation after insert or update or delete on public.shop_link_metadata
+for each row execute function private.audit_animangahub_feature_mutation();
+
+drop trigger if exists audit_animangahub_feature_mutation on public.affiliate_program_tracking;
+create trigger audit_animangahub_feature_mutation after insert or update or delete on public.affiliate_program_tracking
+for each row execute function private.audit_animangahub_feature_mutation();
+
+drop trigger if exists audit_animangahub_feature_mutation on public.affiliate_retailer_verifications;
+create trigger audit_animangahub_feature_mutation after insert or update or delete on public.affiliate_retailer_verifications
+for each row execute function private.audit_animangahub_feature_mutation();
+
+drop trigger if exists audit_animangahub_feature_mutation on public.work_ratings;
+create trigger audit_animangahub_feature_mutation after insert or update or delete on public.work_ratings
+for each row execute function private.audit_animangahub_feature_mutation();
+
+drop trigger if exists audit_animangahub_feature_mutation on public.work_spoiler_content;
+create trigger audit_animangahub_feature_mutation after insert or update or delete on public.work_spoiler_content
+for each row execute function private.audit_animangahub_feature_mutation();
