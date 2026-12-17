@@ -9,5 +9,5 @@ enabled = true
 [vars]
 SUPABASE_URL = "https://vevtcifoubvtpehpxodz.supabase.co"
 
-# Set SUPABASE_SERVICE_ROLE_KEY with `wrangler secret put SUPABASE_SERVICE_ROLE_KEY`.
-# Never commit the secret key to this repository.
+# Set SUPABASE_ANON_KEY and REDIRECT_SHARED_SECRET as Worker secrets.
+# REDIRECT_SHARED_SECRET is also stored in Supabase Vault; never commit either secret.
