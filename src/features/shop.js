@@ -8,7 +8,7 @@ const json = (data, status = 200) => new Response(JSON.stringify(data), { status
 const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" })[c]);
 const slug = value => String(value || "").toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 90);
 const hostOf = value => { try { return new URL(value).hostname.toLowerCase().replace(/^www\./, ""); } catch { return ""; } };
-const allowedImage = image => !!image && IMAGE_OK.has(String(image.permission_status || "").toLowerCase()) && !!(image.source_url || image.storage_path);
+const allowedImage = image => !!image && IMAGE_OK.has(String(image.permission_status || "").toLowerCase()) && !!image.permission_reference && !!image.license_name && !!(image.source_url && image.source_url.startsWith("https://"));
 
 function shell(basePage, body, title, schema) {
   const head = basePage.slice(0, basePage.indexOf("</head>") + 7);
