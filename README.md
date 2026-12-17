@@ -29,7 +29,7 @@ npm run check
 - `/guidelines`, `/copyright`, `/terms`, `/privacy`, `/cookies`
 - `/robots.txt` and `/sitemap.xml`
 
-The contact page currently routes public bug reports and suggestions to GitHub Issues. A private channel for account-data and copyright requests is still required before broad public launch.
+The contact page includes a private request form for account, privacy, copyright and general support messages. Requests are stored in D1 and reviewed in the admin inbox. Public bug reports and feature suggestions can still use GitHub Issues.
 
 ## API
 - `GET /api/health`
