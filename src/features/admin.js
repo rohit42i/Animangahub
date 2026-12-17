@@ -190,7 +190,7 @@ async function apiHandler(req, env) {
       genres: ["name","slug"],
       editions: ["edition_title","edition_type","language","publisher_id","isbn10","isbn13","publication_date","edition_number","metadata"],
       availability: ["provider_name","provider_domain","destination_url","country_code","availability_type","verified","last_checked_at","source_key"],
-      images: ["source_url","storage_path","license_name","license_url","attribution","permission_reference","permission_status","is_primary"]
+      images: ["source_url","storage_path","license_name","license_url","attribution","permission_reference","permission_status","is_primary"],\n      studios_publishers: ["name","slug","entity_type","website_url","country"]
     };
     const update = {};
     for (const field of allowedFields[table]) if (field in b) update[field] = b[field];
