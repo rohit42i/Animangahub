@@ -2,7 +2,7 @@ const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Methods":"GE
 const out=(v,s=200)=>new Response(JSON.stringify(v),{status:s,headers:{...cors,"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store"}});
 const clean=s=>String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const page=`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f6f7fb"><meta name="description" content="Discover anime, manga and manhwa. Explore trending stories, track your list and share reviews."><title>Animangahub — Discover your next story</title><style>
-@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
 :root{color-scheme:dark;--bg:#101114;--panel:#191b20;--text:#f5f5f4;--muted:#a0a2aa;--line:#2b2e36;--accent:#f0b35b}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,sans-serif}.wrap{max-width:1200px;margin:auto;padding:0 26px}.top{height:72px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:30px}.brand{font-weight:850;font-size:21px;letter-spacing:-1px}.brand span{color:var(--accent)}nav{display:flex;gap:22px;color:#c7c8cc;font-size:14px}.search{margin-left:auto;width:min(300px,30vw);background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:10px 13px;color:white}.btn{border:1px solid var(--line);background:var(--panel);color:white;padding:9px 13px;border-radius:6px;cursor:pointer}.primary{background:var(--accent);color:#171717;border-color:var(--accent);font-weight:700}.hero{padding:58px 0 34px;display:grid;grid-template-columns:1.2fr .8fr;gap:28px;align-items:center}.eyebrow{color:var(--accent);font-size:12px;letter-spacing:2px;text-transform:uppercase;font-weight:700}.hero h1{font-size:clamp(38px,5vw,62px);line-height:1.04;letter-spacing:-2.5px;margin:14px 0}.hero p{color:var(--muted);max-width:510px;font-size:16px}.art{min-height:230px;border:1px solid #34343a;border-radius:10px;background:radial-gradient(ellipse at 65% 30%,#66503a,#28252a 38%,#17191e 75%);display:flex;align-items:end;padding:24px}.art strong{font-size:28px;display:block;line-height:1.1}.section{padding:25px 0 40px}.section h2{font-size:23px;margin:0}.muted{color:var(--muted);font-size:13px}.tabs{display:flex;gap:8px;margin:20px 0}.tab{border:1px solid var(--line);color:#bbb;background:transparent;border-radius:5px;padding:8px 14px;cursor:pointer}.tab.active{background:var(--accent);color:#191919}.grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}.tile{min-width:0;cursor:pointer}.cover{aspect-ratio:3/4;border-radius:7px;background:var(--panel);overflow:hidden;border:1px solid var(--line)}.cover img{width:100%;height:100%;object-fit:cover}.tile h3{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:8px 0 2px}.empty{border:1px dashed #3a3d45;border-radius:8px;padding:30px;text-align:center;color:var(--muted);grid-column:1/-1}.modal{display:none;position:fixed;inset:0;background:#000b;z-index:5;overflow:auto;padding:5vh 16px}.dialog{max-width:760px;margin:auto;background:#191b20;border:1px solid var(--line);border-radius:12px;padding:24px}.dialog-head{display:flex;justify-content:space-between;gap:16px}.field{display:block;width:100%;background:#101114;border:1px solid var(--line);border-radius:6px;padding:11px;color:white;margin:8px 0 12px}.row{display:flex;gap:10px;flex-wrap:wrap}.review{border-top:1px solid var(--line);padding:12px 0}.foot{border-top:1px solid var(--line);padding:22px 0;color:var(--muted);font-size:12px}@media(max-width:850px){.grid{grid-template-columns:repeat(4,1fr)}.hero{grid-template-columns:1fr}}@media(max-width:600px){.wrap{padding:0 16px}.top{height:62px;gap:12px}.top nav{display:none}.search{width:42%;font-size:12px}.hero{padding:40px 0 24px}.art{min-height:150px}.grid{grid-template-columns:repeat(3,1fr);gap:11px}.hero h1{letter-spacing:-1.5px}}
 .tile{transition:transform .18s ease}.tile:hover{transform:translateY(-4px)}.btn,.tab{transition:transform .16s ease,background .16s ease}.btn:active,.tab:active{transform:scale(.97)}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:3px}.foot a{color:#ddd;margin-right:14px;text-underline-offset:3px}.section{scroll-margin-top:80px}@media(max-width:600px){#cards{display:flex;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;padding:2px 2px 14px;touch-action:pan-x}.tile{flex:0 0 42%;scroll-snap-align:start}.tile:hover{transform:none}.top{position:sticky;top:0;z-index:4;background:#101114ee;backdrop-filter:blur(8px)}}@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 :root{color-scheme:dark;--bg:#0d0f13;--panel:#151922;--panel2:#1b202b;--text:#f4f5f7;--muted:#9ba3b2;--line:#292f3b;--accent:#ff765f;--accent2:#ff9b78}
@@ -245,6 +245,85 @@ button:disabled{opacity:.55;cursor:not-allowed;transform:none}
  html{scroll-behavior:auto}
  *,*:before,*:after{transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
 }
+
+
+/* Dark Tech visual direction — Animangahub */
+:root{
+ color-scheme:dark;
+ --bg:#0f172a;--panel:#1e293b;--panel2:#334155;
+ --text:#fff;--muted:#cbd5e1;--line:#334155;
+ --accent:#0ea5e9;--accent2:#38bdf8;
+}
+html{background:#0f172a;color-scheme:dark;scroll-behavior:smooth}
+body{background:#0f172a;color:#fff;font-family:'Space Grotesk',sans-serif;font-size:15px;line-height:1.65;letter-spacing:-.012em;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.brand,.dialog h2,.dialog h3{font-family:'Space Grotesk',sans-serif}
+.wrap{max-width:1320px}
+.top{position:sticky;top:0;z-index:50;height:80px;background:rgba(15,23,42,.88);border-bottom:1px solid rgba(51,65,85,.7);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.brand{color:#fff;font-size:24px;font-weight:700;letter-spacing:-1.2px}
+.brand span{color:#0ea5e9}
+nav{color:#94a3b8;font-size:14px;font-weight:500}
+nav a{color:inherit;transition:color .25s cubic-bezier(.4,0,.2,1)}
+nav a:hover{color:#fff}
+.search,.field{background:#1e293b;color:#fff;border:1px solid #334155;border-radius:12px;transition:border-color .25s cubic-bezier(.4,0,.2,1),box-shadow .25s cubic-bezier(.4,0,.2,1),background .25s}
+.search::placeholder,.field::placeholder{color:#94a3b8}
+.search:focus,.field:focus{outline:none;border-color:#0ea5e9;box-shadow:0 0 0 3px #0ea5e926}
+.btn,.tab{font-family:'Space Grotesk',sans-serif;font-weight:600;transition:all .25s cubic-bezier(.4,0,.2,1)}
+.btn{background:#1e293b;border:1px solid #334155;color:#fff;border-radius:8px;min-height:42px;padding:10px 16px;box-shadow:none}
+.btn:hover{background:#26364d;border-color:#0ea5e980;color:#fff;transform:translateY(-1px)}
+.btn:active,.tab:active{transform:scale(.98)}
+.btn.primary{background:#0ea5e9;border-color:#0ea5e9;color:#061522;box-shadow:0 5px 18px #0ea5e926}
+.btn.primary:hover{background:#0284c7;border-color:#0284c7;color:#fff;box-shadow:0 7px 22px #0ea5e940}
+.hero{min-height:600px;padding:76px 0;gap:54px;align-items:center;position:relative}
+.hero:before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#0f172a 0%,rgba(15,23,42,.96) 45%,rgba(15,23,42,.25) 100%);z-index:0}
+.hero>*{position:relative;z-index:1}
+.hero h1{font-size:clamp(48px,6vw,72px);font-weight:700;letter-spacing:-3.8px;line-height:1.04;color:#fff}
+.hero p{max-width:500px;color:#cbd5e1;line-height:1.8}
+.eyebrow{font:600 11px/1.5 'JetBrains Mono',monospace;color:#0ea5e9;letter-spacing:1.6px;text-transform:uppercase}
+.art{min-height:390px;border:1px solid #334155;border-radius:16px;background:radial-gradient(ellipse at 70% 28%,#0ea5e94d 0%,transparent 44%),linear-gradient(145deg,#1e293b,#111c31 65%,#0b1427);box-shadow:0 24px 70px #02061780;overflow:hidden;position:relative}
+.art:before{border-color:#38bdf855;box-shadow:0 0 0 28px #0ea5e912,0 0 0 58px #0ea5e90a}
+.art strong{font:600 30px/1.15 'Space Grotesk',sans-serif;color:#fff;letter-spacing:-1px}
+.art .muted{font:12px 'JetBrains Mono',monospace;color:#94a3b8}
+.section{padding-top:54px}
+.section h2{font:700 30px/1.2 'Space Grotesk',sans-serif;color:#fff;letter-spacing:-.8px}
+.muted{color:#94a3b8}
+.tabs .tab{background:#1e293b;border:1px solid #334155;color:#94a3b8;border-radius:8px;padding:10px 17px}
+.tabs .tab:hover{background:#26364d;border-color:#0ea5e980;color:#fff}
+.tabs .tab.active{background:#0ea5e9;border-color:#0ea5e9;color:#071522;box-shadow:0 4px 16px #0ea5e930}
+.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:32px}
+.tile{cursor:pointer;background:#1e293b;border:1px solid #334155;border-radius:16px;padding:16px;overflow:hidden;transition:all .25s cubic-bezier(.4,0,.2,1)}
+.tile:hover{transform:translateY(-3px);border-color:#0ea5e980;box-shadow:0 12px 30px #02061755}
+.cover{height:192px;background:#111827;border:0;border-radius:12px;overflow:hidden;box-shadow:none}
+.cover img{width:100%;height:100%;object-fit:cover;transition:transform .4s cubic-bezier(.4,0,.2,1)}
+.tile:hover .cover img{transform:scale(1.05)}
+.tile h3{font:600 18px/1.35 'Space Grotesk',sans-serif;color:#fff;white-space:normal;margin:15px 0 6px}
+.tile .muted{font:11px/1.6 'JetBrains Mono',monospace;color:#94a3b8}
+.empty{background:#1e293b;border:1px dashed #475569;border-radius:16px;color:#cbd5e1;padding:24px}
+.dialog{background:#1e293b;border:1px solid #334155;border-radius:16px;box-shadow:0 26px 80px #020617b3;color:#fff}
+.dialog h2,.dialog h3{color:#fff}
+.field{font:14px 'Space Grotesk',sans-serif}
+.review{border-color:#334155;color:#cbd5e1}
+.modal{background:#020617b8;backdrop-filter:blur(10px)}
+.foot{border-color:#334155;color:#94a3b8}
+.foot a{color:#cbd5e1;transition:color .25s cubic-bezier(.4,0,.2,1)}
+.foot a:hover{color:#0ea5e9}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #0ea5e9;outline-offset:3px}
+button,a{-webkit-tap-highlight-color:transparent}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{min-height:500px}}
+@media(max-width:700px){
+ .top{height:auto;min-height:76px;background:rgba(15,23,42,.94)}
+ .hero{min-height:0;padding:50px 0 36px;gap:28px}
+ .hero:before{background:linear-gradient(180deg,#0f172a 0%,rgba(15,23,42,.92) 55%,rgba(15,23,42,.4) 100%)}
+ .hero h1{font-size:clamp(42px,11vw,58px);letter-spacing:-2.6px}
+ .art{min-height:230px}
+ .grid,#cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 13px}
+ .tile{padding:10px;border-radius:13px}
+ .cover{height:180px}
+ .tile h3{font-size:15px}
+ .dialog{background:#1e293b}
+}
+@media(max-width:380px){.grid,#cards{grid-template-columns:1fr}.cover{height:220px}}
+@media(hover:none){.tile:hover,.btn:hover{transform:none;box-shadow:none}.tile:hover .cover img{transform:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
 
 </style></head><body><header class="wrap top"><a class="brand">ANIMA<span>NG</span>AHUB</a><nav><a href="#discover">Discover</a><a href="#anime">Anime</a><a href="#manga">Manga</a><a href="#community">Community</a></nav><input class="search" id="q" placeholder="Search titles…" aria-label="Search titles"><button class="btn" id="authBtn">Sign in</button></header><main class="wrap"><section class="hero"><div><div class="eyebrow">Anime · Manga · Manhwa</div><h1>Find a story<br>worth staying up for.</h1><p>Explore stories from every corner of the world. Discover your next favourite, keep your list together and share what you love.</p><a class="btn primary" href="#discover">Explore titles</a></div><div class="art"><div><strong>Stories bring us together.</strong><span class="muted">Your next obsession starts here.</span></div></div></section><section class="section" id="discover"><h2>Explore the catalogue</h2><div class="muted">Trending titles, refreshed automatically.</div><div class="tabs"><button class="tab active" data-kind="ALL">All</button><button class="tab" data-kind="ANIME">Anime</button><button class="tab" data-kind="MANGA">Manga</button><button class="tab" data-kind="MANHWA">Manhwa</button></div><div id="cards" class="grid"><div class="empty">Loading catalogue…</div></div><p class="muted" id="status">Automatic catalogue refresh every six hours.</p></section><section class="section" id="community"><h2>Made for fans</h2><p class="muted">Sign in to rate titles, write reviews, join discussions and save your progress across devices.</p></section></main><footer class="wrap foot">Animangahub · Independent discovery platform · Metadata from AniList<br><br><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/guidelines">Community guidelines</a><a href="/cookies">Cookie notice</a></footer>
 <div class="modal" id="modal"><div class="dialog"><div class="dialog-head"><div><div class="eyebrow" id="detailType">TITLE</div><h2 id="detailTitle"></h2></div><button class="btn" id="close">Close</button></div><p class="muted" id="detailMeta"></p><p id="detailDesc"></p><div class="row"><button class="btn primary" id="save">Add to my list</button><a class="btn" id="official" target="_blank" rel="noopener">Official page</a></div><h3>Rate & review</h3><input class="field" id="rating" type="number" min="0" max="10" step=".5" placeholder="Your score (0–10)"><textarea class="field" id="reviewText" rows="3" placeholder="Write a review…"></textarea><button class="btn primary" id="sendReview">Publish review</button><h3>Community discussion</h3><div id="comments"></div><textarea class="field" id="commentText" rows="2" placeholder="Add a comment…"></textarea><button class="btn primary" id="sendComment">Post comment</button><p class="muted" id="modalStatus"></p></div></div>
