@@ -11,7 +11,7 @@ const hostOf = value => { try { return new URL(value).hostname.toLowerCase().rep
 const allowedImage = image => !!image && IMAGE_OK.has(String(image.permission_status || "").toLowerCase()) && !!image.permission_reference && !!image.license_name && !!(image.source_url && image.source_url.startsWith("https://"));
 
 function shell(basePage, body, title, schema) {
-  const head = basePage.slice(0, basePage.indexOf("</head>") + 7);
+  const head = basePage.slice(0, basePage.indexOf("</head>") + 7).replace(/<title>[\s\S]*?<\/title>/i, "");
   const header = (basePage.match(/<header class="wrap top">[\s\S]*?<\/header>/) || [""])[0]
     .replace(/(<a class="pill-link" href="#discover" data-format="COMIC" data-nav="comic">Comics<\/a>)/, '$1<a class="pill-link" href="/shop">Shop</a>')
     .replace(/(<a href="#discover" data-format="COMIC" data-nav="comic" data-menu-close>Comics<\/a>)/, '$1<a href="/shop" data-menu-close>Shop</a>');
