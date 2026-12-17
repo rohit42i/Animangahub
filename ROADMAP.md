@@ -21,9 +21,9 @@ The platform is a discovery product, not a streaming or scan-hosting site.
 
 - [x] Main discovery page and format navigation
 - [x] D1 title format constraint supports COMIC records
-- [x] Jikan anime/manga ingestion code with paging, retry handling and distinct provider IDs
-- [x] Google Books comics/graphic-novel ingestion code
-- [ ] Deploy provider changes and verify first successful Jikan and Google Books runs
+- [x] Tenrai anime/manga ingestion code with paging, retry handling, strict SFW filtering and distinct provider IDs
+- [ ] Deploy Tenrai integration and verify successful scheduled runs
+- [ ] Select a comics metadata provider with compatible commercial-use and storage terms
 - [ ] Populate and inspect real catalogue records
 - [ ] Confirm Manhwa/Manhua classification quality
 - [ ] Improve catalogue pagination and discovery filters
@@ -66,7 +66,7 @@ The platform is a discovery product, not a streaming or scan-hosting site.
 
 ## Current blockers
 
-1. The last live D1 check showed zero titles and four failed legacy AniList sync runs (HTTP 403). New Jikan and Google Books sync code is on this branch but still needs deployment and successful-run verification.
+1. The last live D1 check showed zero titles and four failed legacy AniList sync runs (HTTP 403). Tenrai integration is on this branch but still needs deployment and successful-run verification. Jikan's public API has been discontinued; Google Books was rejected because its terms restrict permanent metadata copies.
 2. Account deletion is request intake only until a protected Supabase server-side deletion credential is configured.
 3. The new admin dashboard and private support inbox need deployment and end-to-end verification.
 4. The final custom .com domain has not been selected or connected.
