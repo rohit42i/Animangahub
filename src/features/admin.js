@@ -202,7 +202,9 @@ async function apiHandler(req, env) {
     const update = {};
     for (const field of allowedFields[table]) if (field in b) update[field] = b[field];
     if (table === "availability" && update.destination_url && !String(update.destination_url).startsWith("https://")) return json({ error: "Official availability links must use HTTPS." }, 400);
-    if (table === "images" && b.permission_status === "approved" && (!b.permission_reference || !b.license_name)) return json({ error: "A permission reference and licence name are required." }, 400);
+    if (table === "images" && b.confirm_permission === true) update.permission_status = "approved";
+    if (table === "images" && update.permission_status === "approved" && (!(b.permission_reference || update.permission_reference) || !(b.license_name || update.license_name))) return json({ error: "A permission reference and licence name are required." }, 400);
+    if (table === "images" && update.source_url && !String(update.source_url).startsWith("https://")) return json({ error: "Image source URLs must use HTTPS." }, 400);
     const item = (await db(env, table + "?id=eq." + encodeURIComponent(id), context.token, "PATCH", update))[0];
     return json({ ok:true, item });
   }
