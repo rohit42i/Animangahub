@@ -1,3 +1,5 @@
+import { handleShopApiRequest } from "./shop-api.js";
+import { handleShopAdminRequest } from "./shop-admin.js";
 const JSON_HEADERS = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" };
 const IMAGE_OK = new Set(["approved", "licensed", "permission_granted", "public_domain"]);
 const OWNER_EMAIL = "rohitbaswaraj@gmail.com";
@@ -154,16 +156,15 @@ async function adminShop(req, env, basePage, pathname) {
   return shell(basePage, layout("Shop administration", "Manage products, categories, retailer programmes and aggregate clicks.", nav + content), "Admin · Shop");
 }
 
-export async function handleShopRequest(req, env, basePage) {
+export async function handleShopRequest(req, env, basePage, adminPage) {
+  const apiResponse = await handleShopApiRequest(req, env);
+  if (apiResponse) return apiResponse;
+  const adminResponse = await handleShopAdminRequest(req, env, adminPage);
+  if (adminResponse) return adminResponse;
   const url = new URL(req.url);
-  const path = url.pathname;
-  if (path === "/shop" || path.startsWith("/shop/")) {
-    try { return await shopPage(req, env, basePage, path); }
+  if (url.pathname === "/shop" || url.pathname.startsWith("/shop/")) {
+    try { return await shopPage(req, env, basePage, url.pathname); }
     catch (error) { return new Response("Shop temporarily unavailable. " + esc(error.message), { status: 503 }); }
-  }
-  if (path === "/admin/shop" || path.startsWith("/admin/shop/")) {
-    try { return await adminShop(req, env, basePage, path); }
-    catch (error) { return new Response("Shop administration temporarily unavailable. " + esc(error.message), { status: 503 }); }
   }
   return null;
 }
