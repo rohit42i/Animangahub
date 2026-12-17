@@ -4,6 +4,9 @@ const get = async (env, path) => {
   if (!r.ok) throw new Error("Sitemap source unavailable");
   return r.json();
 };
+const imageAllowed = image => image && ["approved","licensed","permission_granted","public_domain"].includes(String(image.permission_status || "").toLowerCase()) && image.permission_reference && image.license_name && image.source_url;
+const host = value => { try { return new URL(value).hostname.toLowerCase().replace(/^www\./,""); } catch { return ""; } };
+
 export async function handleSeoRequest(req, env) {
   const url = new URL(req.url);
   if (url.pathname === "/robots.txt") {
@@ -11,21 +14,52 @@ export async function handleSeoRequest(req, env) {
   }
   if (url.pathname !== "/sitemap.xml") return null;
   try {
-    const [works, products, people, characters] = await Promise.all([
-      get(env, "works?select=slug,updated_at&publication_state=eq.published&is_adult=eq.false&blurb_reviewed=eq.true&limit=5000"),
-      get(env, "shop_products?select=slug,image_id,updated_at&status=eq.published&age_suitability=neq.adult&limit=2000"),
-      get(env, "people?select=slug,updated_at&limit=5000"),
-      get(env, "characters?select=slug&limit=5000")
+    const [works, categories] = await Promise.all([
+      get(env, "works?select=id,slug&publication_state=eq.published&is_adult=eq.false&blurb_reviewed=eq.true&limit=5000"),
+      get(env, "shop_categories?select=slug&active=eq.true&limit=200")
     ]);
-    const urls = [
+    const workIds = works.map(x => x.id).filter(Boolean);
+    const inFilter = workIds.length ? "in.(" + workIds.join(",") + ")" : "in.(00000000-0000-0000-0000-000000000000)";
+    const [personLinks, characterLinks] = workIds.length ? await Promise.all([
+      get(env, "work_people?select=person_id&work_id=" + inFilter),
+      get(env, "work_characters?select=character_id&work_id=" + inFilter)
+    ]) : [[], []];
+    const personIds = [...new Set(personLinks.map(x => x.person_id).filter(Boolean))];
+    const characterIds = [...new Set(characterLinks.map(x => x.character_id).filter(Boolean))];
+    const [people, characters] = await Promise.all([
+      personIds.length ? get(env, "people?select=slug&id=in.(" + personIds.join(",") + ")") : [],
+      characterIds.length ? get(env, "characters?select=slug&id=in.(" + characterIds.join(",") + ")") : []
+    ]);
+    const products = await get(env, "shop_products?select=id,slug,image_id,age_suitability&status=eq.published&age_suitability=neq.adult&limit=2000");
+    const productUrls = [];
+    for (const p of products) {
+      if (!p.image_id) continue;
+      const [images, details, links] = await Promise.all([
+        get(env, "images?select=id,permission_status,permission_reference,license_name,source_url&id=eq." + p.image_id + "&limit=1").catch(() => []),
+        get(env, "shop_product_details?select=age_suitability_confirmed&product_id=eq." + p.id + "&limit=1").catch(() => []),
+        get(env, "shop_product_links?select=id,program_id,retailer_domain,destination_url&product_id=eq." + p.id + "&status=eq.active").catch(() => [])
+      ]);
+      if (!imageAllowed(images[0]) || !details[0]?.age_suitability_confirmed || !links.length) continue;
+      let verified = false;
+      for (const link of links) {
+        const [programs, retailers] = await Promise.all([
+          get(env, "affiliate_programs?select=id,status,retailer_domain&id=eq." + link.program_id + "&limit=1").catch(() => []),
+          get(env, "affiliate_retailer_verifications?select=retailer_domain,active&retailer_domain=eq." + encodeURIComponent(link.retailer_domain) + "&active=eq.true&limit=1").catch(() => [])
+        ]);
+        if (programs[0]?.status === "active" && host(link.destination_url) === host("https://" + link.retailer_domain) && host(link.destination_url) === host("https://" + programs[0].retailer_domain) && retailers.length) verified = true;
+      }
+      if (verified) productUrls.push("/shop/" + encodeURIComponent(p.slug));
+    }
+    const paths = [
       "/", "/about", "/faq", "/contact", "/support", "/guidelines", "/copyright", "/terms", "/privacy", "/cookies",
       "/shop", "/anime", "/manga", "/manhwa", "/comics", "/novels", "/affiliate-disclosure", "/accessibility", "/takedown",
-      ...works.map(x => "/title/" + encodeURIComponent(x.slug)),
-      ...people.map(x => "/person/" + encodeURIComponent(x.slug)),
-      ...characters.map(x => "/character/" + encodeURIComponent(x.slug)),
-      ...products.filter(x => x.image_id).map(x => "/shop/" + encodeURIComponent(x.slug))
+      ...categories.map(x => "/shop/category/" + encodeURIComponent(x.slug)),
+      ...works.map(x => x.slug ? "/title/" + encodeURIComponent(x.slug) : null).filter(Boolean),
+      ...people.map(x => x.slug ? "/person/" + encodeURIComponent(x.slug) : null).filter(Boolean),
+      ...characters.map(x => x.slug ? "/character/" + encodeURIComponent(x.slug) : null).filter(Boolean),
+      ...productUrls
     ];
-    const unique = [...new Set(urls)];
+    const unique = [...new Set(paths)];
     const body = '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + unique.map(path => '<url><loc>' + xml(url.origin + path) + '</loc></url>').join("") + "</urlset>";
     return new Response(body, { headers: { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=1800" } });
   } catch {
