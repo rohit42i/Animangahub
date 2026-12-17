@@ -174,7 +174,11 @@ export async function handleShopApiRequest(req, env) {
       const id = decodeURIComponent(programmeMatch[1]), b = await req.json();
       const current = (await db(env, ctx.token, "affiliate_programs?select=approval_reference,terms_reviewed_at,retailer_domain&id=eq." + encodeURIComponent(id) + "&limit=1"))[0];
       if (!current) return json({ error: "Affiliate programme not found." }, 404);
-      if (b.status === "approved" && (!(b.approval_reference || current.approval_reference) || !(b.terms_reviewed_at || current.terms_reviewed_at))) return json({ error: "Record programme approval and terms review before activation." }, 400);
+      if (b.status === "approved") {
+        if (!(b.approval_reference || current.approval_reference) || !(b.terms_reviewed_at || current.terms_reviewed_at)) return json({ error: "Record programme approval and terms review before activation." }, 400);
+        const retailer = await db(env, ctx.token, "affiliate_retailer_verifications?select=retailer_domain&retailer_domain=eq." + encodeURIComponent(hostOf("https://" + current.retailer_domain)) + "&active=eq.true&limit=1");
+        if (!retailer.length) return json({ error: "Verify this official retailer before approving the affiliate programme." }, 400);
+      }
       const allowed = {};
       for (const key of ["name","retailer_domain","terms_url","approval_reference","terms_reviewed_at","status"]) if (key in b) allowed[key] = b[key];
       if (allowed.retailer_domain) allowed.retailer_domain = hostOf("https://" + allowed.retailer_domain);
