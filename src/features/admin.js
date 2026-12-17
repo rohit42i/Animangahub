@@ -64,6 +64,8 @@ async function apiHandler(req, env) {
     const queries = {
       catalogue: "works?select=id,slug,canonical_title,work_type,publication_state,blurb_reviewed,created_at&order=updated_at.desc&limit=100",
       "review-queue": "review_queue?select=id,item_type,candidate_payload,reason,status,confidence,created_at&order=created_at.desc&limit=100",
+      ratings: "work_ratings?select=id,work_id,rating,rating_scale,source_label,checked_at,status&order=created_at.desc&limit=100",
+      spoilers: "work_spoiler_content?select=id,work_id,spoiler_label,status,reviewed_by,reviewed_at,created_at&order=created_at.desc&limit=100",
       takedowns: "takedown_requests?select=id,requester_name,requester_email,target_url,work_id,image_id,description,status,created_at&order=created_at.desc&limit=100",
       sources: "source_configs?select=source_key,display_name,status,enabled,license_url,license_evidence_ref,license_verified_at,commercial_allowed,owner_notes,updated_at&order=display_name.asc",
       "sync-jobs": "sync_jobs?select=id,source_key,job_type,status,items_seen,items_changed,error_count,started_at,finished_at&order=created_at.desc&limit=50",
@@ -73,7 +75,9 @@ async function apiHandler(req, env) {
       people: "people?select=id,slug,name,native_name,created_at&order=created_at.desc&limit=200",
       characters: "characters?select=id,slug,name,native_name,created_at&order=created_at.desc&limit=200",
       genres: "genres?select=id,slug,name&order=name.asc",
-      images: "images?select=id,work_id,person_id,character_id,product_id,source_url,permission_status,license_name,permission_reference&order=created_at.desc&limit=200"
+      images: "images?select=id,work_id,person_id,character_id,product_id,source_url,permission_status,license_name,permission_reference&order=created_at.desc&limit=200",
+      ratings: "work_ratings?select=id,work_id,rating,rating_scale,source_label,checked_at,status&order=created_at.desc&limit=100",
+      spoilers: "work_spoiler_content?select=id,work_id,spoiler_label,status,reviewed_by,reviewed_at,created_at&order=created_at.desc&limit=100"
     };
     if (!queries[kind]) return json({ error: "Unknown admin section." }, 400);
     const items = await db(env, queries[kind], context.token);
@@ -251,8 +255,28 @@ async function apiHandler(req, env) {
   if (path === "/api/admin/catalogue/spoilers" && req.method === "POST") {
     const b = await req.json();
     if (!b.work_id || !String(b.content || "").trim() || !String(b.spoiler_label || "").trim()) return json({ error: "Title, spoiler label and content are required." }, 400);
-    const item = (await db(env, "work_spoiler_content", context.token, "POST", { work_id:b.work_id, content:b.content, spoiler_label:b.spoiler_label, status:"draft", reviewed_by:context.user.id }))[0];
+    const item = (await db(env, "work_spoiler_content", context.token, "POST", { work_id:b.work_id, content:b.content, spoiler_label:b.spoiler_label, status:"draft", reviewed_by:null }))[0];
     return json({ ok:true, item }, 201);
+  }
+  const ratingMatch = path.match(/^\/api\/admin\/catalogue\/ratings\/([^/]+)$/);
+  if (ratingMatch && req.method === "PATCH") {
+    const id = decodeURIComponent(ratingMatch[1]), b = await req.json();
+    if (b.status === "published") {
+      const current = (await db(env, "work_ratings?select=rating_scale,source_label,checked_at& id=eq." + encodeURIComponent(id) + "&limit=1", context.token))[0];
+      if (!current?.rating_scale || !current?.source_label || !current?.checked_at) return json({ error: "Rating source, scale and checked date are required before publishing." }, 400);
+    }
+    const item = (await db(env, "work_ratings?id=eq." + encodeURIComponent(id), context.token, "PATCH", { status: b.status === "published" ? "published" : "draft" }))[0];
+    return json({ ok:true, item });
+  }
+  const spoilerMatch = path.match(/^\/api\/admin\/catalogue\/spoilers\/([^/]+)$/);
+  if (spoilerMatch && req.method === "PATCH") {
+    const id = decodeURIComponent(spoilerMatch[1]), b = await req.json();
+    if (b.status !== "published" && b.status !== "draft") return json({ error: "Invalid spoiler status." }, 400);
+    const current = (await db(env, "work_spoiler_content?select=content,spoiler_label& id=eq." + encodeURIComponent(id) + "&limit=1", context.token))[0];
+    if (!current || !String(current.content||"").trim() || !String(current.spoiler_label||"").trim()) return json({ error: "Spoiler content and label are required." }, 400);
+    const update = b.status === "published" ? { status:"published", reviewed_by:context.user.id, reviewed_at:new Date().toISOString() } : { status:"draft", reviewed_by:null, reviewed_at:null };
+    const item = (await db(env, "work_spoiler_content?id=eq." + encodeURIComponent(id), context.token, "PATCH", update))[0];
+    return json({ ok:true, item });
   }
   const reviewMatch = path.match(/^\/api\/admin\/features\/review-queue\/([^/]+)$/);
   if (reviewMatch && req.method === "PATCH") {
