@@ -51,7 +51,7 @@ export function AdminReviewPage(){
 
 export function AdminSourcesPage(){
  const [sources,setSources]=useState<any[]>([]);const [loading,setLoading]=useState(true);
- useEffect(()=>{if(!supabase){setLoading(false);return}supabase.from("source_configs").select("source_key,display_name,status,enabled,license_url,license_evidence_ref,license_verified_at,commercial_allowed,attribution_text,requests_per_second,owner_notes").order("display_name").then(({data})=>setSources(data??[])).finally(()=>setLoading(false))},[]);
+ useEffect(()=>{let live=true;const load=async()=>{if(!supabase){setLoading(false);return}try{const{data}=await supabase.from("source_configs").select("source_key,display_name,status,enabled,license_url,license_evidence_ref,license_verified_at,commercial_allowed,attribution_text,requests_per_second,owner_notes").order("display_name");if(live)setSources(data??[])}finally{if(live)setLoading(false)}};void load();return()=>{live=false}},[]);
  if(!isSupabaseConfigured)return <EmptyConfig/>;
  return <><span className="eyebrow">SOURCES</span><h1>Source controls</h1><p className="admin-subtitle">Every connector is feature-gated. Commercial sources require owner-recorded written evidence before activation.</p>{loading?<p className="state-message">Loading sources…</p>:<div className="source-grid">{sources.map(s=><article className="source-card" key={s.source_key}><div className="source-card-top"><div><h2>{s.display_name}</h2><small>{s.source_key}</small></div><span className={"status-label "+(s.enabled?"status-on":"")}>{s.status}</span></div><p>{s.owner_notes}</p><div className="source-card-meta"><span>Commercial: {s.commercial_allowed?"Allowed by recorded evidence":"Not approved"}</span><span>Limit: {s.requests_per_second||"Not configured"} req/s</span></div>{s.license_url&&<a href={s.license_url} target="_blank" rel="noopener noreferrer">Current terms ↗</a>}{s.license_evidence_ref&&<small>Evidence: {s.license_evidence_ref}</small>}</article>)}</div>}</>;
 }
@@ -75,14 +75,14 @@ export function AdminSettingsPage(){
 
 export function AdminTakedownsPage(){
  const [items,setItems]=useState<any[]>([]);const [loading,setLoading]=useState(true);
- useEffect(()=>{if(!supabase){setLoading(false);return}supabase.from("takedown_requests").select("id,requester_name,requester_email,target_url,description,status,created_at").order("created_at",{ascending:false}).then(({data})=>setItems(data??[])).finally(()=>setLoading(false))},[]);
+ useEffect(()=>{let live=true;const load=async()=>{if(!supabase){setLoading(false);return}try{const{data}=await supabase.from("takedown_requests").select("id,requester_name,requester_email,target_url,description,status,created_at").order("created_at",{ascending:false});if(live)setItems(data??[])}finally{if(live)setLoading(false)}};void load();return()=>{live=false}},[]);
  if(!isSupabaseConfigured)return <EmptyConfig/>;
  return <><span className="eyebrow">REVIEW</span><h1>Takedown requests</h1><p className="admin-subtitle">Requests are private and visible only to authorized staff.</p>{loading?<p className="state-message">Loading requests…</p>:items.length===0?<p className="state-message">No takedown requests have been submitted.</p>:<div className="admin-record-list">{items.map(x=><article className="admin-record" key={x.id}><div><strong>{x.requester_name}</strong><p>{x.description}</p><small>{x.requester_email} · {x.target_url||"No URL supplied"}</small></div><span className="status-label">{x.status}</span></article>)}</div>}</>;
 }
 
 export function AdminAuditPage(){
  const [items,setItems]=useState<any[]>([]);const [loading,setLoading]=useState(true);
- useEffect(()=>{if(!supabase){setLoading(false);return}supabase.from("audit_log").select("id,actor_email,action,entity_type,entity_id,created_at").order("created_at",{ascending:false}).limit(100).then(({data})=>setItems(data??[])).finally(()=>setLoading(false))},[]);
+ useEffect(()=>{let live=true;const load=async()=>{if(!supabase){setLoading(false);return}try{const{data}=await supabase.from("audit_log").select("id,actor_email,action,entity_type,entity_id,created_at").order("created_at",{ascending:false}).limit(100);if(live)setItems(data??[])}finally{if(live)setLoading(false)}};void load();return()=>{live=false}},[]);
  if(!isSupabaseConfigured)return <EmptyConfig/>;
  return <><span className="eyebrow">SYSTEM</span><h1>Audit log</h1><p className="admin-subtitle">Recent recorded administrative actions.</p>{loading?<p className="state-message">Loading audit log…</p>:items.length===0?<p className="state-message">No audit events recorded yet.</p>:<div className="admin-record-list">{items.map(x=><article className="admin-record" key={x.id}><div><strong>{x.action}</strong><p>{x.entity_type} · {x.entity_id}</p><small>{x.actor_email||"System"} · {new Date(x.created_at).toLocaleString()}</small></div></article>)}</div>}</>;
 }
