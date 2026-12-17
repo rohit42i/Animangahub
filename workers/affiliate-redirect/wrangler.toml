@@ -1,0 +1,10 @@
+name = "animangahub-affiliate-redirect"
+main = "src/index.js"
+compatibility_date = "2026-12-16"
+workers_dev = true
+
+[observability]
+enabled = true
+
+# Configure SUPABASE_URL as a Worker variable and SUPABASE_SERVICE_ROLE_KEY
+# as a Worker secret. Never commit either secret to this repository.
