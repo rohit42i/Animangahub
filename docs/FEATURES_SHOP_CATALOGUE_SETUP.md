@@ -15,7 +15,7 @@ The existing AnimangaHub Worker continues to use its current `SUPABASE_URL`, `SU
 The affiliate redirect Worker is separate:
 
 - `SUPABASE_URL`: non-secret project URL, configured in `workers/affiliate-redirect/wrangler.toml`.
-- `SUPABASE_SERVICE_ROLE_KEY`: Cloudflare Worker secret only. Set with `wrangler secret put SUPABASE_SERVICE_ROLE_KEY --config workers/affiliate-redirect/wrangler.toml`.
+- `SUPABASE_ANON_KEY` and `REDIRECT_SHARED_SECRET`: Cloudflare Worker secret only. Set with `wrangler secret put SUPABASE_ANON_KEY --config workers/affiliate-redirect/wrangler.toml` and `wrangler secret put REDIRECT_SHARED_SECRET --config workers/affiliate-redirect/wrangler.toml`.
 - `AFFILIATE_REDIRECT_BASE`: optional non-secret variable on the main Worker. Defaults to the redirect Worker `workers.dev` host until a custom domain is connected.
 
 Never add affiliate tracking tags, Supabase service-role keys or API secrets to Git, client JavaScript, HTML or browser-readable settings.
@@ -37,7 +37,7 @@ Set `verify_jwt = false` for `submit-takedown` and `verify_jwt = true` for `save
 6. Every active product link must have a matching programme/domain, product identifier and active tag configuration.
 7. Product publication also requires an approved product-specific cover image, confirmed general/teen suitability, a configured disclosure and at least one valid active buy link.
 
-The redirect Worker validates the link server-side, applies the affiliate tag, increments a daily aggregate counter without storing visitor data and responds with a no-referrer 302 redirect.
+The redirect Worker authenticates to its RPC with a Vault-backed shared secret, validates the link server-side, applies the affiliate tag, increments a daily aggregate counter without storing visitor data and responds with a no-referrer 302 redirect.
 
 ## Image permissions
 
