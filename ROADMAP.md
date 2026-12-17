@@ -35,10 +35,10 @@ The platform is a discovery product, not a streaming or scan-hosting site.
 - [x] Password recovery and reset flow implementation
 - [x] D1 profile editor and custom-list API/UI implementation
 - [x] Separate favourites from reading/watching progress
-- [x] Account deletion request intake
-- [ ] Deploy and test all account flows end to end
-- [ ] Configure Supabase allowed redirect URLs
-- [ ] Implement actual Auth-user deletion with a protected Supabase server-side credential
+- [x] Protected Supabase Edge Function for Auth-user deletion
+- [x] D1 personal-data cleanup and contribution anonymisation on deletion
+- [ ] Test account deletion end to end with a non-admin test account
+- [ ] Configure Supabase allowed redirect URLs for password recovery
 
 ## Phase 4 — Community and moderation
 
@@ -67,7 +67,7 @@ The platform is a discovery product, not a streaming or scan-hosting site.
 ## Current blockers
 
 1. The last live D1 check showed zero titles and four failed legacy AniList sync runs (HTTP 403). Tenrai integration is on this branch but still needs deployment and successful-run verification. Jikan's public API has been discontinued; Google Books was rejected because its terms restrict permanent metadata copies.
-2. Account deletion is request intake only until a protected Supabase server-side deletion credential is configured.
+2. Account deletion is implemented through a protected Supabase Edge Function but still needs an end-to-end test with a non-admin account.
 3. The new admin dashboard and private support inbox need deployment and end-to-end verification.
 4. The final custom .com domain has not been selected or connected.
 5. Legal review and final accessibility/security checks remain outstanding.
