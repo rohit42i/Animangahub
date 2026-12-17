@@ -44,15 +44,15 @@ async function validatePublish(env, token, productId) {
   if (!(await disclosureConfigured(env, token))) throw new Error("Configure the affiliate disclosure before publishing.");
   const links = await db(env, token, "shop_product_links?select=id,program_id,retailer_domain,destination_url,status&product_id=eq." + encodeURIComponent(productId) + "&status=eq.active");
   if (!links.length) throw new Error("At least one active buy link is required.");
-  let valid = false;
+  let validCount = 0;
   for (const link of links) {
     const programs = await db(env, token, "verified_affiliate_programs?select=id,retailer_domain,status,tag_configured&id=eq." + encodeURIComponent(link.program_id) + "&limit=1").catch(() => []);
     const program = programs[0];
     const metadata = await db(env, token, "shop_link_metadata?select=product_identifier&link_id=eq." + encodeURIComponent(link.id) + "&limit=1").catch(() => []);
     const verifications = await db(env, token, "verified_retailer_domains?select=retailer_domain&retailer_domain=eq." + encodeURIComponent(link.retailer_domain) + "&limit=1").catch(() => []);
-    if (program?.status === "active" && program.tag_configured && metadata[0]?.product_identifier && hostOf(link.destination_url) === hostOf("https://" + link.retailer_domain) && hostOf(link.retailer_domain) === hostOf("https://" + program.retailer_domain) && verifications.length) valid = true;
+    if (program?.status === "active" && program.tag_configured && metadata[0]?.product_identifier && hostOf(link.destination_url) === hostOf("https://" + link.retailer_domain) && hostOf(link.retailer_domain) === hostOf("https://" + program.retailer_domain) && verifications.length) validCount++;
   }
-  if (!valid) throw new Error("An active buy link must match an approved affiliate programme and verified official retailer.");
+  if (!validCount || validCount !== links.length) throw new Error("Every active buy link must match a configured affiliate programme and verified official retailer.");
 }
 export async function handleShopApiRequest(req, env) {
   const url = new URL(req.url), path = url.pathname;
@@ -67,6 +67,11 @@ export async function handleShopApiRequest(req, env) {
     if (path === "/api/admin/shop/products" && req.method === "POST") {
       const b = await req.json(), title = String(b.title || "").trim(), productSlug = String(b.slug || "").trim();
       if (!title || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(productSlug)) return json({ error: "Enter a title and valid URL slug." }, 400);
+      if (b.manual_price !== "" && b.manual_price != null && (!b.price_checked_at || !b.currency)) return json({ error: "A manual price requires a currency and price-checked date." }, 400);
+      if (Array.isArray(b.related_work_ids) && b.related_work_ids.length) {
+        const related = await db(env, ctx.token, "works?select=id&publication_state=eq.published&is_adult=eq.false&id=in.(" + b.related_work_ids.join(",") + ")");
+        if (related.length !== b.related_work_ids.length) return json({ error: "Related titles must be existing published non-adult catalogue works." }, 400);
+      }
       const product = (await db(env, ctx.token, "shop_products", "POST", {
         slug: productSlug, title, description: String(b.description || "").slice(0, 5000),
         category_id: b.category_id || null, image_id: b.image_id || null,
@@ -98,6 +103,14 @@ export async function handleShopApiRequest(req, env) {
       if (!current) return json({ error: "Product not found." }, 404);
       const update = {};
       for (const key of ["slug","title","description","category_id","image_id","age_suitability","manual_price","currency","price_checked_at"]) if (key in b) update[key] = b[key];
+      const nextPrice = "manual_price" in b ? b.manual_price : current.manual_price;
+      const nextCurrency = "currency" in b ? b.currency : current.currency;
+      const nextChecked = "price_checked_at" in b ? b.price_checked_at : current.price_checked_at;
+      if (nextPrice !== "" && nextPrice != null && (!nextCurrency || !nextChecked)) return json({ error: "A manual price requires a currency and price-checked date." }, 400);
+      if (Array.isArray(b.related_work_ids) && b.related_work_ids.length) {
+        const related = await db(env, ctx.token, "works?select=id&publication_state=eq.published&is_adult=eq.false&id=in.(" + b.related_work_ids.join(",") + ")");
+        if (related.length !== b.related_work_ids.length) return json({ error: "Related titles must be existing published non-adult catalogue works." }, 400);
+      }
       if (b.status === "published") await validatePublish(env, ctx.token, id);
       if (["draft","published","archived"].includes(b.status)) update.status = b.status;
       update.updated_at = new Date().toISOString();
