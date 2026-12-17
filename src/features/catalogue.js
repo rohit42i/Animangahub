@@ -10,7 +10,7 @@ const imageFor = async (env, id) => {
   if (!id) return null;
   const items = await get(env, "images?select=id,source_url,storage_path,permission_status,attribution&id=eq." + encodeURIComponent(id) + "&limit=1").catch(() => []);
   const item = items[0];
-  return item && IMAGE_OK.has(String(item.permission_status || "").toLowerCase()) && (item.source_url || item.storage_path) ? item : null;
+  return item && IMAGE_OK.has(String(item.permission_status || "").toLowerCase()) && item.permission_reference && item.license_name && item.source_url?.startsWith("https://") ? item : null;
 };
 const imageMarkup = (image, alt, cls = "cover") => image?.source_url
   ? '<div class="' + cls + '"><img loading="lazy" src="' + esc(image.source_url) + '" alt="' + esc(alt) + '"></div>'
@@ -34,7 +34,7 @@ async function titlePage(env, basePage, slug) {
   if (!work) return new Response("Title not found", { status: 404 });
   const [cover, banners, alt, genres, peopleLinks, charLinks, studiosLinks, relations, availability, trailers, ratings, spoiler, editions, chapters, volumes, episodes] = await Promise.all([
     imageFor(env, (await get(env, "images?select=id&work_id=eq." + work.id + "&is_primary=eq.true&limit=1").catch(() => []))[0]?.id),
-    get(env, "images?select=id,source_url,storage_path,permission_status,attribution&work_id=eq." + work.id + "&is_primary=eq.false&limit=10").catch(() => []),
+    get(env, "images?select=id,source_url,storage_path,permission_status,permission_reference,license_name,attribution&work_id=eq." + work.id + "&is_primary=eq.false&limit=10").catch(() => []),
     get(env, "alt_titles?select=title,language,title_type&work_id=eq." + work.id),
     get(env, "work_genres?select=genres(name,slug)&work_id=eq." + work.id).catch(() => []),
     get(env, "work_people?select=role,character_name,people(id,slug,name)&work_id=eq." + work.id).catch(() => []),
@@ -50,7 +50,7 @@ async function titlePage(env, basePage, slug) {
     get(env, "volumes?select=id&work_id=eq." + work.id).catch(() => []),
     get(env, "episodes?select=id&work_id=eq." + work.id).catch(() => [])
   ]);
-  const validBanners = banners.filter(x => IMAGE_OK.has(String(x.permission_status || "").toLowerCase()) && x.source_url);
+  const validBanners = banners.filter(x => IMAGE_OK.has(String(x.permission_status || "").toLowerCase()) && x.permission_reference && x.license_name && x.source_url?.startsWith("https://"));
   const relatedIds = relations.map(x => x.to_work_id).filter(Boolean);
   const related = relatedIds.length ? await get(env, "works?select=slug,canonical_title,work_type,publication_year&publication_state=eq.published&is_adult=eq.false&id=in.(" + relatedIds.join(",") + ")").catch(() => []) : [];
   const available = availability.filter(x => {
