@@ -177,6 +177,31 @@ async function apiHandler(req, env) {
     const item = (await db(env, table + "?id=eq." + encodeURIComponent(id), context.token, "PATCH", update))[0];
     return json({ ok:true, item });
   }
+  if (path === "/api/admin/catalogue/studios" && req.method === "POST") {
+    const b = await req.json();
+    if (!b.name || !b.slug || !["studio","publisher","label","author_group"].includes(b.entity_type)) return json({ error:"Name, slug and valid entity type are required." },400);
+    const item = (await db(env,"studios_publishers",context.token,"POST",{name:b.name,slug:b.slug,entity_type:b.entity_type,website_url:b.website_url||null,country:b.country||null}))[0];
+    return json({ok:true,item},201);
+  }
+  if (path === "/api/admin/catalogue/relations" && req.method === "POST") {
+    const b = await req.json(), workId = b.work_id;
+    if (!workId || !(await db(env,"works?select=id&id=eq."+encodeURIComponent(workId)+"&limit=1",context.token)).length) return json({error:"A valid work ID is required."},400);
+    const mapping = {
+      person: ["work_people",{work_id:workId,person_id:b.entity_id,role:b.role||null,character_name:b.character_name||null}],
+      character: ["work_characters",{work_id:workId,character_id:b.entity_id,role:b.role||null,voice_person_id:b.voice_person_id||null}],
+      genre: ["work_genres",{work_id:workId,genre_id:b.entity_id}],
+      studio: ["work_studios_publishers",{work_id:workId,entity_id:b.entity_id,role:b.role||null}],
+      related: ["work_relations",{from_work_id:workId,to_work_id:b.entity_id,relation_type:b.relation_type||"related"}],
+      alt_title: ["alt_titles",{work_id:workId,title:b.title,language:b.language||null,title_type:b.title_type||"alternative",source_key:"manual"}],
+      trailer: ["trailers",{work_id:workId,provider:"youtube",video_id:b.video_id,title:b.title||"Official trailer",thumbnail_url:b.thumbnail_url||null,official_channel:b.official_channel===true}]
+    };
+    const entry = mapping[b.kind];
+    if (!entry) return json({error:"Unsupported relationship type."},400);
+    if (b.kind === "trailer" && (b.official_channel !== true || !/^[A-Za-z0-9_-]{6,20}$/.test(String(b.video_id||"")))) return json({error:"Only confirmed official YouTube trailers can be added."},400);
+    if (b.kind !== "alt_title" && b.kind !== "trailer" && !b.entity_id) return json({error:"Related entity ID is required."},400);
+    const item = (await db(env,entry[0],context.token,"POST",entry[1]))[0];
+    return json({ok:true,item},201);
+  }
   if (path === "/api/admin/catalogue/editions" && req.method === "POST") {
     const b = await req.json();
     if (!b.work_id || !b.edition_type) return json({ error: "Work ID and edition type are required." }, 400);
