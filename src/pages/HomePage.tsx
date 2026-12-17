@@ -1,4 +1,4 @@
-import {useEffect,useState} from "react";import {Link} from "react-router-dom";import {ArrowRight,ChevronLeft,ChevronRight,Sparkles} from "lucide-react";import {getFeaturedWorks,getWorks} from "../lib/catalog";import type {Work} from "../lib/supabase";import TitleCard from "../components/TitleCard";import Seo from "../components/Seo";
+import {useEffect,useState} from "react";import {Link} from "react-router-dom";import {ArrowRight,ChevronLeft,ChevronRight} from "lucide-react";import {getFeaturedWorks,getWorks} from "../lib/catalog";import type {Work} from "../lib/supabase";import TitleCard from "../components/TitleCard";import Seo from "../components/Seo";
 const cats=[["Anime","anime","Stories brought to the screen"],["Manga","manga","Japanese comics and graphic stories"],["Manhwa","manhwa","Korean comics and webtoons"],["Comics","comics","Comics from around the world"],["Novels","novels","Light novels and written fiction"]];
 export default function HomePage(){
  const[featured,setFeatured]=useState<Work[]>([]),[latest,setLatest]=useState<Work[]>([]),[loading,setLoading]=useState(true),[error,setError]=useState(""),[active,setActive]=useState(0);
