@@ -68,7 +68,11 @@ async function apiHandler(req, env) {
       takedowns: "takedown_requests?select=id,requester_name,requester_email,target_url,work_id,image_id,description,status,created_at&order=created_at.desc&limit=100",
       sources: "source_configs?select=source_key,display_name,status,enabled,license_url,license_evidence_ref,license_verified_at,commercial_allowed,owner_notes,updated_at&order=display_name.asc",
       settings: "site_settings?select=key,value,is_public,updated_at&order=key.asc",
-      audit: "audit_log?select=actor_email,action,entity_type,entity_id,created_at&order=created_at.desc&limit=200"
+      audit: "audit_log?select=actor_email,action,entity_type,entity_id,created_at&order=created_at.desc&limit=200",
+      people: "people?select=id,slug,name,native_name,created_at&order=created_at.desc&limit=200",
+      characters: "characters?select=id,slug,name,native_name,created_at&order=created_at.desc&limit=200",
+      genres: "genres?select=id,slug,name&order=name.asc",
+      images: "images?select=id,work_id,person_id,character_id,product_id,source_url,permission_status,license_name,permission_reference&order=created_at.desc&limit=200"
     };
     if (!queries[kind]) return json({ error: "Unknown admin section." }, 400);
     const items = await db(env, queries[kind], context.token);
@@ -87,6 +91,120 @@ async function apiHandler(req, env) {
     }
     await db(env, "takedown_requests?id=eq." + encodeURIComponent(id), context.token, "PATCH", { status, resolved_at: status === "actioned" || status === "rejected" ? new Date().toISOString() : null });
     return json({ ok: true });
+  }
+  const sourceMatch = path.match(/^\/api\/admin\/features\/sources\/([^/]+)$/);
+  if (sourceMatch && req.method === "PATCH") {
+    if (!context.owner) return json({ error: "Owner access required." }, 403);
+    const key = decodeURIComponent(sourceMatch[1]), b = await req.json();
+    const current = (await db(env, "source_configs?select=*&source_key=eq." + encodeURIComponent(key) + "&limit=1", context.token))[0];
+    if (!current) return json({ error: "Source not found." }, 404);
+    const next = { ...current };
+    for (const field of ["status","enabled","license_url","license_evidence_ref","license_verified_at","commercial_allowed","attribution_text","requests_per_second","max_daily_requests","owner_notes"]) if (field in b) next[field] = b[field];
+    if (next.enabled === true) {
+      if (!next.license_evidence_ref || !next.license_verified_at || next.commercial_allowed !== true) return json({ error: "Record licence evidence, verification date and commercial-use permission before enabling." }, 400);
+      if (key === "open_library" && (!b.user_agent || b.user_agent.length < 12 || !b.contact_email || !b.contact_email.includes("@"))) return json({ error: "Open Library requires a descriptive User-Agent and contact email." }, 400);
+      if (key === "anilist" && !/revenue.*threshold.*confirmed/i.test(next.owner_notes || "") && next.commercial_allowed !== true) return json({ error: "Record commercial permission or the applicable revenue-threshold confirmation." }, 400);
+      next.status = "active";
+    } else {
+      next.enabled = false;
+      next.status = "off";
+    }
+    const update = {};
+    for (const field of ["status","enabled","license_url","license_evidence_ref","license_verified_at","commercial_allowed","attribution_text","requests_per_second","max_daily_requests","owner_notes"]) update[field] = next[field];
+    await db(env, "source_configs?source_key=eq." + encodeURIComponent(key), context.token, "PATCH", update);
+    return json({ ok: true, enabled: next.enabled, status: next.status });
+  }
+  const sourceRun = path.match(/^\/api\/admin\/features\/sources\/([^/]+)\/run$/);
+  if (sourceRun && req.method === "POST") {
+    if (!context.owner) return json({ error: "Owner access required." }, 403);
+    const key = decodeURIComponent(sourceRun[1]);
+    const current = (await db(env, "source_configs?select=*&source_key=eq." + encodeURIComponent(key) + "&limit=1", context.token))[0];
+    if (!sourceIsRunnable(current, { userAgent: current?.owner_notes, contactDetails: current?.owner_notes })) return json({ error: "Source is disabled or its licence evidence and required configuration are incomplete." }, 409);
+    return json({ ok: false, status: "stub", message: "This connector is a stub. No source sync has been run." }, 501);
+  }
+  const settingMatch = path.match(/^\/api\/admin\/features\/settings\/([^/]+)$/);
+  if (settingMatch && req.method === "PATCH") {
+    if (!context.owner) return json({ error: "Owner access required." }, 403);
+    const key = decodeURIComponent(settingMatch[1]);
+    const allowed = ["affiliate_disclosure","privacy_effective_date","terms_effective_date","cookie_policy_date","takedown_contact","cookie_settings","feature_flags"];
+    if (!allowed.includes(key)) return json({ error: "Setting is not editable through this endpoint." }, 400);
+    const b = await req.json();
+    const value = b.value;
+    if (value === undefined) return json({ error: "A setting value is required." }, 400);
+    const existing = await db(env, "site_settings?select=key&key=eq." + encodeURIComponent(key) + "&limit=1", context.token);
+    if (existing.length) await db(env, "site_settings?key=eq." + encodeURIComponent(key), context.token, "PATCH", { value, is_public: key === "affiliate_disclosure" });
+    else await db(env, "site_settings", context.token, "POST", { key, value, is_public: key === "affiliate_disclosure" });
+    return json({ ok: true });
+  }
+  if (path === "/api/admin/catalogue/titles" && req.method === "POST") {
+    const b = await req.json(), title = String(b.canonical_title || "").trim(), titleSlug = String(b.slug || "").trim();
+    if (!title || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(titleSlug)) return json({ error: "A title and valid slug are required." }, 400);
+    const item = (await db(env, "works", context.token, "POST", {
+      slug: titleSlug, canonical_title: title, native_title: b.native_title || null,
+      description: String(b.description || "").slice(0,8000), original_blurb: String(b.original_blurb || "").slice(0,2000),
+      blurb_reviewed: b.blurb_reviewed === true, blurb_ai_generated: b.blurb_ai_generated === true,
+      spoiler_risk: b.spoiler_risk || "none", work_type: b.work_type || "other", format: b.format || null,
+      status: b.status || "unknown", publication_year: b.publication_year || null,
+      age_rating: b.age_rating || null, is_adult: b.is_adult === true, publication_state: "draft"
+    }))[0];
+    return json({ ok: true, item }, 201);
+  }
+  const titleMatch = path.match(/^\/api\/admin\/catalogue\/titles\/([^/]+)$/);
+  if (titleMatch && req.method === "PATCH") {
+    const id = decodeURIComponent(titleMatch[1]), b = await req.json();
+    if (b.publication_state === "published") {
+      if (b.blurb_reviewed !== true) return json({ error: "A reviewed spoiler-free blurb is required before publishing." }, 400);
+      const images = await db(env, "images?select=id,permission_status,permission_reference,license_name&work_id=eq." + encodeURIComponent(id), context.token);
+      if (!images.some(x => ["approved","licensed","permission_granted","public_domain"].includes(String(x.permission_status||"").toLowerCase()) && x.permission_reference && x.license_name)) return json({ error: "A permitted image with a permission record is required before publishing." }, 400);
+      if (b.is_adult === true) return json({ error: "Adult works cannot be published in the public catalogue." }, 400);
+    }
+    const allowed = ["canonical_title","native_title","description","original_blurb","blurb_reviewed","blurb_ai_generated","spoiler_risk","work_type","format","status","publication_year","season","season_year","origin_language","age_rating","is_adult","publication_state","featured"];
+    const update = {};
+    for (const key of allowed) if (key in b) update[key] = b[key];
+    const item = (await db(env, "works?id=eq." + encodeURIComponent(id), context.token, "PATCH", update))[0];
+    return json({ ok: true, item });
+  }
+  const catalogueKinds = { people: ["people", ["name","native_name","biography","slug"]], characters: ["characters", ["name","native_name","description","slug"]], genres: ["genres", ["name","slug"]] };
+  const catalogueMatch = path.match(/^\/api\/admin\/catalogue\/(people|characters|genres)$/);
+  if (catalogueMatch && req.method === "POST") {
+    const [table, fields] = catalogueKinds[catalogueMatch[1]], b = await req.json(), data = {};
+    for (const field of fields) if (field in b) data[field] = b[field];
+    if (!data.name || !data.slug) return json({ error: "Name and slug are required." }, 400);
+    const item = (await db(env, table, context.token, "POST", data))[0];
+    return json({ ok: true, item }, 201);
+  }
+  if (path === "/api/admin/catalogue/images" && req.method === "POST") {
+    const b = await req.json();
+    if (!b.permission_reference || !b.license_name || (!b.source_url && !b.storage_path)) return json({ error: "A source or storage path, licence and permission reference are required." }, 400);
+    if (b.source_url && !String(b.source_url).startsWith("https://")) return json({ error: "Image source URLs must use HTTPS." }, 400);
+    const approved = b.confirm_permission === true;
+    const item = (await db(env, "images", context.token, "POST", {
+      work_id: b.work_id || null, person_id: b.person_id || null, character_id: b.character_id || null, product_id: b.product_id || null,
+      source_url: b.source_url || null, storage_path: b.storage_path || null, source_key: b.source_key || "manual",
+      license_name: b.license_name, license_url: b.license_url || null, attribution: b.attribution || null,
+      permission_reference: b.permission_reference, permission_status: approved ? "approved" : "unknown",
+      is_primary: b.is_primary === true
+    }))[0];
+    return json({ ok: true, item }, 201);
+  }
+  if (path === "/api/admin/catalogue/ratings" && req.method === "POST") {
+    const b = await req.json();
+    if (!b.work_id || !b.rating_scale || !b.source_label || !b.checked_at) return json({ error: "Rating source, scale, date and title are required." }, 400);
+    const item = (await db(env, "work_ratings", context.token, "POST", { work_id:b.work_id, rating:Number(b.rating), rating_scale:b.rating_scale, source_label:b.source_label, source_url:b.source_url || null, checked_at:b.checked_at, status:"draft" }))[0];
+    return json({ ok:true, item }, 201);
+  }
+  if (path === "/api/admin/catalogue/spoilers" && req.method === "POST") {
+    const b = await req.json();
+    if (!b.work_id || !String(b.content || "").trim() || !String(b.spoiler_label || "").trim()) return json({ error: "Title, spoiler label and content are required." }, 400);
+    const item = (await db(env, "work_spoiler_content", context.token, "POST", { work_id:b.work_id, content:b.content, spoiler_label:b.spoiler_label, status:"draft", reviewed_by:context.user.id }))[0];
+    return json({ ok:true, item }, 201);
+  }
+  const reviewMatch = path.match(/^\/api\/admin\/features\/review-queue\/([^/]+)$/);
+  if (reviewMatch && req.method === "PATCH") {
+    const id = decodeURIComponent(reviewMatch[1]), b = await req.json();
+    if (!["pending","reviewing","accepted","rejected","merged"].includes(b.status)) return json({ error: "Invalid review status." }, 400);
+    await db(env, "review_queue?id=eq." + encodeURIComponent(id), context.token, "PATCH", { status:b.status, reviewed_by:context.user.id, reviewed_at:new Date().toISOString() });
+    return json({ ok:true });
   }
   return json({ error: "Not found." }, 404);
 }
