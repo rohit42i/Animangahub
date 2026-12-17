@@ -1,3 +1,4 @@
+import { renderAdminPage } from "./admin-layout.js";
 import { sourceIsRunnable } from "./sources.js";
 
 const OWNER = "rohitbaswaraj@gmail.com";
@@ -96,7 +97,6 @@ export async function handleAdminFeatureRequest(req, env, adminPage) {
   const kind = map[path];
   if (!kind) return null;
   const name = kind.replace(/-/g, " ").replace(/\b\w/g, x => x.toUpperCase());
-  const html = adminShell(adminPage, name, panels[kind]).replace("</body>", routeScript(kind) + "</body>");
-  return new Response(html, { headers: { "Content-Type": "text/html;charset=utf-8", "X-Frame-Options": "DENY", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "strict-origin-when-cross-origin" } });
+  return renderAdminPage(adminPage, name, panels[kind], routeScript(kind));
 }
 function escID() { return "__id__"; }
