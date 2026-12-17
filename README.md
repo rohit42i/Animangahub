@@ -42,9 +42,9 @@ The contact page includes a private request form for account, privacy, copyright
 - `GET/POST/DELETE /api/me/favorites`
 - `GET/POST /api/me/collections` and collection item routes
 - `GET/POST /api/me/library`
-- `POST /api/me/delete-request`
+- `POST /api/me/delete-account`
 - `POST /api/reports`
-- Admin-only: `/api/admin/*` and `/admin`
+- Admin-only: `/api/admin/*` (stats, sync, sync history, reports and private support inbox) and `/admin`
 
 POST/PATCH endpoints requiring an account use `Authorization: Bearer <Supabase access token>`. The Worker validates tokens with Supabase Auth's `/auth/v1/user` endpoint; it never trusts a user ID supplied by the browser. Admin routes additionally check the verified account email against the private `ADMIN_EMAILS` Worker secret.
 
