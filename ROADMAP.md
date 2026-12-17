@@ -13,14 +13,15 @@ The platform is a discovery product, not a streaming or scan-hosting site.
 - [x] About, FAQ, Contact, Support, Guidelines, Copyright, Terms, Privacy and Cookies pages
 - [x] Grouped footer and public information navigation
 - [x] Information pages and sitemap routes
-- [ ] Private contact route for account, privacy and copyright requests
+- [x] Private contact form and D1-backed support inbox implementation
+- [ ] Deploy and verify private support submission and admin-only visibility
 - [ ] Legal review before broad public launch
 
 ## Phase 2 — Discovery catalogue
 
 - [x] Main discovery page and format navigation
 - [x] D1 title format constraint supports COMIC records
-- [x] Jikan anime/manga ingestion code with paging and retry handling
+- [x] Jikan anime/manga ingestion code with paging, retry handling and distinct provider IDs
 - [x] Google Books comics/graphic-novel ingestion code
 - [ ] Deploy provider changes and verify first successful Jikan and Google Books runs
 - [ ] Populate and inspect real catalogue records
@@ -32,9 +33,8 @@ The platform is a discovery product, not a streaming or scan-hosting site.
 
 - [x] Supabase email/password authentication
 - [x] Password recovery and reset flow implementation
-- [x] D1 profiles, collections and progress schema
-- [x] Profile editor and custom-list API/UI implementation
-- [x] Separate favourites API/UI implementation
+- [x] D1 profile editor and custom-list API/UI implementation
+- [x] Separate favourites from reading/watching progress
 - [x] Account deletion request intake
 - [ ] Deploy and test all account flows end to end
 - [ ] Configure Supabase allowed redirect URLs
@@ -46,9 +46,9 @@ The platform is a discovery product, not a streaming or scan-hosting site.
 - [x] Report submission for titles and comments
 - [x] Moderation queue and admin dashboard implementation
 - [x] Admin audit log and per-user action rate-limit schema
-- [ ] Configure the private ADMIN_EMAILS Worker secret
+- [x] Private ADMIN_EMAILS Worker secret configured for the project owner account
 - [ ] Deploy and verify admin-only access and moderation actions
-- [ ] Add content hiding/removal controls and full abuse review process
+- [ ] Verify content hiding/removal and abuse controls
 - [ ] Add review reporting UI and spoiler controls
 - [ ] Confirm rate limits under real traffic before opening community broadly
 
@@ -61,16 +61,16 @@ The platform is a discovery product, not a streaming or scan-hosting site.
 - [ ] Choose and connect the new 6–9 letter .com domain
 - [ ] Verify every sitemap URL and search-engine access on final domain
 - [ ] Add per-title metadata and structured data
-- [ ] Complete private support contact and legal review
+- [ ] Complete legal review
 - [ ] Run mobile, accessibility, security and end-to-end checks
 
 ## Current blockers
 
-1. The last live D1 check showed zero titles and four failed legacy AniList sync runs (HTTP 403). New Jikan and Google Books sync code has been written on the launch-readiness branch but still needs deployment and successful-run verification.
-2. Admin access requires the private ADMIN_EMAILS Worker secret.
-3. Account deletion is request intake only until a protected Supabase server-side deletion credential is configured.
-4. Private support/copyright contact and legal review remain outstanding.
-5. The final custom .com domain has not been selected or connected.
+1. The last live D1 check showed zero titles and four failed legacy AniList sync runs (HTTP 403). New Jikan and Google Books sync code is on this branch but still needs deployment and successful-run verification.
+2. Account deletion is request intake only until a protected Supabase server-side deletion credential is configured.
+3. The new admin dashboard and private support inbox need deployment and end-to-end verification.
+4. The final custom .com domain has not been selected or connected.
+5. Legal review and final accessibility/security checks remain outstanding.
 
 ## Verification rule
 
