@@ -235,7 +235,9 @@ begin
     select 1 from public.images i
     where i.id = v.image_id
       and lower(i.permission_status) = 'approved'
+      and i.product_id = v.product_id
       and i.permission_reference is not null
+      and i.license_name is not null
   ) then raise exception 'Image permission unavailable'; end if;
 
   select coalesce(value #>> '{}', value->>'text', value->>'disclosure', '')
