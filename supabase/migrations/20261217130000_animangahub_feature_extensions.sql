@@ -234,7 +234,7 @@ begin
   if not exists (
     select 1 from public.images i
     where i.id = v.image_id
-      and lower(i.permission_status) in ('approved','licensed','permission_granted','public_domain')
+      and lower(i.permission_status) = 'approved'
       and i.permission_reference is not null
   ) then raise exception 'Image permission unavailable'; end if;
 
