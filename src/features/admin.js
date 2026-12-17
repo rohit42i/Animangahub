@@ -205,10 +205,13 @@ async function apiHandler(req, env) {
   if (titleMatch && req.method === "PATCH") {
     const id = decodeURIComponent(titleMatch[1]), b = await req.json();
     if (b.publication_state === "published") {
-      if (b.blurb_reviewed !== true) return json({ error: "A reviewed spoiler-free blurb is required before publishing." }, 400);
+      const current = (await db(env, "works?select=original_blurb,blurb_reviewed,is_adult&id=eq." + encodeURIComponent(id) + "&limit=1", context.token))[0];
+      const reviewed = b.blurb_reviewed === true || current?.blurb_reviewed === true;
+      const blurb = String(b.original_blurb || current?.original_blurb || "").trim();
+      if (!reviewed || !blurb) return json({ error: "A non-empty spoiler-free blurb must be reviewed by an editor before publishing." }, 400);
       const images = await db(env, "images?select=id,permission_status,permission_reference,license_name&work_id=eq." + encodeURIComponent(id), context.token);
       if (!images.some(x => ["approved","licensed","permission_granted","public_domain"].includes(String(x.permission_status||"").toLowerCase()) && x.permission_reference && x.license_name)) return json({ error: "A permitted image with a permission record is required before publishing." }, 400);
-      if (b.is_adult === true) return json({ error: "Adult works cannot be published in the public catalogue." }, 400);
+      if (b.is_adult === true || current?.is_adult === true) return json({ error: "Adult works cannot be published in the public catalogue." }, 400);
     }
     const allowed = ["canonical_title","native_title","description","original_blurb","blurb_reviewed","blurb_ai_generated","spoiler_risk","work_type","format","status","publication_year","season","season_year","origin_language","age_rating","is_adult","publication_state","featured"];
     const update = {};
