@@ -24,6 +24,7 @@ The platform is a discovery and personal-library product, not a streaming or sca
 ## Phase 2 — Discovery catalogue
 
 - [x] Main discovery page and format navigation
+- [x] D1 title format constraint expanded to support COMIC records
 - [x] Search and title detail interface
 - [x] Anime and manga catalogue sync implementation using Jikan
 - [ ] Verify successful scheduled sync and populate catalogue (current D1 count: 0 at last inspection)
