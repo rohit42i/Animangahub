@@ -101,9 +101,13 @@ async function apiHandler(req, env) {
     const next = { ...current };
     for (const field of ["status","enabled","license_url","license_evidence_ref","license_verified_at","commercial_allowed","attribution_text","requests_per_second","max_daily_requests","owner_notes"]) if (field in b) next[field] = b[field];
     if (next.enabled === true) {
-      if (!next.license_evidence_ref || !next.license_verified_at || next.commercial_allowed !== true) return json({ error: "Record licence evidence, verification date and commercial-use permission before enabling." }, 400);
-      if (key === "open_library" && (!b.user_agent || b.user_agent.length < 12 || !b.contact_email || !b.contact_email.includes("@"))) return json({ error: "Open Library requires a descriptive User-Agent and contact email." }, 400);
-      if (key === "anilist" && !/revenue.*threshold.*confirmed/i.test(next.owner_notes || "") && next.commercial_allowed !== true) return json({ error: "Record commercial permission or the applicable revenue-threshold confirmation." }, 400);
+      if (!next.license_evidence_ref || !next.license_verified_at) return json({ error: "Record licence evidence and its verification date before enabling." }, 400);
+      if (key === "open_library") {
+        if (!b.user_agent || b.user_agent.length < 12 || !b.contact_email || !b.contact_email.includes("@")) return json({ error: "Open Library requires a descriptive User-Agent and contact email." }, 400);
+        next.owner_notes = [next.owner_notes || "", "User-Agent: " + b.user_agent, "Contact: " + b.contact_email].filter(Boolean).join("\n");
+      }
+      if (key === "anilist" && next.commercial_allowed !== true && !/revenue.*threshold.*confirmed/i.test(next.owner_notes || "")) return json({ error: "Record commercial permission or the applicable revenue-threshold confirmation." }, 400);
+      if (["jikan","tmdb","mangadex","myanimelist"].includes(key) && !/exact production licence confirmed/i.test(next.owner_notes || "")) return json({ error: "Record confirmation of a valid production licence for this exact use." }, 400);
       next.status = "active";
     } else {
       next.enabled = false;
