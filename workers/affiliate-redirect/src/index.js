@@ -29,7 +29,7 @@ export default {
         return new Response("This retailer link is unavailable.", { status: 404, headers: { "Cache-Control": "no-store" } });
       }
       destination.searchParams.set(String(data.tracking_parameter), data.tag_value);
-      return Response.redirect(destination.toString(), 302);
+      return new Response(null, { status: 302, headers: { Location: destination.toString(), "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" } });
     } catch {
       return new Response("This retailer link is temporarily unavailable.", { status: 503, headers: { "Cache-Control": "no-store" } });
     }
