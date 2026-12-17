@@ -68,7 +68,12 @@ async function productImage(env, imageId) {
 }
 async function productLinks(env, productId) {
   const links = await rows(env, "shop_product_links?select=id,program_id,retailer_domain,status&product_id=eq." + encodeURIComponent(productId) + "&status=eq.active");
-  return links;
+  const valid = [];
+  for (const link of links) {
+    const metadata = await rows(env, "shop_link_metadata?select=product_identifier&link_id=eq." + encodeURIComponent(link.id) + "&limit=1").catch(() => []);
+    if (metadata[0]?.product_identifier) valid.push(link);
+  }
+  return valid;
 }
 async function publicProducts(env, categoryId) {
   const filter = "select=id,slug,title,description,category_id,image_id,age_suitability,manual_price,currency,price_checked_at,created_at&status=eq.published&order=created_at.desc&limit=100";
