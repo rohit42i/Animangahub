@@ -1,18 +1,19 @@
 name: CI
 on:
   push:
-    branches: [main, feature/launch-readiness]
+    branches: [main]
   pull_request:
     branches: [main]
 jobs:
-  syntax:
+  verify:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm install --ignore-scripts
-      - run: npm run check
-      - name: Validate D1 schema
-        run: python -c "import sqlite3; db=sqlite3.connect(':memory:'); db.executescript(open('schema.sql').read()); print('D1 schema OK')"
+          cache: npm
+      - run: npm install
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
