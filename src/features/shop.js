@@ -81,7 +81,8 @@ async function publicProducts(env, categoryId) {
     const details = (await rows(env, "shop_product_details?select=brand,featured,age_suitability_confirmed,related_work_ids&product_id=eq." + encodeURIComponent(product.id) + "&limit=1").catch(() => []))[0] || {};
     const links = await productLinks(env, product.id).catch(() => []);
     const programmes = links.length ? await rows(env, "verified_affiliate_programs?select=id,status,retailer_domain,tag_configured&status=eq.active&id=in.(" + links.map(x => x.program_id).join(",") + ")").catch(() => []) : [];
-    const validLinks = links.filter(link => programmes.some(program => program.id === link.program_id && program.tag_configured && hostOf("https://" + link.retailer_domain) === hostOf("https://" + program.retailer_domain)));
+    const verifiedDomains = await rows(env, "verified_retailer_domains?select=retailer_domain").catch(() => []);
+    const validLinks = links.filter(link => programmes.some(program => program.id === link.program_id && program.tag_configured && hostOf("https://" + link.retailer_domain) === hostOf("https://" + program.retailer_domain)) && verifiedDomains.some(x => x.retailer_domain === link.retailer_domain));
     if (!validLinks.length || !details.age_suitability_confirmed) continue;
     visible.push({ ...product, image, details, linkCount: validLinks.length });
   }
@@ -115,8 +116,9 @@ async function shopPage(req, env, basePage, pathname) {
     const details = (await rows(env, "shop_product_details?select=brand,featured,age_suitability_confirmed,related_work_ids&product_id=eq." + encodeURIComponent(product.id) + "&limit=1").catch(() => []))[0] || {};
     if (!details.age_suitability_confirmed) return new Response("Product is not available for public display.", { status: 404 });
     const links = await productLinks(env, product.id);
-    const programmes = links.length ? await rows(env, "affiliate_programs?select=id,status,retailer_domain&status=eq.active&id=in.(" + links.map(x => x.program_id).join(",") + ")").catch(() => []) : [];
-    const validLinks = links.filter(link => programmes.some(program => program.id === link.program_id && program.tag_configured && hostOf("https://" + link.retailer_domain) === hostOf("https://" + program.retailer_domain)));
+    const programmes = links.length ? await rows(env, "verified_affiliate_programs?select=id,status,retailer_domain,tag_configured&status=eq.active&id=in.(" + links.map(x => x.program_id).join(",") + ")").catch(() => []) : [];
+    const verifiedDomains = await rows(env, "verified_retailer_domains?select=retailer_domain").catch(() => []);
+    const validLinks = links.filter(link => programmes.some(program => program.id === link.program_id && program.tag_configured && hostOf("https://" + link.retailer_domain) === hostOf("https://" + program.retailer_domain)) && verifiedDomains.some(x => x.retailer_domain === link.retailer_domain));
     const buy = validLinks.map(link => '<div class="row"><a class="btn primary" href="' + esc(env.AFFILIATE_REDIRECT_BASE || "https://animangahub-go.rohitbaswaraj.workers.dev") + '/go/' + esc(link.id) + '" target="_blank" rel="sponsored nofollow noopener">Buy</a>' + disclosureMarkup(disclosureText) + '</div>').join("");
     const price = product.manual_price !== null && product.manual_price !== undefined && product.manual_price !== "" ? '<p><strong>' + esc(product.currency || "") + ' ' + esc(product.manual_price) + '</strong> <span class="muted">Price checked ' + esc(product.price_checked_at ? String(product.price_checked_at).slice(0, 10) : "date not recorded") + '</span></p>' : "";
     const body = layout(product.title, details.brand || "Shop", '<div class="row"><div class="cover" style="width:min(280px,100%)"><img src="' + esc(image.source_url || "") + '" alt="' + esc(product.title) + '"></div><div style="flex:1;min-width:260px"><p>' + esc(product.description || "") + '</p>' + price + '<p class="muted">Age suitability: ' + esc(product.age_suitability) + '</p>' + disclosureMarkup(disclosureText) + (buy || '<p class="muted">No verified active retailer link is available yet.</p>') + '</div></div>');
