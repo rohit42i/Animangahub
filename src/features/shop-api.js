@@ -24,11 +24,11 @@ async function db(env, token, path, method = "GET", body) {
   if (!r.ok) throw new Error(data?.message || data?.hint || "Shop database operation failed.");
   return data;
 }
-async function imagePermitted(env, token, id) {
+async function imagePermitted(env, token, id, productId) {
   if (!id) return false;
-  const rows = await db(env, token, "images?select=id,permission_status,permission_reference,license_name,source_url,storage_path&id=eq." + encodeURIComponent(id) + "&limit=1");
+  const rows = await db(env, token, "images?select=id,product_id,permission_status,permission_reference,license_name,source_url,storage_path&id=eq." + encodeURIComponent(id) + "&limit=1");
   const image = rows[0];
-  return !!image && IMAGE_OK.has(String(image.permission_status || "").toLowerCase()) && !!image.permission_reference && !!image.license_name && !!(image.source_url || image.storage_path);
+  return !!image && image.product_id === productId && IMAGE_OK.has(String(image.permission_status || "").toLowerCase()) && !!image.permission_reference && !!image.license_name && !!(image.source_url || image.storage_path);
 }
 async function disclosureConfigured(env, token) {
   const rows = await db(env, token, "site_settings?select=value&key=eq.affiliate_disclosure&is_public=eq.true&limit=1");
@@ -40,7 +40,7 @@ async function validatePublish(env, token, productId) {
   if (!p) throw new Error("Product not found.");
   const d = (await db(env, token, "shop_product_details?select=age_suitability_confirmed&product_id=eq." + encodeURIComponent(productId) + "&limit=1"))[0];
   if (!d?.age_suitability_confirmed || !["general","teen"].includes(p.age_suitability)) throw new Error("Confirm that this product is suitable for general or teen audiences before publishing.");
-  if (!(await imagePermitted(env, token, p.image_id))) throw new Error("A cover image with a valid permission record is required.");
+  if (!(await imagePermitted(env, token, p.image_id, productId))) throw new Error("A cover image with a valid permission record is required.");
   if (!(await disclosureConfigured(env, token))) throw new Error("Configure the affiliate disclosure before publishing.");
   const links = await db(env, token, "shop_product_links?select=id,program_id,retailer_domain,destination_url,status&product_id=eq." + encodeURIComponent(productId) + "&status=eq.active");
   if (!links.length) throw new Error("At least one active buy link is required.");
@@ -149,8 +149,10 @@ export async function handleShopApiRequest(req, env) {
       return json({ ok: true });
     }
     if (path === "/api/admin/shop/images" && req.method === "GET") {
-      const items = await db(env, ctx.token, "images?select=id,source_url,storage_path,permission_status,permission_reference,license_name&permission_status=eq.approved&order=created_at.desc&limit=200");
-      return json({ items: items.filter(x => x.permission_reference && x.license_name && x.source_url?.startsWith("https://")) });
+      const productId = url.searchParams.get("product_id");
+      if (!productId) return json({ items: [] });
+      const items = await db(env, ctx.token, "images?select=id,product_id,source_url,storage_path,permission_status,permission_reference,license_name&product_id=eq." + encodeURIComponent(productId) + "&permission_status=eq.approved&order=created_at.desc&limit=200");
+      return json({ items: items.filter(x => x.product_id === productId && x.permission_reference && x.license_name && x.source_url?.startsWith("https://")) });
     }
     const categoryMatch = path.match(/^\/api\/admin\/shop\/categories\/([^/]+)$/);
     if (categoryMatch && req.method === "PATCH") {
