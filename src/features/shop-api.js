@@ -146,7 +146,9 @@ export async function handleShopApiRequest(req, env) {
     if (programmeMatch && req.method === "PATCH") {
       if (!ctx.owner) return json({ error: "Owner access required." }, 403);
       const id = decodeURIComponent(programmeMatch[1]), b = await req.json();
-      if (b.status === "active" && (!b.approval_reference || !b.terms_reviewed_at)) return json({ error: "Record programme approval and terms review before activation." }, 400);
+      const current = (await db(env, ctx.token, "affiliate_programs?select=approval_reference,terms_reviewed_at,retailer_domain&id=eq." + encodeURIComponent(id) + "&limit=1"))[0];
+      if (!current) return json({ error: "Affiliate programme not found." }, 404);
+      if (b.status === "active" && (!(b.approval_reference || current.approval_reference) || !(b.terms_reviewed_at || current.terms_reviewed_at))) return json({ error: "Record programme approval and terms review before activation." }, 400);
       const allowed = {};
       for (const key of ["name","retailer_domain","terms_url","approval_reference","terms_reviewed_at","status"]) if (key in b) allowed[key] = b[key];
       if (allowed.retailer_domain) allowed.retailer_domain = hostOf("https://" + allowed.retailer_domain);
@@ -169,7 +171,7 @@ export async function handleShopApiRequest(req, env) {
       if (!ctx.owner) return json({ error: "Owner access required." }, 403);
       const b = await req.json(), name = String(b.name || "").trim(), domain = hostOf("https://" + String(b.retailer_domain || ""));
       if (!name || !domain || !String(b.terms_url || "").startsWith("https://")) return json({ error: "Provide programme name, domain and HTTPS terms URL." }, 400);
-      const item = (await db(env, ctx.token, "affiliate_programs", "POST", { name, retailer_domain: domain, terms_url: b.terms_url, status: "unconfirmed", approval_reference: b.approval_reference || null }))[0];
+      const item = (await db(env, ctx.token, "affiliate_programs", "POST", { name, retailer_domain: domain, terms_url: b.terms_url, status: "unconfirmed", approval_reference: b.approval_reference || null, terms_reviewed_at: b.terms_reviewed_at || null }))[0];
       return json({ ok: true, item }, 201);
     }
     if (path === "/api/admin/shop/affiliate-secret" && req.method === "POST") {
