@@ -181,7 +181,11 @@ async function apiHandler(req, env) {
     const item = (await db(env, "works?select=*&id=eq." + encodeURIComponent(titleGet[1]) + "&limit=1", context.token))[0];
     return item ? json({ item }) : json({ error: "Title not found." }, 404);
   }
-  const tableMatch = path.match(/^\/api\/admin\/catalogue\/(people|characters|genres|editions|availability|images)\/([^/]+)$/);
+  const tableMatch = path.match(/^\/api\/admin\/catalogue\/(people|characters|genres|editions|availability|images|studios_publishers)\/([^/]+)$/);
+  if (tableMatch && req.method === "GET") {
+    const item = (await db(env, tableMatch[1] + "?select=*&id=eq." + encodeURIComponent(tableMatch[2]) + "&limit=1", context.token))[0];
+    return item ? json({ item }) : json({ error: "Record not found." }, 404);
+  }
   if (tableMatch && req.method === "PATCH") {
     const table = tableMatch[1], id = decodeURIComponent(tableMatch[2]), b = await req.json();
     const allowedFields = {
