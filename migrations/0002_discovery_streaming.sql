@@ -35,3 +35,5 @@ INSERT OR IGNORE INTO streaming_services(id,name,homepage,sort_order) VALUES
 ('sonyliv','SonyLIV','https://www.sonyliv.com/',6),
 ('apple','Apple TV','https://tv.apple.com/in',7),
 ('mubi','MUBI','https://mubi.com/',8);
+
+INSERT OR IGNORE INTO streaming_services(id,name,homepage,sort_order) VALUES('curiosity','Curiosity Stream','https://curiositystream.com/',9),('exxen','Exxen','https://www.exxen.com/',10),('kanopy','Kanopy','https://www.kanopy.com/',11),('plex','Plex','https://watch.plex.tv/on-demand',12),('rakutenviki','Rakuten Viki','https://www.viki.com/',13),('svtplay','SVT Play','https://www.svtplay.se/',14);
