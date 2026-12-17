@@ -16,7 +16,7 @@ function scriptFor(kind, productId) {
 export async function handleShopAdminRequest(req, env, adminPage) {
   const path = new URL(req.url).pathname;
   if (!path.startsWith("/admin/shop")) return null;
-  let kind = "list", title = "Shop products", body = '<p class="muted">Products, prices and official retailer links.</p><div class="row"><a class="btn primary" href="/admin/shop/products/new">Add product</a><a class="btn" href="/admin/shop/categories">Categories</a><a class="btn" href="/admin/shop/affiliate-programmes">Affiliate programmes</a><a class="btn" href="/admin/shop/analytics">Click analytics</a></div><div id="feature-list">Loading…</div>';
+  let kind = "list", title = "Shop products", body = '<p class="muted">Products, prices and official retailer links.</p><div class="row"><a class="btn primary" href="/admin/shop/products/new">Add product</a><a class="btn" href="/admin/shop/categories">Categories</a><a class="btn" href="/admin/shop/affiliate-programmes">Affiliate programmes</a><a class="btn" href="/admin/shop/analytics">Click analytics</a></div><div class="row"><input class="field" id="shop-search" placeholder="Search products"><select class="field" id="shop-status"><option value="">All statuses</option><option>draft</option><option>published</option><option>archived</option></select></div><div id="feature-list">Loading…</div>';
   let productId = "";
   if (path === "/admin/shop/categories") {
     kind = "categories"; title = "Shop categories";
