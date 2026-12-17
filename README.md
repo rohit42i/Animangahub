@@ -6,8 +6,7 @@ A global discovery and personal-library platform for anime, manga, manhwa and co
 - Cloudflare Worker: frontend, JSON API, admin dashboard and scheduled metadata refresh
 - Cloudflare D1: catalogue, profiles, favourites, custom collections, progress, reviews, comments, reports and moderation audit
 - Supabase Auth: email/password identity and password recovery
-- Jikan API: anime and manga metadata
-- Google Books API: comics and graphic-novel metadata
+- Tenrai API: anime and manga metadata
 
 ## Deploy
 1. Create a Cloudflare D1 database and bind it as `DB`.
@@ -49,7 +48,7 @@ The contact page includes a private request form for account, privacy, copyright
 POST/PATCH endpoints requiring an account use `Authorization: Bearer <Supabase access token>`. The Worker validates tokens with Supabase Auth's `/auth/v1/user` endpoint; it never trusts a user ID supplied by the browser. Admin routes additionally check the verified account email against the private `ADMIN_EMAILS` Worker secret.
 
 ## Catalogue providers
-Jikan supplies anime and manga records. Google Books supplies comics and graphic-novel metadata; it does not provide comic scans or reading files. Both integrations depend on upstream availability, quotas and coverage. The scheduled job runs every six hours. The first successful run after the current provider changes must be verified before claiming the catalogue is populated.
+Tenrai supplies anime and manga metadata through a Jikan-compatible API. It is an unofficial beta service with no uptime commitment, and the underlying data belongs to its respective owners. The scheduled job runs every six hours. Comics metadata is intentionally not connected until a provider with suitable commercial-use and storage terms is verified.
 
 ## Notes
 Animangahub is a discovery platform, not a streaming or scan-hosting service. It stores metadata and links to external information or official destinations. Account deletion is currently a recorded request, not an automatic Supabase Auth deletion; completing that securely requires a server-side Supabase admin credential. The private support form is implemented; legal review and end-to-end verification remain launch requirements.
