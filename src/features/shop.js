@@ -1,7 +1,7 @@
 import { handleShopApiRequest } from "./shop-api.js";
 import { handleShopAdminRequest } from "./shop-admin.js";
 const JSON_HEADERS = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" };
-const IMAGE_OK = new Set(["approved", "licensed", "permission_granted", "public_domain"]);
+const IMAGE_OK = new Set(["approved"]);
 const OWNER_EMAIL = "rohitbaswaraj@gmail.com";
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: JSON_HEADERS });
