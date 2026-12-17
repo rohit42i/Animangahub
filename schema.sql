@@ -14,3 +14,12 @@ CREATE INDEX IF NOT EXISTS idx_titles_year ON titles(season_year DESC);
 CREATE INDEX IF NOT EXISTS idx_reviews_title ON reviews(title_id,created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_comments_title ON comments(title_id,created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_progress_user ON user_progress(user_id,updated_at DESC);
+
+CREATE TABLE IF NOT EXISTS favorites (user_id TEXT NOT NULL,title_id TEXT NOT NULL REFERENCES titles(id) ON DELETE CASCADE,created_at TEXT DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(user_id,title_id));
+CREATE TABLE IF NOT EXISTS account_deletion_requests (id TEXT PRIMARY KEY,user_id TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'open',created_at TEXT DEFAULT CURRENT_TIMESTAMP,updated_at TEXT DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE IF NOT EXISTS user_actions (id INTEGER PRIMARY KEY AUTOINCREMENT,user_id TEXT NOT NULL,action TEXT NOT NULL,created_at TEXT DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE IF NOT EXISTS admin_audit (id TEXT PRIMARY KEY,admin_user_id TEXT NOT NULL,action TEXT NOT NULL,target_type TEXT,target_id TEXT,created_at TEXT DEFAULT CURRENT_TIMESTAMP);
+CREATE INDEX IF NOT EXISTS idx_favorites_user ON favorites(user_id,created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_deletion_requests_status ON account_deletion_requests(status,created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_user_actions_rate ON user_actions(user_id,action,created_at);
+CREATE INDEX IF NOT EXISTS idx_reports_status ON reports(status,created_at DESC);
