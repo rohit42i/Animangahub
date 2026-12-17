@@ -4,7 +4,7 @@ const get = async (env, path) => {
   if (!r.ok) throw new Error("Sitemap source unavailable");
   return r.json();
 };
-const imageAllowed = image => image && ["approved","licensed","permission_granted","public_domain"].includes(String(image.permission_status || "").toLowerCase()) && image.permission_reference && image.license_name && image.source_url;
+const imageAllowed = image => image && ["approved","licensed","permission_granted","public_domain"].includes(String(image.permission_status || "").toLowerCase()) && image.permission_reference && image.license_name && String(image.source_url || "").startsWith("https://");
 const host = value => { try { return new URL(value).hostname.toLowerCase().replace(/^www\./,""); } catch { return ""; } };
 
 export async function handleSeoRequest(req, env) {
@@ -31,8 +31,11 @@ export async function handleSeoRequest(req, env) {
       characterIds.length ? get(env, "characters?select=slug&id=in.(" + characterIds.join(",") + ")") : []
     ]);
     const products = await get(env, "shop_products?select=id,slug,image_id,age_suitability&status=eq.published&age_suitability=neq.adult&limit=2000");
+    const disclosureRows = await get(env, "site_settings?select=value&key=eq.affiliate_disclosure&is_public=eq.true&limit=1").catch(() => []);
+    const disclosureValue = disclosureRows[0]?.value;
+    const disclosureReady = typeof disclosureValue === "string" ? !!disclosureValue.trim() : !!String(disclosureValue?.text || disclosureValue?.disclosure || "").trim();
     const productUrls = [];
-    for (const p of products) {
+    for (const p of (disclosureReady ? products : [])) {
       if (!p.image_id) continue;
       const [images, details, links] = await Promise.all([
         get(env, "images?select=id,permission_status,permission_reference,license_name,source_url&id=eq." + p.image_id + "&limit=1").catch(() => []),
