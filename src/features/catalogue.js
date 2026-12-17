@@ -53,7 +53,10 @@ async function titlePage(env, basePage, slug) {
   const validBanners = banners.filter(x => IMAGE_OK.has(String(x.permission_status || "").toLowerCase()) && x.source_url);
   const relatedIds = relations.map(x => x.to_work_id).filter(Boolean);
   const related = relatedIds.length ? await get(env, "works?select=slug,canonical_title,work_type,publication_year&publication_state=eq.published&is_adult=eq.false&id=in.(" + relatedIds.join(",") + ")").catch(() => []) : [];
-  const available = availability.filter(x => x.destination_url && /^https:\/\//i.test(x.destination_url) && x.provider_domain);
+  const available = availability.filter(x => {
+    if (!x.destination_url || !/^https:\/\//i.test(x.destination_url) || !x.provider_domain) return false;
+    try { const host = new URL(x.destination_url).hostname.toLowerCase().replace(/^www\./,""); const domain = String(x.provider_domain).toLowerCase().replace(/^www\./,""); return host === domain || host.endsWith("." + domain); } catch { return false; }
+  });
   const genresHtml = genres.map(x => x.genres?.name).filter(Boolean).map(x => '<span class="provider-badge">' + esc(x) + '</span>').join("");
   const peopleHtml = peopleLinks.map(x => x.people ? '<p><a href="/person/' + encodeURIComponent(x.people.slug) + '">' + esc(x.people.name) + '</a> · ' + esc(x.role) + '</p>' : "").join("");
   const charsHtml = charLinks.map(x => x.characters ? '<p><a href="/character/' + encodeURIComponent(x.characters.slug) + '">' + esc(x.characters.name) + '</a> · ' + esc(x.role || "") + '</p>' : "").join("");
@@ -64,7 +67,7 @@ async function titlePage(env, basePage, slug) {
   const trailerHtml = trailers.length ? '<h2>Official trailers</h2><div class="row">' + trailers.map((x,i) => '<button class="btn" type="button" data-trailer="' + i + '" data-provider="' + esc(x.provider) + '" data-video="' + esc(x.video_id) + '">' + esc(x.title || "Load trailer") + '</button>').join("") + '</div><div id="trailer-player"></div><script>document.querySelectorAll("[data-trailer]").forEach(b=>b.addEventListener("click",()=>{const p=document.getElementById("trailer-player");const id=b.dataset.video;if(!id||b.dataset.provider.toLowerCase()!=="youtube"){p.textContent="Trailer provider unavailable.";return}const f=document.createElement("iframe");f.src="https://www.youtube-nocookie.com/embed/"+encodeURIComponent(id);f.title="Official trailer";f.loading="lazy";f.allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture";f.allowFullscreen=true;f.referrerPolicy="strict-origin-when-cross-origin";p.replaceChildren(f)}));</script>' : "";
   const content = '<div class="row">' + imageMarkup(cover, work.canonical_title) + '<div style="flex:1;min-width:260px"><h2>' + esc(work.canonical_title) + '</h2><p class="muted">' + esc(work.native_title || "") + '</p><p>' + esc(work.original_blurb || work.description || "") + '</p><p class="muted">' + esc(work.publication_year || work.season_year || "") + ' · ' + esc(work.status || "") + ' · ' + esc(work.age_rating || "") + '</p><div class="provider-badges">' + genresHtml + '</div>' + ratingHtml + '</div></div>' +
     (validBanners.length ? '<div class="row">' + validBanners.map(x => '<img loading="lazy" src="' + esc(x.source_url) + '" alt="" style="max-width:100%;max-height:260px;object-fit:cover;border-radius:7px">').join("") + '</div>' : "") +
-    '<h2>Overview</h2><p>' + esc(work.original_blurb || work.description || "No reviewed spoiler-free overview is available yet.") + '</p>' +
+    '<h2>Overview</h2><p>' + esc(work.original_blurb || "No reviewed spoiler-free overview is available yet.") + '</p><h2>Detailed spoiler-free overview</h2><p>' + esc(work.description || work.original_blurb || "No detailed spoiler-free overview is available yet.") + '</p>' +
     '<h2>Alternative titles</h2>' + (alt.length ? alt.map(x => '<p>' + esc(x.title) + ' <span class="muted">' + esc(x.language || "") + ' · ' + esc(x.title_type || "") + '</span></p>').join("") : '<p class="muted">No alternative titles recorded.</p>') +
     '<h2>People and staff</h2>' + (peopleHtml || '<p class="muted">No staff credits recorded.</p>') +
     '<h2>Characters</h2>' + (charsHtml || '<p class="muted">No character records available.</p>') +
@@ -86,8 +89,9 @@ async function entityPage(env, basePage, kind, slug) {
   const relations = await get(env, relationTable + "?select=work_id,role&" + relationField + "=eq." + item.id);
   const ids = relations.map(x => x.work_id);
   const works = ids.length ? await get(env, "works?select=slug,canonical_title,work_type,publication_year&publication_state=eq.published&is_adult=eq.false&id=in.(" + ids.join(",") + ")").catch(() => []) : [];
+  if (!works.length) return new Response("Page not found", { status: 404 });
   const body = '<div class="row">' + imageMarkup(image, item.name) + '<div style="flex:1;min-width:250px"><h2>' + esc(item.name) + '</h2><p class="muted">' + esc(item.native_name || "") + '</p><p>' + esc(item.biography || item.description || "No reviewed biography is available yet.") + '</p></div></div><h2>Related titles</h2>' + works.map(w => '<p><a href="/title/' + encodeURIComponent(w.slug) + '">' + esc(w.canonical_title) + '</a></p>').join("");
-  return shell(basePage, main(item.name, kind === "person" ? "Creator and staff profile" : "Character profile", body), item.name, { "@context":"https://schema.org", "@type":kind === "person" ? "Person" : "Thing", name:item.name, description:item.biography || item.description || "" });
+  return shell(basePage, main(item.name, kind === "person" ? "Creator and staff profile" : "Character profile", body), item.name);
 }
 
 async function listingPage(env, basePage, type) {
