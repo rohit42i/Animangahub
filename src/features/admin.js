@@ -147,6 +147,44 @@ async function apiHandler(req, env) {
     else await db(env, "site_settings", context.token, "POST", { key, value, is_public: key === "affiliate_disclosure" });
     return json({ ok: true });
   }
+  const titleGet = path.match(/^\/api\/admin\/catalogue\/titles\/([^/]+)$/);
+  if (titleGet && req.method === "GET") {
+    const item = (await db(env, "works?select=*&id=eq." + encodeURIComponent(titleGet[1]) + "&limit=1", context.token))[0];
+    return item ? json({ item }) : json({ error: "Title not found." }, 404);
+  }
+  const tableMatch = path.match(/^\/api\/admin\/catalogue\/(people|characters|genres|editions|availability|images)\/([^/]+)$/);
+  if (tableMatch && req.method === "PATCH") {
+    const table = tableMatch[1], id = decodeURIComponent(tableMatch[2]), b = await req.json();
+    const allowedFields = {
+      people: ["name","native_name","biography","slug","image_id"],
+      characters: ["name","native_name","description","slug","image_id"],
+      genres: ["name","slug"],
+      editions: ["edition_title","edition_type","language","publisher_id","isbn10","isbn13","publication_date","edition_number","metadata"],
+      availability: ["provider_name","provider_domain","destination_url","country_code","availability_type","verified","last_checked_at","source_key"],
+      images: ["source_url","storage_path","license_name","license_url","attribution","permission_reference","permission_status","is_primary"]
+    };
+    const update = {};
+    for (const field of allowedFields[table]) if (field in b) update[field] = b[field];
+    if (table === "availability" && update.destination_url && !String(update.destination_url).startsWith("https://")) return json({ error: "Official availability links must use HTTPS." }, 400);
+    if (table === "images" && b.permission_status === "approved" && (!b.permission_reference || !b.license_name)) return json({ error: "A permission reference and licence name are required." }, 400);
+    const item = (await db(env, table + "?id=eq." + encodeURIComponent(id), context.token, "PATCH", update))[0];
+    return json({ ok:true, item });
+  }
+  if (path === "/api/admin/catalogue/editions" && req.method === "POST") {
+    const b = await req.json();
+    if (!b.work_id || !b.edition_type) return json({ error: "Work ID and edition type are required." }, 400);
+    const item = (await db(env, "editions", context.token, "POST", { work_id:b.work_id, edition_title:b.edition_title || null, edition_type:b.edition_type, language:b.language || null, publisher_id:b.publisher_id || null, isbn10:b.isbn10 || null, isbn13:b.isbn13 || null, publication_date:b.publication_date || null, edition_number:b.edition_number || null, metadata:b.metadata || {} }))[0];
+    return json({ ok:true, item }, 201);
+  }
+  if (path === "/api/admin/catalogue/availability" && req.method === "POST") {
+    const b = await req.json();
+    if (!b.work_id || !b.provider_name || !b.provider_domain || !String(b.destination_url || "").startsWith("https://") || !/^[A-Z]{2}$/.test(String(b.country_code || ""))) return json({ error: "Work, provider, HTTPS destination and two-letter region are required." }, 400);
+    let destinationHost = ""; try { destinationHost = new URL(b.destination_url).hostname.toLowerCase().replace(/^www\\./,""); } catch {}
+    const domain = String(b.provider_domain).toLowerCase().replace(/^www\\./,"");
+    if (!destinationHost || (destinationHost !== domain && !destinationHost.endsWith("." + domain))) return json({ error: "Availability destination does not match the official provider domain." }, 400);
+    const item = (await db(env, "availability", context.token, "POST", { work_id:b.work_id, provider_name:b.provider_name, provider_domain:domain, destination_url:b.destination_url, country_code:b.country_code, availability_type:b.availability_type || "stream", verified:b.verified === true, verified_at:b.verified === true ? new Date().toISOString() : null, last_checked_at:b.last_checked_at || new Date().toISOString(), source_key:"manual" }))[0];
+    return json({ ok:true, item }, 201);
+  }
   if (path === "/api/admin/catalogue/titles" && req.method === "POST") {
     const b = await req.json(), title = String(b.canonical_title || "").trim(), titleSlug = String(b.slug || "").trim();
     if (!title || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(titleSlug)) return json({ error: "A title and valid slug are required." }, 400);
