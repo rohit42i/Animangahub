@@ -318,3 +318,15 @@ $$;
 
 revoke all on function public.store_affiliate_secret(uuid, text, text) from public, anon, authenticated;
 grant execute on function public.store_affiliate_secret(uuid, text, text) to service_role;
+
+
+-- Public-safe projection: only domains already approved by the owner are exposed.
+-- The evidence URL and internal notes remain owner-only in the base table.
+create or replace view public.verified_retailer_domains
+with (security_barrier = true)
+as
+select retailer_domain
+from public.affiliate_retailer_verifications
+where active = true;
+
+grant select on public.verified_retailer_domains to anon, authenticated;
