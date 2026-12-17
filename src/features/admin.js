@@ -113,8 +113,9 @@ async function apiHandler(req, env) {
         if (!b.user_agent || b.user_agent.length < 12 || !b.contact_email || !b.contact_email.includes("@")) return json({ error: "Open Library requires a descriptive User-Agent and contact email." }, 400);
         next.owner_notes = [next.owner_notes || "", "User-Agent: " + b.user_agent, "Contact: " + b.contact_email].filter(Boolean).join("\n");
       }
+      if (key === "wikidata" && !/attribution requirements confirmed/i.test(next.owner_notes || "")) return json({ error: "Record confirmation of the source attribution requirements." }, 400);
       if (key === "anilist" && next.commercial_allowed !== true && !/revenue.*threshold.*confirmed/i.test(next.owner_notes || "")) return json({ error: "Record commercial permission or the applicable revenue-threshold confirmation." }, 400);
-      if (["jikan","tmdb","mangadex","myanimelist"].includes(key) && !/exact production licence confirmed/i.test(next.owner_notes || "")) return json({ error: "Record confirmation of a valid production licence for this exact use." }, 400);
+      if (["jikan","tmdb","mangadex","myanimelist","google_books"].includes(key) && !/exact production licence confirmed/i.test(next.owner_notes || "")) return json({ error: "Record confirmation of a valid production licence for this exact use." }, 400);
       next.status = "active";
     } else {
       next.enabled = false;
