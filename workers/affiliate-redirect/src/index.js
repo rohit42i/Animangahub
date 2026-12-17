@@ -7,15 +7,16 @@ export default {
     if (request.method !== "GET" || !match || !UUID.test(match[1])) {
       return new Response("Not found", { status: 404, headers: { "Cache-Control": "no-store" } });
     }
-    if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
+    if (!env.SUPABASE_URL || !env.SUPABASE_ANON_KEY || !env.REDIRECT_SHARED_SECRET) {
       return new Response("Redirect service is not configured.", { status: 503, headers: { "Cache-Control": "no-store" } });
     }
     try {
       const response = await fetch(env.SUPABASE_URL.replace(/\/$/, "") + "/rest/v1/rpc/resolve_affiliate_redirect", {
         method: "POST",
         headers: {
-          apikey: env.SUPABASE_SERVICE_ROLE_KEY,
-          Authorization: "Bearer " + env.SUPABASE_SERVICE_ROLE_KEY,
+          apikey: env.SUPABASE_ANON_KEY,
+          Authorization: "Bearer " + env.SUPABASE_ANON_KEY,
+          "X-Redirect-Secret": env.REDIRECT_SHARED_SECRET,
           "Content-Type": "application/json"
         },
         body: JSON.stringify({ p_link_id: match[1] })
