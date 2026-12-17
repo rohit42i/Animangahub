@@ -48,7 +48,7 @@ async function validatePublish(env, token, productId) {
   for (const link of links) {
     const programs = await db(env, token, "affiliate_programs?select=id,retailer_domain,status&id=eq." + encodeURIComponent(link.program_id) + "&limit=1").catch(() => []);
     const program = programs[0];
-    const verifications = await db(env, token, "affiliate_retailer_verifications?select=retailer_domain,active&retailer_domain=eq." + encodeURIComponent(link.retailer_domain) + "&active=eq.true&limit=1").catch(() => []);
+    const verifications = await db(env, token, "verified_retailer_domains?select=retailer_domain&retailer_domain=eq." + encodeURIComponent(link.retailer_domain) + "&active=eq.true&limit=1").catch(() => []);
     if (program?.status === "active" && hostOf(link.destination_url) === hostOf("https://" + link.retailer_domain) && hostOf(link.retailer_domain) === hostOf("https://" + program.retailer_domain) && verifications.length) valid = true;
   }
   if (!valid) throw new Error("An active buy link must match an approved affiliate programme and verified official retailer.");
@@ -152,7 +152,7 @@ export async function handleShopApiRequest(req, env) {
       return json({ ok: true, item });
     }
     if (path === "/api/admin/shop/retailer-verifications" && (req.method === "GET" || req.method === "POST")) {
-      if (req.method === "GET") return json({ items: await db(env, ctx.token, "affiliate_retailer_verifications?select=retailer_domain,retailer_type,active&order=retailer_domain.asc") });
+      if (req.method === "GET") return json({ items: await db(env, ctx.token, "verified_retailer_domains?select=retailer_domain&order=retailer_domain.asc") });
       if (!ctx.owner) return json({ error: "Owner access required." }, 403);
       const b = await req.json(), domain = hostOf("https://" + String(b.retailer_domain || ""));
       if (!domain || !String(b.evidence_url || "").startsWith("https://") || !["official_retailer","publisher_store","brand_store"].includes(b.retailer_type)) return json({ error: "Provide a valid retailer domain, HTTPS evidence URL and retailer type." }, 400);
