@@ -43,10 +43,10 @@ export async function handleSeoRequest(req, env) {
       let verified = false;
       for (const link of links) {
         const [programs, retailers] = await Promise.all([
-          get(env, "affiliate_programs?select=id,status,retailer_domain&id=eq." + link.program_id + "&limit=1").catch(() => []),
-          get(env, "affiliate_retailer_verifications?select=retailer_domain,active&retailer_domain=eq." + encodeURIComponent(link.retailer_domain) + "&active=eq.true&limit=1").catch(() => [])
+          get(env, "verified_affiliate_programs?select=id,status,retailer_domain,tag_configured&id=eq." + link.program_id + "&limit=1").catch(() => []),
+          get(env, "verified_retailer_domains?select=retailer_domain&retailer_domain=eq." + encodeURIComponent(link.retailer_domain) + "&limit=1").catch(() => [])
         ]);
-        if (programs[0]?.status === "active" && host(link.destination_url) === host("https://" + link.retailer_domain) && host(link.destination_url) === host("https://" + programs[0].retailer_domain) && retailers.length) verified = true;
+        if (programs[0]?.status === "active" && programs[0]?.tag_configured && host(link.destination_url) === host("https://" + link.retailer_domain) && host(link.destination_url) === host("https://" + programs[0].retailer_domain) && retailers.length) verified = true;
       }
       if (verified) productUrls.push("/shop/" + encodeURIComponent(p.slug));
     }
