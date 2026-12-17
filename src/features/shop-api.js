@@ -1,5 +1,5 @@
 const OWNER = "rohitbaswaraj@gmail.com";
-const IMAGE_OK = new Set(["approved", "licensed", "permission_granted", "public_domain"]);
+const IMAGE_OK = new Set(["approved"]);
 const json = (data, status = 200) => Response.json(data, { status, headers: { "Cache-Control": "no-store" } });
 const hostOf = value => { try { return new URL(value).hostname.toLowerCase().replace(/^www\./, ""); } catch { return ""; } };
 async function context(req, env) {
@@ -147,7 +147,7 @@ export async function handleShopApiRequest(req, env) {
       return json({ ok: true });
     }
     if (path === "/api/admin/shop/images" && req.method === "GET") {
-      const items = await db(env, ctx.token, "images?select=id,source_url,storage_path,permission_status,permission_reference,license_name&permission_status=in.(approved,licensed,permission_granted,public_domain)&order=created_at.desc&limit=200");
+      const items = await db(env, ctx.token, "images?select=id,source_url,storage_path,permission_status,permission_reference,license_name&permission_status=eq.approved&order=created_at.desc&limit=200");
       return json({ items: items.filter(x => x.permission_reference && x.license_name && x.source_url?.startsWith("https://")) });
     }
     const categoryMatch = path.match(/^\/api\/admin\/shop\/categories\/([^/]+)$/);
