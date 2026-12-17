@@ -60,11 +60,11 @@ async function disclosure(env) {
   if (typeof value === "string") return value.trim();
   return String(value?.text || value?.disclosure || "").trim();
 }
-async function productImage(env, imageId) {
+async function productImage(env, imageId, productId) {
   if (!imageId) return null;
-  const found = await rows(env, "images?select=id,source_url,storage_path,permission_status,permission_reference,attribution,license_name&id=eq." + encodeURIComponent(imageId) + "&limit=1").catch(() => []);
+  const found = await rows(env, "images?select=id,product_id,source_url,storage_path,permission_status,permission_reference,attribution,license_name&id=eq." + encodeURIComponent(imageId) + "&limit=1").catch(() => []);
   const image = found[0];
-  return allowedImage(image) ? image : null;
+  return allowedImage(image) && image.product_id === productId ? image : null;
 }
 async function productLinks(env, productId) {
   const links = await rows(env, "shop_product_links?select=id,program_id,retailer_domain,status&product_id=eq." + encodeURIComponent(productId) + "&status=eq.active");
@@ -81,7 +81,7 @@ async function publicProducts(env, categoryId) {
   const visible = [];
   for (const product of products) {
     if (categoryId && product.category_id !== categoryId) continue;
-    const image = await productImage(env, product.image_id);
+    const image = await productImage(env, product.image_id, product.id);
     if (!image) continue;
     const details = (await rows(env, "shop_product_details?select=brand,featured,age_suitability_confirmed,related_work_ids&product_id=eq." + encodeURIComponent(product.id) + "&limit=1").catch(() => []))[0] || {};
     const links = await productLinks(env, product.id).catch(() => []);
