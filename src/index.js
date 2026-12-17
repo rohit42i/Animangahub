@@ -684,7 +684,7 @@ async function syncType(env,type){
   for(let attempt=0;attempt<3;attempt++){
    response=await fetch("https://api.tenrai.org/v1/top/"+type.toLowerCase()+"?limit=25&page="+page+"&sfw-strict=true",{headers:{"Accept":"application/json","User-Agent":"Animangahub/1.0"}});
    if(response.status!==429&&response.status<500)break;
-   await wait(1800*(attempt+1));
+   const retryAfter=Number(response.headers.get('Retry-After')||0);await wait(Math.max(retryAfter*1000,1800*(attempt+1)));
   }
   if(!response||!response.ok)throw Error("Tenrai "+type+" HTTP "+(response?response.status:"unavailable"));
   const payload=await response.json(),items=payload.data||[];seen+=items.length;
