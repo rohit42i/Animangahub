@@ -4,78 +4,74 @@ Last updated: 17 December 2026
 
 ## Product direction
 
-A lightweight, global discovery platform for anime, manga, manhwa and comics. Keep the existing Animangahub identity and use the approved Dark Tech reference as inspiration: deep navy/slate surfaces, restrained sky-blue accents, Space Grotesk headings and a responsive, uncluttered interface.
+A lightweight, global discovery and personal-library platform for anime, manga, manhwa and comics. Preserve the Animangahub identity and current responsive design. Categories and expanded discovery taxonomy are intentionally deferred until the platform foundations are stable.
 
-The platform is a discovery and personal-library product, not a streaming or scan-hosting site.
+The platform is a discovery product, not a streaming or scan-hosting site.
 
 ## Phase 1 — Public information and navigation
 
-- [x] About page
-- [x] Contact and support pages
-- [x] FAQ
-- [x] Community guidelines
-- [x] Copyright information page
-- [x] Terms, privacy and cookie/storage notices
-- [x] Footer grouped into Explore, Information and Policies
-- [x] Information pages use a shared responsive layout
-- [x] Include public information URLs in sitemap
-- [ ] Publish a private support contact for account, privacy and copyright requests
+- [x] About, FAQ, Contact, Support, Guidelines, Copyright, Terms, Privacy and Cookies pages
+- [x] Grouped footer and public information navigation
+- [x] Information pages and sitemap routes
+- [ ] Private contact route for account, privacy and copyright requests
+- [ ] Legal review before broad public launch
 
 ## Phase 2 — Discovery catalogue
 
 - [x] Main discovery page and format navigation
-- [x] D1 title format constraint expanded to support COMIC records
-- [x] Search and title detail interface
-- [x] Anime and manga catalogue sync implementation using Jikan
-- [ ] Verify successful scheduled sync and populate catalogue (current D1 count: 0 at last inspection)
-- [ ] Add dedicated comics data source and ingestion
-- [ ] Improve genre, status, year and popularity filters
-- [ ] Verify Manhwa coverage and classification
-- [ ] Add pagination or progressive loading
+- [x] D1 title format constraint supports COMIC records
+- [x] Jikan anime/manga ingestion code with paging and retry handling
+- [x] Google Books comics/graphic-novel ingestion code
+- [ ] Deploy provider changes and verify first successful Jikan and Google Books runs
+- [ ] Populate and inspect real catalogue records
+- [ ] Confirm Manhwa/Manhua classification quality
+- [ ] Improve catalogue pagination and discovery filters
+- [ ] Categories and expanded taxonomy (intentionally deferred)
 
-## Phase 3 — Accounts and library
+## Phase 3 — Accounts and personal library
 
-- [x] Supabase email/password authentication integration
-- [x] D1 schema for profiles, collections and progress
-- [x] Guest saved-title storage
-- [x] Account-backed progress/list API
-- [ ] Finish profile creation and editable public profile
-- [ ] Separate favourites from watch/read status and custom lists
-- [ ] Add password recovery and account deletion workflow
-- [ ] Verify auth settings, email confirmation and redirect URLs
+- [x] Supabase email/password authentication
+- [x] Password recovery and reset flow implementation
+- [x] D1 profiles, collections and progress schema
+- [x] Profile editor and custom-list API/UI implementation
+- [x] Separate favourites API/UI implementation
+- [x] Account deletion request intake
+- [ ] Deploy and test all account flows end to end
+- [ ] Configure Supabase allowed redirect URLs
+- [ ] Implement actual Auth-user deletion with a protected Supabase server-side credential
 
-## Phase 4 — Community
+## Phase 4 — Community and moderation
 
 - [x] Reviews and comments API/UI foundation
-- [x] Reports table in D1 schema
-- [ ] Complete report submission and moderation workflow
-- [ ] Add rate limits, spam controls and abuse protection
-- [ ] Add spoiler controls and clear moderation rules
-- [ ] Add admin moderation tools before opening community broadly
+- [x] Report submission for titles and comments
+- [x] Moderation queue and admin dashboard implementation
+- [x] Admin audit log and per-user action rate-limit schema
+- [ ] Configure the private ADMIN_EMAILS Worker secret
+- [ ] Deploy and verify admin-only access and moderation actions
+- [ ] Add content hiding/removal controls and full abuse review process
+- [ ] Add review reporting UI and spoiler controls
+- [ ] Confirm rate limits under real traffic before opening community broadly
 
 ## Phase 5 — SEO and launch readiness
 
-- [x] Page titles and homepage description
-- [x] Dynamic homepage canonical URL and WebSite structured data
-- [x] Open Graph and Twitter summary metadata
-- [x] robots.txt
-- [x] Sitemap includes public information pages
-- [x] Canonical URL on information pages (uses current request host)
-- [ ] Add verified canonical and social preview image after final domain is connected
-- [ ] Choose and connect the agreed new 6–9 letter .com domain
-- [ ] Verify every sitemap URL and search-engine access on the final domain
-- [ ] Add structured data and per-title metadata
-- [ ] Complete private contact channel and legal review
+- [x] Homepage title, description, Open Graph and Twitter metadata
+- [x] Dynamic canonical URL and WebSite structured data
+- [x] robots.txt and sitemap.xml
+- [ ] Add final-domain canonical URLs and social preview image
+- [ ] Choose and connect the new 6–9 letter .com domain
+- [ ] Verify every sitemap URL and search-engine access on final domain
+- [ ] Add per-title metadata and structured data
+- [ ] Complete private support contact and legal review
 - [ ] Run mobile, accessibility, security and end-to-end checks
 
 ## Current blockers
 
-1. Catalogue sync must be observed succeeding; the live D1 database had zero title records during the last check.
-2. Comics need a real catalogue provider; the current format selector is only a UI entry.
-3. A private support/contact channel is needed for privacy and copyright requests.
-4. The final custom .com domain has not been selected or connected.
-5. Moderation and account lifecycle features need completion before broad public launch.
+1. The last live D1 check showed zero titles and four failed legacy AniList sync runs (HTTP 403). New Jikan and Google Books sync code has been written on the launch-readiness branch but still needs deployment and successful-run verification.
+2. Admin access requires the private ADMIN_EMAILS Worker secret.
+3. Account deletion is request intake only until a protected Supabase server-side deletion credential is configured.
+4. Private support/copyright contact and legal review remain outstanding.
+5. The final custom .com domain has not been selected or connected.
 
 ## Verification rule
 
-A checkbox is marked complete only when implementation exists in the repository and the relevant deployed behaviour has been verified. UI placeholders and unconnected integrations remain unchecked.
+A feature is marked complete only when its implementation is deployed and the relevant behaviour is verified. Branch-only code, untested integrations and UI placeholders remain incomplete.
