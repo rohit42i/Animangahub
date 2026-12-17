@@ -56,6 +56,7 @@ The platform is a discovery and personal-library product, not a streaming or sca
 ## Phase 5 — SEO and launch readiness
 
 - [x] Page titles and homepage description
+- [x] Dynamic homepage canonical URL and WebSite structured data
 - [x] Open Graph and Twitter summary metadata
 - [x] robots.txt
 - [x] Sitemap includes public information pages
