@@ -81,6 +81,15 @@ export async function handleShopApiRequest(req, env) {
       });
       return json({ ok: true, product }, 201);
     }
+    const productGet = path.match(/^\/api\/admin\/shop\/products\/([^/]+)$/);
+    if (productGet && req.method === "GET") {
+      const id = decodeURIComponent(productGet[1]);
+      const product = (await db(env, ctx.token, "shop_products?select=*&id=eq." + encodeURIComponent(id) + "&limit=1"))[0];
+      if (!product) return json({ error: "Product not found." }, 404);
+      const details = (await db(env, ctx.token, "shop_product_details?select=*&product_id=eq." + encodeURIComponent(id) + "&limit=1"))[0] || {};
+      const links = await db(env, ctx.token, "shop_product_links?select=id,program_id,retailer_domain,destination_url,status&product_id=eq." + encodeURIComponent(id));
+      return json({ product, details, links });
+    }
     const productMatch = path.match(/^\/api\/admin\/shop\/products\/([^/]+)$/);
     if (productMatch && req.method === "PATCH") {
       const id = decodeURIComponent(productMatch[1]), b = await req.json();
@@ -129,6 +138,25 @@ export async function handleShopApiRequest(req, env) {
       const b = await req.json(), name = String(b.name || "").trim(), categorySlug = String(b.slug || "").trim();
       if (!name || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(categorySlug)) return json({ error: "Enter a category name and valid slug." }, 400);
       const item = (await db(env, ctx.token, "shop_categories", "POST", { name, slug: categorySlug, active: true }))[0];
+      return json({ ok: true, item }, 201);
+    }
+    const programmeMatch = path.match(/^\/api\/admin\/shop\/affiliate-programmes\/([^/]+)$/);
+    if (programmeMatch && req.method === "PATCH") {
+      if (!ctx.owner) return json({ error: "Owner access required." }, 403);
+      const id = decodeURIComponent(programmeMatch[1]), b = await req.json();
+      if (b.status === "active" && (!b.approval_reference || !b.terms_reviewed_at)) return json({ error: "Record programme approval and terms review before activation." }, 400);
+      const allowed = {};
+      for (const key of ["name","retailer_domain","terms_url","approval_reference","terms_reviewed_at","status"]) if (key in b) allowed[key] = b[key];
+      if (allowed.retailer_domain) allowed.retailer_domain = hostOf("https://" + allowed.retailer_domain);
+      const item = (await db(env, ctx.token, "affiliate_programs?id=eq." + encodeURIComponent(id), "PATCH", allowed))[0];
+      return json({ ok: true, item });
+    }
+    if (path === "/api/admin/shop/retailer-verifications" && (req.method === "GET" || req.method === "POST")) {
+      if (!ctx.owner) return json({ error: "Owner access required." }, 403);
+      if (req.method === "GET") return json({ items: await db(env, ctx.token, "affiliate_retailer_verifications?select=retailer_domain,retailer_type,evidence_url,evidence_note,active,verified_at&order=retailer_domain.asc") });
+      const b = await req.json(), domain = hostOf("https://" + String(b.retailer_domain || ""));
+      if (!domain || !String(b.evidence_url || "").startsWith("https://") || !["official_retailer","publisher_store","brand_store"].includes(b.retailer_type)) return json({ error: "Provide a valid retailer domain, HTTPS evidence URL and retailer type." }, 400);
+      const item = (await db(env, ctx.token, "affiliate_retailer_verifications", "POST", { retailer_domain: domain, retailer_type: b.retailer_type, evidence_url: b.evidence_url, evidence_note: String(b.evidence_note || "").slice(0,1000), active: b.active === true, verified_at: b.active === true ? new Date().toISOString() : null }))[0];
       return json({ ok: true, item }, 201);
     }
     if (path === "/api/admin/shop/affiliate-programmes" && (req.method === "GET" || req.method === "POST")) {
