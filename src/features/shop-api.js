@@ -50,7 +50,7 @@ async function validatePublish(env, token, productId) {
     const program = programs[0];
     const metadata = await db(env, token, "shop_link_metadata?select=product_identifier&link_id=eq." + encodeURIComponent(link.id) + "&limit=1").catch(() => []);
     const verifications = await db(env, token, "verified_retailer_domains?select=retailer_domain&retailer_domain=eq." + encodeURIComponent(link.retailer_domain) + "&limit=1").catch(() => []);
-    if (program?.status === "active" && program.tag_configured && metadata[0]?.product_identifier && hostOf(link.destination_url) === hostOf("https://" + link.retailer_domain) && hostOf(link.retailer_domain) === hostOf("https://" + program.retailer_domain) && verifications.length) validCount++;
+    if (program?.status === "approved" && program.tag_configured && metadata[0]?.product_identifier && hostOf(link.destination_url) === hostOf("https://" + link.retailer_domain) && hostOf(link.retailer_domain) === hostOf("https://" + program.retailer_domain) && verifications.length) validCount++;
   }
   if (!validCount || validCount !== links.length) throw new Error("Every active buy link must match a configured affiliate programme and verified official retailer.");
 }
@@ -126,7 +126,7 @@ export async function handleShopApiRequest(req, env) {
       const destination = String(b.destination_url || ""), domain = hostOf(destination), retailerDomain = hostOf("https://" + String(b.retailer_domain || ""));
       if (!destination.startsWith("https://") || !domain || domain !== retailerDomain || !b.program_id || !String(b.product_identifier || "").trim()) return json({ error: "Provide an HTTPS official retailer URL, matching retailer domain, programme and product identifier." }, 400);
       const programs = await db(env, ctx.token, "verified_affiliate_programs?select=id,retailer_domain,status,tag_configured&id=eq." + encodeURIComponent(b.program_id) + "&limit=1");
-      if (!programs[0] || programs[0].status !== "active" || !programs[0].tag_configured || hostOf("https://" + programs[0].retailer_domain) !== domain) return json({ error: "Retailer domain does not match an active, fully configured affiliate programme." }, 400);
+      if (!programs[0] || programs[0].status !== "approved" || !programs[0].tag_configured || hostOf("https://" + programs[0].retailer_domain) !== domain) return json({ error: "Retailer domain does not match an approved, fully configured affiliate programme." }, 400);
       const verified = await db(env, ctx.token, "verified_retailer_domains?select=retailer_domain&retailer_domain=eq." + encodeURIComponent(domain) + "&active=eq.true&limit=1");
       if (!verified.length) return json({ error: "This retailer has no owner-approved official-store verification." }, 400);
       const link = (await db(env, ctx.token, "shop_product_links", "POST", { product_id: productId, program_id: b.program_id, retailer_domain: domain, destination_url: destination, status: b.active === false ? "inactive" : "active" }))[0];
@@ -141,7 +141,7 @@ export async function handleShopApiRequest(req, env) {
         if (!link || hostOf(link.destination_url) !== hostOf("https://" + link.retailer_domain)) return json({ error: "Retailer destination does not match its domain." }, 400);
         const programs = await db(env, ctx.token, "verified_affiliate_programs?select=id,retailer_domain,status,tag_configured&id=eq." + encodeURIComponent(link.program_id) + "&limit=1");
         const verified = await db(env, ctx.token, "verified_retailer_domains?select=retailer_domain&retailer_domain=eq." + encodeURIComponent(link.retailer_domain) + "&limit=1");
-        if (programs[0]?.status !== "active" || !programs[0].tag_configured || hostOf("https://" + programs[0].retailer_domain) !== hostOf("https://" + link.retailer_domain) || !verified.length) return json({ error: "Affiliate programme or retailer verification is not active for this domain." }, 400);
+        if (programs[0]?.status !== "approved" || !programs[0].tag_configured || hostOf("https://" + programs[0].retailer_domain) !== hostOf("https://" + link.retailer_domain) || !verified.length) return json({ error: "Affiliate programme or retailer verification is not active for this domain." }, 400);
       }
       await db(env, ctx.token, "shop_product_links?id=eq." + encodeURIComponent(id), "PATCH", { status });
       return json({ ok: true });
@@ -161,7 +161,7 @@ export async function handleShopApiRequest(req, env) {
       const id = decodeURIComponent(programmeMatch[1]), b = await req.json();
       const current = (await db(env, ctx.token, "affiliate_programs?select=approval_reference,terms_reviewed_at,retailer_domain&id=eq." + encodeURIComponent(id) + "&limit=1"))[0];
       if (!current) return json({ error: "Affiliate programme not found." }, 404);
-      if (b.status === "active" && (!(b.approval_reference || current.approval_reference) || !(b.terms_reviewed_at || current.terms_reviewed_at))) return json({ error: "Record programme approval and terms review before activation." }, 400);
+      if (b.status === "approved" && (!(b.approval_reference || current.approval_reference) || !(b.terms_reviewed_at || current.terms_reviewed_at))) return json({ error: "Record programme approval and terms review before activation." }, 400);
       const allowed = {};
       for (const key of ["name","retailer_domain","terms_url","approval_reference","terms_reviewed_at","status"]) if (key in b) allowed[key] = b[key];
       if (allowed.retailer_domain) allowed.retailer_domain = hostOf("https://" + allowed.retailer_domain);
