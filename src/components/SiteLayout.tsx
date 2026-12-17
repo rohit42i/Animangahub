@@ -1,4 +1,4 @@
-import {useEffect,useState} from "react";import {Link,NavLink,Outlet,useLocation,useNavigate} from "react-router-dom";import {Search,Menu,X,Sun,Moon,Compass,UserRound} from "lucide-react";import ConsentBanner from "./ConsentBanner";
+import {useEffect,useState,type FormEvent} from "react";import {Link,NavLink,Outlet,useLocation,useNavigate} from "react-router-dom";import {Search,Menu,X,Sun,Moon,Compass,UserRound} from "lucide-react";import ConsentBanner from "./ConsentBanner";
 const nav=[["Discover","/"],["Anime","/anime"],["Manga","/manga"],["Comics","/comics"]];
 export default function SiteLayout(){
  const[open,setOpen]=useState(false),[dark,setDark]=useState(()=>typeof window!=="undefined"&&localStorage.getItem("ah-theme")!=="light"),[query,setQuery]=useState("");
@@ -6,7 +6,7 @@ export default function SiteLayout(){
  useEffect(()=>{document.documentElement.dataset.theme=dark?"dark":"light";localStorage.setItem("ah-theme",dark?"dark":"light")},[dark]);
  useEffect(()=>{setOpen(false)},[location.pathname]);
  useEffect(()=>{function onKeyDown(event:KeyboardEvent){if(event.key==="Escape")setOpen(false)}window.addEventListener("keydown",onKeyDown);return()=>window.removeEventListener("keydown",onKeyDown)},[]);
- function search(event:React.FormEvent){event.preventDefault();if(query.trim())navigate(`/search?q=${encodeURIComponent(query.trim())}`)}
+ function search(event:FormEvent){event.preventDefault();if(query.trim())navigate(`/search?q=${encodeURIComponent(query.trim())}`)}
  return <div className="app-shell"><header className="site-header top wrap">
   <Link to="/" className="brand" aria-label="Animangahub home"><span className="brand-mark">AH</span><span className="brand-name">Animanga<span>Hub</span></span></Link>
   <nav className="pill-nav" aria-label="Primary navigation">{nav.map(([label,path])=><NavLink end={path==="/"} key={path} to={path} className={({isActive})=>"pill-link"+(isActive?" active":"")}>{label}</NavLink>)}</nav>
