@@ -8,7 +8,7 @@ const get = async (env, path) => {
 };
 const imageFor = async (env, id) => {
   if (!id) return null;
-  const items = await get(env, "images?select=id,source_url,storage_path,permission_status,attribution&id=eq." + encodeURIComponent(id) + "&limit=1").catch(() => []);
+  const items = await get(env, "images?select=id,source_url,storage_path,permission_status,permission_reference,license_name,attribution&id=eq." + encodeURIComponent(id) + "&limit=1").catch(() => []);
   const item = items[0];
   return item && IMAGE_OK.has(String(item.permission_status || "").toLowerCase()) && item.permission_reference && item.license_name && item.source_url?.startsWith("https://") ? item : null;
 };
