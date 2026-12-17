@@ -4,7 +4,7 @@ Last updated: 17 December 2026
 
 ## Product direction
 
-A lightweight, global discovery and personal-library platform for anime, manga, manhwa and comics. Preserve the Animangahub identity and current responsive design. Categories and expanded discovery taxonomy are intentionally deferred until the platform foundations are stable.
+A lightweight, global discovery and personal-library platform for anime, manga, manhwa and comics. Preserve the Animangahub identity and current responsive design. The discovery taxonomy is a first-class part of the catalogue: formats, genres, themes, demographics, studios, origins, seasons, release years, statuses, age ratings, sorting and country-specific streaming providers.
 
 The platform is a discovery product, not a streaming or scan-hosting site.
 
@@ -26,8 +26,12 @@ The platform is a discovery product, not a streaming or scan-hosting site.
 - [ ] Select a comics metadata provider with compatible commercial-use and storage terms
 - [ ] Populate and inspect real catalogue records
 - [ ] Confirm Manhwa/Manhua classification quality
-- [ ] Improve catalogue pagination and discovery filters
-- [ ] Categories and expanded taxonomy (intentionally deferred)
+- [x] Discovery filter UI and API for genres, themes, demographics, studios, origin, season, status, age rating, year and sort
+- [x] Seeded category vocabulary so filters exist before catalogue ingestion
+- [x] Streaming provider filter and title-level availability UI
+- [x] Movie of the Night API integration with exact title matching and resumable 30-title batches
+- [ ] Configure streaming API key and complete the first India availability sync
+- [ ] Improve catalogue pagination
 
 ## Phase 3 — Accounts and personal library
 
@@ -66,11 +70,13 @@ The platform is a discovery product, not a streaming or scan-hosting site.
 
 ## Current blockers
 
-1. The last live D1 check showed zero titles and four failed legacy AniList sync runs (HTTP 403). Tenrai is deployed but still needs a successful sync. If Cloudflare's egress is blocked, obtain a Tenrai Server Key and add it as the private TENRAI_SERVER_KEY Worker secret. Jikan's public API has been discontinued; Google Books was rejected because its terms restrict permanent metadata copies.
-2. Account deletion is implemented through a protected Supabase Edge Function but still needs an end-to-end test with a non-admin account.
-3. The new admin dashboard and private support inbox need deployment and end-to-end verification.
-4. The final custom .com domain has not been selected or connected.
-5. Legal review and final accessibility/security checks remain outstanding.
+1. The last live D1 check showed zero titles and four failed legacy AniList sync runs (HTTP 403). Tenrai still needs a successful sync. If Cloudflare egress is blocked, add a Tenrai Server Key as the private TENRAI_SERVER_KEY Worker secret.
+2. Streaming availability code is deployed in the source but needs a free Movie of the Night API key stored as STREAMING_AVAILABILITY_API_KEY, then repeated 30-title batches until the India catalogue cycle is complete. Exact title matching deliberately avoids false provider badges.
+3. Account deletion is implemented through a protected Supabase Edge Function but still needs an end-to-end test with a non-admin account.
+4. The admin dashboard and private support inbox need deployment and end-to-end verification.
+5. The final custom .com domain has not been selected or connected.
+6. Comics metadata still needs a suitable provider.
+7. Legal review and final accessibility/security checks remain outstanding.
 
 ## Verification rule
 
