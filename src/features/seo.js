@@ -4,7 +4,7 @@ const get = async (env, path) => {
   if (!r.ok) throw new Error("Sitemap source unavailable");
   return r.json();
 };
-const imageAllowed = image => image && ["approved","licensed","permission_granted","public_domain"].includes(String(image.permission_status || "").toLowerCase()) && image.permission_reference && image.license_name && String(image.source_url || "").startsWith("https://");
+const imageAllowed = image => image && ["approved"].includes(String(image.permission_status || "").toLowerCase()) && image.permission_reference && image.license_name && String(image.source_url || "").startsWith("https://");
 const host = value => { try { return new URL(value).hostname.toLowerCase().replace(/^www\./,""); } catch { return ""; } };
 
 export async function handleSeoRequest(req, env) {
