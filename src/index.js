@@ -694,13 +694,13 @@ async function syncType(env,type){
    const fmt=type==="ANIME"?"ANIME":rawType==="manhwa"?"MANHWA":rawType==="manhua"?"MANHUA":"MANGA";
    const year=m.year||(m.published&&m.published.from?new Date(m.published.from).getUTCFullYear():null);
    const cover=m.images&&m.images.webp&&m.images.webp.large_image_url||m.images&&m.images.jpg&&m.images.jpg.large_image_url||null;
-   const result=await env.DB.prepare("INSERT INTO titles(id,source,source_id,title,title_native,synopsis,format,status,season_year,episodes,chapters,score,popularity,cover_url,banner_url,official_url,updated_source_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,CURRENT_TIMESTAMP) ON CONFLICT(source,source_id) DO UPDATE SET title=excluded.title,title_native=excluded.title_native,synopsis=excluded.synopsis,format=excluded.format,status=excluded.status,season_year=excluded.season_year,episodes=excluded.episodes,chapters=excluded.chapters,score=excluded.score,popularity=excluded.popularity,cover_url=excluded.cover_url,official_url=excluded.official_url,updated_source_at=CURRENT_TIMESTAMP,updated_at=CURRENT_TIMESTAMP").bind(source+":"+m.mal_id,source,String(m.mal_id),title,m.title_japanese||null,(m.synopsis||"").slice(0,3000),fmt,m.status||null,year,m.episodes||null,m.chapters||null,m.score||null,m.members||m.favorites||0,cover,null,m.url||null).run();
+   const result=await env.DB.prepare("INSERT INTO titles(id,source,source_id,title,title_native,synopsis,format,status,season,season_year,episodes,chapters,score,popularity,cover_url,banner_url,official_url,updated_source_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,CURRENT_TIMESTAMP) ON CONFLICT(source,source_id) DO UPDATE SET title=excluded.title,title_native=excluded.title_native,synopsis=excluded.synopsis,format=excluded.format,status=excluded.status,season=excluded.season,season_year=excluded.season_year,episodes=excluded.episodes,chapters=excluded.chapters,score=excluded.score,popularity=excluded.popularity,cover_url=excluded.cover_url,official_url=excluded.official_url,updated_source_at=CURRENT_TIMESTAMP,updated_at=CURRENT_TIMESTAMP").bind(source+":"+m.mal_id,source,String(m.mal_id),title,m.title_japanese||null,(m.synopsis||"").slice(0,3000),fmt,m.status||null,m.season||null,year,m.episodes||null,m.chapters||null,m.score||null,m.members||m.favorites||0,cover,null,m.url||null).run();
    changed+=Number(result&&result.meta&&result.meta.changes||0);
-   for(const g of [...(m.genres||[]),...(m.themes||[])]){
-    if(!g.name)continue;
-    await env.DB.prepare("INSERT OR IGNORE INTO genres(name) VALUES(?)").bind(g.name).run();
-    await env.DB.prepare("INSERT OR IGNORE INTO title_genres(title_id,genre_id) SELECT ?,id FROM genres WHERE name=?").bind(source+":"+m.mal_id,g.name).run();
-   }
+   for(const g of (m.genres||[])){if(!g.name)continue;await env.DB.prepare("INSERT OR IGNORE INTO genres(name) VALUES(?)").bind(g.name).run();await env.DB.prepare("INSERT OR IGNORE INTO title_genres(title_id,genre_id) SELECT ?,id FROM genres WHERE name=?").bind(source+":"+m.mal_id,g.name).run();}
+   const tagSets=[["theme",m.themes],["demographic",m.demographics],["studio",m.studios],["producer",m.producers]];
+   for(const [kind,tags] of tagSets){for(const tag of (tags||[])){const value=String(tag.name||"").trim();if(value)await env.DB.prepare("INSERT OR IGNORE INTO title_tags(title_id,kind,value) VALUES(?,?,?)").bind(source+":"+m.mal_id,kind,value).run();}}
+   const origin=fmt==="MANHWA"?"South Korea":fmt==="MANHUA"?"China":(fmt==="MANGA"||fmt==="ANIME")?"Japan":null;
+   if(origin)await env.DB.prepare("INSERT OR IGNORE INTO title_tags(title_id,kind,value) VALUES(?,?,?)").bind(source+":"+m.mal_id,"origin",origin).run();
   }
   if(page<2)await wait(1150);
  }
