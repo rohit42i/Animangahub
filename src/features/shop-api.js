@@ -36,7 +36,7 @@ async function disclosureConfigured(env, token) {
   return typeof value === "string" ? !!value.trim() : !!String(value?.text || value?.disclosure || "").trim();
 }
 async function validatePublish(env, token, productId) {
-  const p = (await db(env, token, "shop_products?select=id,image_id,age_suitability& id=eq." + encodeURIComponent(productId) + "&limit=1"))[0];
+  const p = (await db(env, token, "shop_products?select=id,image_id,age_suitability&id=eq." + encodeURIComponent(productId) + "&limit=1"))[0];
   if (!p) throw new Error("Product not found.");
   const d = (await db(env, token, "shop_product_details?select=age_suitability_confirmed&product_id=eq." + encodeURIComponent(productId) + "&limit=1"))[0];
   if (!d?.age_suitability_confirmed || p.age_suitability === "adult") throw new Error("Confirm age suitability before publishing.");
@@ -84,7 +84,7 @@ export async function handleShopApiRequest(req, env) {
     const productMatch = path.match(/^\/api\/admin\/shop\/products\/([^/]+)$/);
     if (productMatch && req.method === "PATCH") {
       const id = decodeURIComponent(productMatch[1]), b = await req.json();
-      const current = (await db(env, ctx.token, "shop_products?select=id,status& id=eq." + encodeURIComponent(id) + "&limit=1"))[0];
+      const current = (await db(env, ctx.token, "shop_products?select=id,status&id=eq." + encodeURIComponent(id) + "&limit=1"))[0];
       if (!current) return json({ error: "Product not found." }, 404);
       const update = {};
       for (const key of ["slug","title","description","category_id","image_id","age_suitability","manual_price","currency","price_checked_at"]) if (key in b) update[key] = b[key];
