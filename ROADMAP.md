@@ -29,7 +29,7 @@ The platform is a discovery product, not a streaming or scan-hosting site.
 - [x] Discovery filter UI and API for genres, themes, demographics, studios, origin, season, status, age rating, year and sort
 - [x] Seeded category vocabulary so filters exist before catalogue ingestion
 - [x] Streaming provider filter and title-level availability UI
-- [x] Movie of the Night API integration with exact title matching and resumable 30-title batches
+- [x] Movie of the Night API integration with exact title matching, country selector and resumable 30-title batches
 - [ ] Configure streaming API key and complete the first India availability sync
 - [ ] Improve catalogue pagination
 
@@ -71,7 +71,7 @@ The platform is a discovery product, not a streaming or scan-hosting site.
 ## Current blockers
 
 1. The last live D1 check showed zero titles and four failed legacy AniList sync runs (HTTP 403). Tenrai still needs a successful sync. If Cloudflare egress is blocked, add a Tenrai Server Key as the private TENRAI_SERVER_KEY Worker secret.
-2. Streaming availability code is deployed in the source but needs a free Movie of the Night API key stored as STREAMING_AVAILABILITY_API_KEY, then repeated 30-title batches until the India catalogue cycle is complete. Exact title matching deliberately avoids false provider badges.
+2. Streaming availability code is deployed in the source but needs a free Movie of the Night API key stored as STREAMING_AVAILABILITY_API_KEY, then repeated 30-title batches per selected country until the relevant catalogue cycle is complete. Exact title matching deliberately avoids false provider badges.
 3. Account deletion is implemented through a protected Supabase Edge Function but still needs an end-to-end test with a non-admin account.
 4. The admin dashboard and private support inbox need deployment and end-to-end verification.
 5. The final custom .com domain has not been selected or connected.
